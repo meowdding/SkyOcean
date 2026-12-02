@@ -139,7 +139,7 @@ object MaMowOverlay : SkyOceanOverlay() {
             isEnabled = !isEnabled
         }
     }
-    
+
     @Subscription
     private fun onChat(event: ChatReceivedEvent.Post) {
         if ((0..10).random() != 0) return
