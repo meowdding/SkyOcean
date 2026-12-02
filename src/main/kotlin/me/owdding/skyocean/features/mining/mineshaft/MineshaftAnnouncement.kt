@@ -28,6 +28,7 @@ import tech.thatgravyboat.skyblockapi.api.events.base.Subscription
 import tech.thatgravyboat.skyblockapi.api.events.base.predicates.OnlyIn
 import tech.thatgravyboat.skyblockapi.api.events.chat.ChatReceivedEvent
 import tech.thatgravyboat.skyblockapi.api.events.hypixel.ServerChangeEvent
+import tech.thatgravyboat.skyblockapi.api.events.location.mineshaft.CorpseEvent
 import tech.thatgravyboat.skyblockapi.api.events.location.mineshaft.CorpseSpawnEvent
 import tech.thatgravyboat.skyblockapi.api.events.location.mineshaft.MineshaftEnteredEvent
 import tech.thatgravyboat.skyblockapi.api.events.location.mineshaft.MineshaftFoundEvent
@@ -90,7 +91,7 @@ object MineshaftAnnouncement {
     }
 
     @Subscription
-    private fun onCorpseSpawn(event: CorpseSpawnEvent) {
+    private fun onCorpseSpawn(event: CorpseEvent.Spawn) {
         foundCorpse = true
         McClient.runNextTick { trySend() }
     }
