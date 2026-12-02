@@ -18,6 +18,7 @@ import me.owdding.skyocean.utils.rendering.SkyOceanOverlay
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.network.chat.Component
 import tech.thatgravyboat.skyblockapi.api.location.LocationAPI
+import tech.thatgravyboat.skyblockapi.api.profile.items.sacks.SacksAPI
 import tech.thatgravyboat.skyblockapi.helpers.McClient
 import tech.thatgravyboat.skyblockapi.platform.drawSprite
 import tech.thatgravyboat.skyblockapi.utils.extentions.toFormattedString
@@ -49,7 +50,7 @@ object SackHudOverlay : SkyOceanOverlay() {
                 horizontal(5, Alignment.CENTER) {
                     display(Displays.item(stack))
                     string(stack.hoverName)
-                    val amount = SackData.amountOf(id)
+                    val amount = SacksAPI.items[id] ?: 0
                     string(Text.of("x${amount.toFormattedString()}", TextColor.PINK))
                 }
             }
