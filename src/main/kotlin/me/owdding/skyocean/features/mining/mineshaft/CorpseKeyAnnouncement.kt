@@ -13,9 +13,11 @@ import tech.thatgravyboat.skyblockapi.api.area.mining.mineshaft.CorpseType
 import tech.thatgravyboat.skyblockapi.api.datatype.DataTypes
 import tech.thatgravyboat.skyblockapi.api.datatype.getData
 import tech.thatgravyboat.skyblockapi.api.events.base.Subscription
+import tech.thatgravyboat.skyblockapi.api.events.location.mineshaft.CorpseEvent
 import tech.thatgravyboat.skyblockapi.api.events.location.mineshaft.CorpseSpawnEvent
 import tech.thatgravyboat.skyblockapi.api.profile.items.sacks.SacksAPI
 import tech.thatgravyboat.skyblockapi.api.profile.items.storage.StorageAPI
+import tech.thatgravyboat.skyblockapi.api.remote.api.SkyBlockId.Companion.getSkyBlockId
 import tech.thatgravyboat.skyblockapi.helpers.McPlayer
 import tech.thatgravyboat.skyblockapi.utils.text.Text
 import tech.thatgravyboat.skyblockapi.utils.text.TextStyle.color
@@ -24,7 +26,7 @@ import tech.thatgravyboat.skyblockapi.utils.text.TextStyle.color
 object CorpseKeyAnnouncement {
 
     @Subscription
-    private fun onCorpseSpawn(event: CorpseSpawnEvent) {
+    private fun onCorpseSpawn(event: CorpseEvent.Spawn) {
         if (!MineshaftConfig.keyAnnouncement) return
 
         sendKeys(event.corpses)
@@ -33,10 +35,10 @@ object CorpseKeyAnnouncement {
     fun createKeyMessage(corpses: List<Corpse>): MutableComponent? {
         val keys = CorpseType.entries.associateWith { corpse ->
             val amount = corpses.count { corpse == it.type }
-            val sackAmount = SacksAPI.sackItems[corpse.key] ?: 0
-            val enderChestAmount = StorageAPI.enderchests.flatMap { it.items }.filter { it.getData(DataTypes.ID) == corpse.key }.sumOf { it.count }
-            val storageAmount = StorageAPI.backpacks.flatMap { it.items }.filter { it.getData(DataTypes.ID) == corpse.key }.sumOf { it.count }
-            val invAmount = McPlayer.inventory.filter { it.getData(DataTypes.ID) == corpse.key }.sumOf { it.count }
+            val sackAmount = SacksAPI.items[corpse.keyId] ?: 0
+            val enderChestAmount = StorageAPI.enderchests.flatMap { it.items }.filter { it.getSkyBlockId() == corpse.keyId }.sumOf { it.count }
+            val storageAmount = StorageAPI.backpacks.flatMap { it.items }.filter { it.getSkyBlockId() == corpse.keyId }.sumOf { it.count }
+            val invAmount = McPlayer.inventory.filter { it.getSkyBlockId() == corpse.keyId }.sumOf { it.count }
             amount to sackAmount + enderChestAmount + storageAmount + invAmount
         }.filter { it.value.first > 0 && it.key != CorpseType.LAPIS }
 
