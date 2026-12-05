@@ -97,8 +97,9 @@ object TextReplacementManager {
 
     fun deleteCategory(category: TextReplacementCategory) {
         this.storage.edit {
-            replacements.removeAll { it.category == category.identifier } ||
-                categories.removeIf { it.identifier == category.identifier }
+            val deletedReplacements = replacements.removeAll { it.category == category.identifier }
+            val deletedCategory = categories.removeIf { it.identifier == category.identifier }
+            deletedReplacements || deletedCategory
         }
     }
 

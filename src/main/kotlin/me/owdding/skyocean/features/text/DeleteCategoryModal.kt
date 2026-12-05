@@ -45,7 +45,7 @@ class DeleteCategoryModal(
             Text.of {
                 this.color = CatppuccinColors.Mocha.text
                 append("Are you sure you want to ")
-                append("delete ")
+                append("delete ", CatppuccinColors.Mocha.red)
                 append("'")
                 append(category.name, CatppuccinColors.Mocha.sky)
                 append("'?")

@@ -222,8 +222,9 @@ object HotkeyManager {
 
     fun deleteCategory(category: HotkeyCategory) {
         this.storage.edit {
-            hotkeys.removeAll { it.group == category.identifier } ||
-                categories.removeIf { it.identifier == category.identifier }
+            val deletedHotkeys = hotkeys.removeAll { it.group == category.identifier }
+            val deletedCategory = categories.removeIf { it.identifier == category.identifier }
+            deletedHotkeys || deletedCategory
         }
     }
 
