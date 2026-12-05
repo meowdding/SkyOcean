@@ -46,7 +46,7 @@ object RatHitboxes {
 
     @Subscription
     @OnlyIn(SkyBlockIsland.HUB)
-    private fun entityRenderEvent(event: RenderWorldEvent.AfterTranslucent) {
+    private fun entityRenderEvent(event: RenderWorldEvent.CollectSubmits) {
         if (!renderHitbox()) return
 
         event.atCamera {

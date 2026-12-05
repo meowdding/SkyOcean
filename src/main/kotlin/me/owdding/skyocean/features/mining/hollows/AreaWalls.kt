@@ -36,7 +36,7 @@ object AreaWalls {
 
     @Subscription
     @OnlyIn(SkyBlockIsland.CRYSTAL_HOLLOWS)
-    private fun RenderWorldEvent.AfterTranslucent.onRender() {
+    private fun RenderWorldEvent.CollectSubmits.onRender() {
         if (!MiningConfig.chAreaWalls) return
 
         atCamera {

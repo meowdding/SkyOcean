@@ -241,7 +241,7 @@ object ItemHighlighter {
     @Subscription
     @OnlyNonGuest
     @OnlyIn(PRIVATE_ISLAND)
-    private fun RenderWorldEvent.AfterTranslucent.renderWorld() {
+    private fun RenderWorldEvent.CollectSubmits.renderWorld() {
         atCamera {
             chests.forEach { block ->
                 renderBox(block, ARGB.color(125, Color.RAINBOW.value).toUInt())

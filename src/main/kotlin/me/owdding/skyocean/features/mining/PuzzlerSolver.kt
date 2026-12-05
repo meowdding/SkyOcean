@@ -48,7 +48,7 @@ object PuzzlerSolver {
 
     @Subscription
     @OnlyIn(SkyBlockIsland.DWARVEN_MINES)
-    private fun onRenderWorld(event: RenderWorldEvent.AfterTranslucent) {
+    private fun onRenderWorld(event: RenderWorldEvent.CollectSubmits) {
         if (!MiningConfig.puzzlerSolver) return
         val solution = solution ?: return
         val level = McLevel.self ?: return
