@@ -8,6 +8,7 @@
 // This is a copy of dynamicimports.glsl & globals.glsl
 #include <minecraft:dynamictransforms.glsl>
 #include <minecraft:projection.glsl>
+#include <minecraft:globals.glsl>
 
 layout(std140) uniform SkyoceanRarityUniform {
     float AtlasDimensions;                    // width.toFloat())
