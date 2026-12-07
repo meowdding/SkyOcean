@@ -5,7 +5,6 @@
 #endif
 #include <minecraft:dynamictransforms.glsl>
 #include <minecraft:projection.glsl>
-#include <minecraft:globals.glsl>
 
 #if defined(NO_LAYOUT)
 in vec3 Position;
