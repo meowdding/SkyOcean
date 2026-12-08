@@ -84,6 +84,7 @@ object SkyOcean : MeowddingMod("skyocean") {
 
         MeowddingConfigTranslationChecker.addModToWarn(MOD_ID)
 
+        registerEvents(SkyOceanLateInitModules.collected)
         onRepoReady()
     }
 
@@ -104,7 +105,7 @@ object SkyOcean : MeowddingMod("skyocean") {
     fun onRepoReady() {
         if (!apiRepo || !meowddingRepo) return
         SkyOceanLateInitModules.collected.forEach {
-            SkyBlockAPI.eventBus.register(it)
+            // SkyBlockAPI.eventBus.register(it)
             if (it is LateInitLoader) {
                 it.load()
             }
