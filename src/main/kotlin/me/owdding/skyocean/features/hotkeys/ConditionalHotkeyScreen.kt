@@ -266,6 +266,31 @@ object ConditionalHotkeyScreen : SkyOceanScreen("Island Specific Keybinds"), Ign
                     )
                 },
             ).withPadding(right = SPACER).add()
+            createButton(
+                texture = null,
+                icon = UIIcons.PLUS,
+                color = unhovered,
+                hoveredColor = hovered,
+                hover = Text.of("Create New", CatppuccinColors.Mocha.text),
+                leftClick = setScreen {
+                    EditHotkeyModal(
+                        this@ConditionalHotkeyScreen,
+                        null,
+                    ) { keybind, action, condition, name, enabled ->
+                        HotkeyManager.register(
+                            Hotkey(
+                                keybind,
+                                action,
+                                condition,
+                                name,
+                                enabled,
+                                currentCategory.takeUnless { it.isDefault() }?.identifier,
+                                System.currentTimeMillis(),
+                            ),
+                        )
+                    }
+                },
+            ).withPadding(right = SPACER).add()
         }.add(middleRight)
     }.withTexturedBackground("hotkey/header")
 

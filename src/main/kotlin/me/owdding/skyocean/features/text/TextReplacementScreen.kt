@@ -247,6 +247,28 @@ object TextReplacementScreen : SkyOceanScreen("Text replacement screen"), Ignore
                     )
                 },
             ).withPadding(right = SPACER).add()
+            createButton(
+                texture = null,
+                icon = UIIcons.PLUS,
+                color = unhovered,
+                hoveredColor = hovered,
+                hover = Text.of("Create New", CatppuccinColors.Mocha.text),
+                leftClick = setScreen {
+                    EditReplacementModal(
+                        this@TextReplacementScreen,
+                        null,
+                        entry.maxOfOrNull(TextReplacement::priority),
+                    ) { key, value, priority, wholeWord, ignoreCase, enabled ->
+                        TextReplacementManager.register(
+                            TextReplacement(
+                                currentCategory.takeUnless { it.isDefault() }?.identifier,
+                                key, value, enabled, priority, wholeWord, ignoreCase,
+                                System.currentTimeMillis(),
+                            ),
+                        )
+                    }
+                },
+            ).withPadding(right = SPACER).add()
         }.add(middleRight)
     }.withTexturedBackground("text_replacements/header")
 
