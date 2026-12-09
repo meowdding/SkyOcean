@@ -22,6 +22,12 @@
     ],
     "catharsis:imc/hidden_gui_elements": [
       "me.owdding.skyocean.compat.CatharsisSupport::hiddenModElements"
+    ],
+    "skyocean:apply_text_replacements": [
+        {
+            "value": "me.owdding.skyocean.compat.TextReplacementCompat::replacer",
+            "adapter": "kotlin"
+        }
     ]
   },
   "mixins": [
