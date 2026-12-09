@@ -2,10 +2,12 @@ package me.owdding.skyocean.features.text
 
 import me.owdding.skyocean.config.features.text_replacements.TextReplacementConfig
 import me.owdding.skyocean.features.text.MarkdownChat.toComponent
+import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.MutableComponent
 import net.minecraft.network.chat.Style
 import net.minecraft.util.FormattedCharSequence
 import net.minecraft.util.FormattedCharSink
+import net.minecraft.util.TriState
 import tech.thatgravyboat.skyblockapi.helpers.McScreen
 import tech.thatgravyboat.skyblockapi.utils.text.Text
 import tech.thatgravyboat.skyblockapi.utils.text.Text.asComponent
@@ -13,6 +15,29 @@ import java.util.Arrays
 import java.util.function.Supplier
 
 object TextReplacements {
+    private var override: TriState = TriState.DEFAULT
+    private var ignoreDisabledScreen: Boolean = false
+
+    @JvmStatic
+    fun <T> setOverride(override: TriState, action: Supplier<T>): T {
+        val prev = this.override
+        this.override = override
+        val value = action.get()
+        this.override = prev
+        return value
+    }
+
+    @JvmStatic
+    fun <T> ignoringDisabledScreen(action: Supplier<T>): T {
+        val prev = this.ignoreDisabledScreen
+        ignoreDisabledScreen = true
+        val value = action.get()
+        ignoreDisabledScreen = prev
+        return value
+    }
+
+    private fun isDisabledScreen(): Boolean = !ignoreDisabledScreen && McScreen.isOf<DisableReplacements>()
+
     const val MINUS_ONE: Short = -1
     var array: Array<Short?> = Array(20) { null }
 
@@ -72,7 +97,7 @@ object TextReplacements {
 
     @JvmStatic
     fun apply(instance: FormattedCharSequence): FormattedCharSequence = runCatching {
-        if (McScreen.self is DisableReplacements || !TextReplacementConfig.isEnabled()) return@runCatching instance
+        if (!override.toBoolean(!isDisabledScreen() && TextReplacementConfig.isEnabled())) return instance
 
         val builder = StringBuilder()
         instance.accept { _, _, codepoint ->
@@ -84,6 +109,7 @@ object TextReplacements {
         val arrayThingy = checkArray(content.length)
 
         val replacements = TextReplacementManager.replacements.filter { it.isEnabled() }
+        if (replacements.isEmpty()) return instance
 
         replaceAll(arrayThingy, content, replacements)
 
@@ -154,6 +180,9 @@ object TextReplacements {
     }
 
     @JvmStatic
-    fun apply(content: String): String = apply(content.asComponent().visualOrderText).toComponent().string
+    fun apply(content: Component): Component = apply(content.visualOrderText).toComponent()
+
+    @JvmStatic
+    fun apply(content: String): String = apply(content.asComponent()).string
 
 }
