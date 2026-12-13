@@ -12,7 +12,7 @@ import me.owdding.skyocean.features.garden.cropfever.CoinRainOverlay.fallingCoin
 import me.owdding.skyocean.mixins.PostChainAccessor
 import me.owdding.skyocean.mixins.PostPassAccessor
 import me.owdding.skyocean.utils.RemoteStrings
-import me.owdding.skyocean.utils.StringGroup.Companion.resolve
+import me.owdding.lib.utils.strings.StringGroup.Companion.resolve
 import me.owdding.skyocean.utils.nbs.NBSMusicManager
 import net.minecraft.client.renderer.LevelTargetBundle
 import net.minecraft.sounds.SoundEvent

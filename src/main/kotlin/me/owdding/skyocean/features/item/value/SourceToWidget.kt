@@ -7,7 +7,7 @@ import me.owdding.lib.builder.LayoutFactory
 import me.owdding.lib.extensions.shorten
 import me.owdding.lib.layouts.ClickToExpandWidget
 import me.owdding.skyocean.utils.RemoteStrings
-import me.owdding.skyocean.utils.StringGroup.Companion.resolve
+import me.owdding.lib.utils.strings.StringGroup.Companion.resolve
 import me.owdding.skyocean.utils.Utils.not
 import me.owdding.skyocean.utils.chat.OceanColors.BETTER_GOLD
 import net.minecraft.client.gui.layouts.Layout

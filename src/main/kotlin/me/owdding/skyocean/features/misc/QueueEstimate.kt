@@ -7,7 +7,7 @@ import me.owdding.lib.extensions.toReadableString
 import me.owdding.lib.extensions.toReadableTime
 import me.owdding.skyocean.config.features.misc.MiscConfig
 import me.owdding.skyocean.utils.RemoteStrings
-import me.owdding.skyocean.utils.StringGroup.Companion.resolve
+import me.owdding.lib.utils.strings.StringGroup.Companion.resolve
 import me.owdding.skyocean.utils.chat.ChatUtils
 import tech.thatgravyboat.skyblockapi.api.events.base.Subscription
 import tech.thatgravyboat.skyblockapi.api.events.render.RenderHudEvent

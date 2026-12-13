@@ -3,10 +3,10 @@ package me.owdding.skyocean.features.mining.scathas
 import me.owdding.ktmodules.Module
 import me.owdding.lib.utils.MeowddingLogger
 import me.owdding.lib.utils.MeowddingLogger.Companion.featureLogger
+import me.owdding.lib.utils.strings.StringGroup.Companion.resolve
 import me.owdding.skyocean.SkyOcean
 import me.owdding.skyocean.config.features.mining.ScathaConfig
 import me.owdding.skyocean.utils.RemoteStrings
-import me.owdding.skyocean.utils.StringGroup.Companion.resolve
 import me.owdding.skyocean.utils.Utils.derpyMaxHp
 import me.owdding.skyocean.utils.chat.ChatUtils
 import net.minecraft.sounds.SoundEvents
