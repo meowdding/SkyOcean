@@ -172,10 +172,6 @@
             "@value": "Enable Cooldown Notifier",
             "desc": "Notifies you when you can spawn another worm."
           },
-          "wormPetMessage": {
-            "@value": "Include Rarity in Pet Drop",
-            "desc": "Changes the pet drop message to include the pet rarity."
-          },
           "wormPetTitle": {
             "@value": "Enable Pet Drop Titles",
             "desc": "Notifies you via title when you drop a pet."

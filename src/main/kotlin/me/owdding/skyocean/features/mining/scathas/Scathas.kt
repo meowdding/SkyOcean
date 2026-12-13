@@ -9,7 +9,6 @@ import me.owdding.skyocean.utils.RemoteStrings
 import me.owdding.skyocean.utils.StringGroup.Companion.resolve
 import me.owdding.skyocean.utils.Utils.derpyMaxHp
 import me.owdding.skyocean.utils.chat.ChatUtils
-import net.minecraft.network.chat.Component
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.ai.attributes.Attributes
@@ -33,9 +32,7 @@ import tech.thatgravyboat.skyblockapi.utils.extentions.getTexture
 import tech.thatgravyboat.skyblockapi.utils.extentions.since
 import tech.thatgravyboat.skyblockapi.utils.extentions.toReadableTime
 import tech.thatgravyboat.skyblockapi.utils.regex.component.match
-import tech.thatgravyboat.skyblockapi.utils.text.CommonText
 import tech.thatgravyboat.skyblockapi.utils.text.Text
-import tech.thatgravyboat.skyblockapi.utils.text.TextBuilder.append
 import tech.thatgravyboat.skyblockapi.utils.text.TextColor
 import tech.thatgravyboat.skyblockapi.utils.text.TextStyle.bold
 import tech.thatgravyboat.skyblockapi.utils.text.TextStyle.color
@@ -152,49 +149,23 @@ object Scathas : MeowddingLogger by SkyOcean.featureLogger() {
     @Subscription
     @OnlyIn(SkyBlockIsland.CRYSTAL_HOLLOWS)
     private fun onPetDrop(event: ChatReceivedEvent.Post) {
+        if (!ScathaConfig.petDropTitle) return
         scathaPetDropRegex.match(event.component) { matcher ->
             val pet = matcher["pet"] ?: return@match
-            val mf: Component? = matcher["mf"]
             val rarity = SkyBlockRarity.entries.find { it.color == pet.color } ?: return@match
-            if (ScathaConfig.replacePetMessage) {
-                event.component = Text.of {
-                    append("PET DROP! ") {
-                        this.bold = true
-                        this.color = TextColor.GOLD
-                    }
-                    append((rarity.name)) {
-                        this.bold = true
-                        this.color = rarity.color
-                    }
-                    append(CommonText.SPACE)
-                    append(pet)
 
-                    if (mf != null) {
-                        append {
-                            append("(+")
-                            append(mf)
-                            append("% ✯ Magic Find)")
-                            color = TextColor.AQUA
-                        }
-                    }
-                }
-            }
-
-            if (ScathaConfig.petDropTitle) {
-                McClient.setTitle(
-                    Text.join(
-                        ChatUtils.ICON_SPACE_COMPONENT,
-                        Text.of("Scatha Pet!", TextColor.GOLD),
-                    ),
-                    Text.of(rarity.name) {
-                        color = rarity.color
-                        this.bold = true
-                    },
-                    stayTime = 3f,
-                )
-                McClient.playSound(SoundEvents.ANVIL_LAND, 1f, 2f)
-
-            }
+            McClient.setTitle(
+                Text.join(
+                    ChatUtils.ICON_SPACE_COMPONENT,
+                    Text.of("Scatha Pet!", TextColor.GOLD),
+                ),
+                Text.of(rarity.name) {
+                    color = rarity.color
+                    this.bold = true
+                },
+                stayTime = 3f,
+            )
+            McClient.playSound(SoundEvents.ANVIL_LAND, 1f, 2f)
         }
     }
 }

@@ -12,10 +12,6 @@ object ScathaConfig : CategoryKt("scatha") {
         translation = "skyocean.config.mining.scatha.wormCooldown"
     }
 
-    var replacePetMessage by boolean(true) {
-        translation = "skyocean.config.mining.scatha.wormPetMessage"
-    }
-
     var petDropTitle by boolean(true) {
         translation = "skyocean.config.mining.scatha.wormPetTitle"
     }
