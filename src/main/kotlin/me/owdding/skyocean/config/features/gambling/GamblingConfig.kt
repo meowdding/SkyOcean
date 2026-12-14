@@ -10,42 +10,46 @@ object GamblingConfig : CategoryKt("gambling") {
     override val name = Translated("skyocean.config.gambling")
     override val baseTranslation: String = name.translation
 
+    const val DUNGEONS_SECTION = "dungeons"
+    const val VANGUARDS_SECTION = "vanguard"
+
     init {
-        separator("dungeons.separator")
+        separator("$DUNGEONS_SECTION.separator")
     }
 
+
     var dungeonsGambling by boolean(false) {
-        translation = "dungeons"
+        translation = DUNGEONS_SECTION
     }
 
     var gamblingInCroesus by boolean(true) {
-        translation = "dungeons.croesus"
+        translation = "$DUNGEONS_SECTION.croesus"
     }
 
     var dungeonTime by long(5) {
-        translation = "dungeons.time"
+        translation = "$DUNGEONS_SECTION.time"
         slider = true
         range = 1L..10
     }.duration(DurationUnit.SECONDS)
 
     init {
-        separator("vanguard.separator")
+        separator("$VANGUARDS_SECTION.separator")
     }
 
     var vanguardGambling by boolean(false) {
-        translation = "vanguard"
+        translation = VANGUARDS_SECTION
     }
 
     var vanguardHideChat by boolean(true) {
-        translation = "vanguard.hide_chat"
+        translation = "$VANGUARDS_SECTION.hide_chat"
     }
 
     var vanguardMode by enum(VanguardGambling.VanguardMode.PREDEFINED) {
-        translation = "vanguard.mode"
+        translation = "$VANGUARDS_SECTION.mode"
     }
 
     var vanguardTime by long(3) {
-        translation = "vanguard.time"
+        translation = "$VANGUARDS_SECTION.time"
         slider = true
         range = 1L..10
     }.duration(DurationUnit.SECONDS)

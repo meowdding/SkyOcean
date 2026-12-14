@@ -14,6 +14,9 @@ object MiscConfig : CategoryKt("misc") {
     override val name = Translated("skyocean.config.misc")
     override val baseTranslation: String = name.translation
 
+    const val ITEM_SEARCH_SECTION = "itemSearch"
+    const val TRANSPARENT_ARMOR_SECTION = "transparentArmor"
+
     var ministerInCalendar by boolean(true) {
         translation = "ministerInCalendar"
     }
@@ -98,61 +101,61 @@ object MiscConfig : CategoryKt("misc") {
     }
 
     init {
-        separator("itemSearch")
+        separator(ITEM_SEARCH_SECTION)
     }
 
     var itemSearchKeybindOnHover by boolean(false) {
-        translation = "itemSearch.keybindOnHover"
+        translation = "$ITEM_SEARCH_SECTION.keybindOnHover"
     }
 
     var itemSearchItemHighlight by enum(MinecraftColor.RED) {
-        translation = "itemSearch.itemHighlight"
+        translation = "$ITEM_SEARCH_SECTION.itemHighlight"
     }
 
     var itemSearchHighlightMode by enum(ItemHighlightMode.GLASS_PANE) {
-        translation = "itemSearch.highlightMode"
+        translation = "$ITEM_SEARCH_SECTION.highlightMode"
     }
 
     var highlightTime by long(10) {
-        translation = "itemSearch.highlightTime"
+        translation = "$ITEM_SEARCH_SECTION.highlightTime"
         slider = true
         range = 10L..60L
     }.duration(SECONDS)
 
     var priceSource by enum(SackValueConfig.PriceSource.BAZAAR) {
-        translation = "itemSearch.priceSource"
+        translation = "$ITEM_SEARCH_SECTION.priceSource"
     }
 
     var showTotalValue by boolean(true) {
-        translation = "itemSearch.showTotalValue"
+        translation = "$ITEM_SEARCH_SECTION.showTotalValue"
     }
 
     var useReiSearchBar by boolean(false) {
-        translation = "itemSearch.useReiSearchBar"
+        translation = "$ITEM_SEARCH_SECTION.useReiSearchBar"
         condition = KnownMods.REI::installed
     }
 
     var preserveLastSearch by boolean(false) {
-        translation = "itemSearch.preserve_search"
+        translation = "$ITEM_SEARCH_SECTION.preserve_search"
     }
 
     var itemSearchWarpToIsland by boolean(false) {
-        translation = "itemSearch.warp_to_island"
+        translation = "$ITEM_SEARCH_SECTION.warp_to_island"
     }
 
     var itemSearchMuseumIntegration by boolean(false) {
-        translation = "itemSearch.museumIntegration"
+        translation = "$ITEM_SEARCH_SECTION.museumIntegration"
     }
 
     init {
-        separator("transparentArmor")
+        separator(TRANSPARENT_ARMOR_SECTION)
     }
 
     var transparentArmorSelf by transparency(100) {
-        translation = "transparentArmor.self"
+        translation = "$TRANSPARENT_ARMOR_SECTION.self"
     }
 
     var transparentArmorOthers by transparency(100) {
-        translation = "transparentArmor.others"
+        translation = "$TRANSPARENT_ARMOR_SECTION.others"
     }
 }
