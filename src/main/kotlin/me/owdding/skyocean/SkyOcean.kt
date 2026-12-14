@@ -105,9 +105,8 @@ object SkyOcean : MeowddingMod("skyocean") {
 
     fun onRepoReady() {
         if (!apiRepo || !meowddingRepo) return
-        if (alreadyRepoInit) return
         SkyOceanLateInitModules.collected.forEach {
-            SkyBlockAPI.eventBus.register(it)
+            if (!alreadyRepoInit) SkyBlockAPI.eventBus.register(it)
             if (it is LateInitLoader) {
                 it.load()
             }
