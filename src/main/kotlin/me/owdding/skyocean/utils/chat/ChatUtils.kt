@@ -94,9 +94,9 @@ internal object ChatUtils {
     const val ICON_WITH_SPACE = "$ICON "
     const val SPACE_WITH_ICON = " $ICON"
     const val DARK_OCEAN_BLUE = OceanColors.DARK_CYAN_BLUE
-    val ICON_COMPONENT: Component = Text.of(ICON) { this.color = DARK_OCEAN_BLUE }
-    val ICON_SPACE_COMPONENT: Component = Text.of(ICON_WITH_SPACE) { this.color = DARK_OCEAN_BLUE }
-    val SPACE_ICON_COMPONENT: Component = Text.of(SPACE_WITH_ICON) { this.color = DARK_OCEAN_BLUE }
+    val ICON_COMPONENT: Component = Text.of(ICON, DARK_OCEAN_BLUE)
+    val ICON_SPACE_COMPONENT: Component = Text.of(ICON_WITH_SPACE, DARK_OCEAN_BLUE)
+    val SPACE_ICON_COMPONENT: Component = Text.of(SPACE_WITH_ICON, DARK_OCEAN_BLUE)
     val SEPARATOR_COMPONENT = Text.of(" | ", OceanColors.SEPARATOR)
 
     val prefixDelegate = CachedValue<Component> {
@@ -106,7 +106,7 @@ internal object ChatUtils {
                 this.textShader = Config.prefixGradient.takeUnless { it.isDisabled }
                 if (Config.clickablePrefix) {
                     this.onClick { McClient.setScreenAsync { ResourcefulConfigScreen.getFactory("skyocean").apply(null) } }
-                    this.hover = Text.of("Click to open SkyOcean's config!").withColor(TextColor.GRAY)
+                    this.hover = Text.of("Click to open SkyOcean's config!", TextColor.GRAY)
                 }
             }
             append("] ")

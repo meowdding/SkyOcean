@@ -4,12 +4,15 @@ import me.owdding.ktmodules.Module
 import me.owdding.lib.displays.Displays
 import me.owdding.lib.overlays.Position
 import me.owdding.lib.overlays.Rect
+import me.owdding.lib.rendering.text.textShader
 import me.owdding.skyocean.config.hidden.OverlayPositions
 import me.owdding.skyocean.features.misc.`fun`.animal.modifiers.CatModifier
 import me.owdding.skyocean.utils.RemoteStrings
 import me.owdding.lib.utils.strings.StringGroup.Companion.resolve
 import me.owdding.skyocean.utils.TickTracker
 import me.owdding.skyocean.utils.Utils.get
+import me.owdding.skyocean.utils.chat.ChatUtils
+import me.owdding.skyocean.utils.chat.OceanGradients
 import me.owdding.skyocean.utils.rendering.Overlay
 import me.owdding.skyocean.utils.rendering.SkyOceanOverlay
 import net.minecraft.client.gui.GuiGraphicsExtractor
@@ -22,12 +25,15 @@ import tech.thatgravyboat.skyblockapi.api.events.base.Subscription
 import tech.thatgravyboat.skyblockapi.api.events.chat.ChatReceivedEvent
 import tech.thatgravyboat.skyblockapi.api.events.misc.RegisterCommandsEvent
 import tech.thatgravyboat.skyblockapi.helpers.McClient
+import tech.thatgravyboat.skyblockapi.helpers.McFont
 import tech.thatgravyboat.skyblockapi.helpers.McLevel
 import tech.thatgravyboat.skyblockapi.platform.pushPop
 import tech.thatgravyboat.skyblockapi.platform.translate
 import tech.thatgravyboat.skyblockapi.utils.extentions.currentInstant
 import tech.thatgravyboat.skyblockapi.utils.regex.component.match
 import tech.thatgravyboat.skyblockapi.utils.text.Text
+import tech.thatgravyboat.skyblockapi.utils.text.TextStyle.color
+import tech.thatgravyboat.skyblockapi.utils.text.TextStyle.hover
 import java.util.concurrent.ThreadLocalRandom
 import kotlin.random.Random
 import kotlin.time.Instant
@@ -41,6 +47,12 @@ object MaMowOverlay : SkyOceanOverlay() {
     val mouseRange = -50..50
 
     private val catNpc by RemoteStrings.resolve().componentRegex("(?<prefix>\\[NPC] (?:Sunny|Spot): ).*")
+    private val title = Text.of {
+        textShader = OceanGradients.DEFAULT
+        append("Created by ")
+        append(ChatUtils.ICON_SPACE_COMPONENT)
+        append("SkyOcean")
+    }
 
     override val name: Component = Text.of("MaMow")
     override val position: Position = OverlayPositions.mamow
@@ -93,6 +105,8 @@ object MaMowOverlay : SkyOceanOverlay() {
             }
         }
 
+        graphics.centeredText(McFont.self, title, width /2, 10, -1)
+
         val referenceArea = 480f * 270f //1920x1080 at GUI Scale 4
         val scaledArea = width * height
         val catMultiplier = (scaledArea / referenceArea).coerceAtLeast(1f).toInt()
@@ -144,7 +158,9 @@ object MaMowOverlay : SkyOceanOverlay() {
     private fun onChat(event: ChatReceivedEvent.Post) {
         if ((0..10).random() != 0) return
         catNpc.match(event.component, "prefix") { (prefix) ->
-            event.component = Text.join(prefix, "run /mamow")
+            event.component = Text.join(prefix, "run /mamow ", ChatUtils.ICON_COMPONENT) {
+                hover = title
+            }
         }
     }
 }
