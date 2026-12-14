@@ -8,21 +8,21 @@ import me.owdding.skyocean.features.textures.MobIcons
 import tech.thatgravyboat.skyblockapi.utils.extentions.toTitleCase
 
 object MobIconsConfig : CategoryKt("mob_icons") {
-
     override val name: TranslatableValue = Translated("skyocean.config.misc.mob_icons")
+    override val baseTranslation: String = name.translation
 
     var property: Any? = null
 
     var enabled by boolean(false) {
-        this.translation = "skyocean.config.misc.mob_icons.enabled"
+        this.translation = "enabled"
     }
 
     var style by enum(MobIcons.DisplayType.NORMAL) {
-        this.translation = "skyocean.config.misc.mob_icons.display_type"
+        this.translation = "display_type"
     }
 
     init {
-        separator("skyocean.config.misc.mob_icons.colors")
+        separator("colors")
         KnownMobIcon.entries.forEach {
             observable(
                 color(it.name.lowercase(), 0xFFFFFF) {

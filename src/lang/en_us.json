@@ -247,8 +247,10 @@
       "inventory": {
         "@value": "Inventory",
         "sack_hud": {
-          "@value": "Sack HUD",
-          "desc": "Shows a HUD with the amounts of selected items stored in your sacks. Move it with the overlay editor.",
+          "enabled": {
+            "@value": "Sack HUD",
+            "desc": "Shows a HUD with the amounts of selected items stored in your sacks. Move it with the overlay editor."
+          },
           "edit": "Edit Sack HUD",
           "background": {
             "@value": "Background",
@@ -270,8 +272,10 @@
           }
         },
         "sack_value": {
-          "@value": "Sack Value",
-          "desc": "Shows the value of all items in your sacks.",
+          "enabled": {
+            "@value": "Sack Value",
+            "desc": "Shows the value of all items in your sacks."
+          },
           "edit": "Edit Sack Value",
           "alignment": {
             "@value": "Alignment",
@@ -821,11 +825,14 @@
         },
         "crafthelper": {
           "@value": "Craft Helper",
-          "desc": [
-            "Craft helper is a feature that lets you see all the steps in a recipe and how much progress you have made towards completing it.",
-            "",
-            "<gray>Pro Tip:</gray> You can also import SkyShard Trees into your CraftHelper by pressing <gray>\"Copy Tree\"</gray>, then <gray>\"SkyOcean Format\"</gray> on the Website and running <gray>/skyocean recipe skyshards</gray> in-game!"
-          ],
+          "separator": {
+            "@value": "Craft Helper",
+            "desc": [
+                "Craft helper is a feature that lets you see all the steps in a recipe and how much progress you have made towards completing it.",
+                "",
+                "<gray>Pro Tip:</gray> You can also import SkyShard Trees into your CraftHelper by pressing <gray>\"Copy Tree\"</gray>, then <gray>\"SkyOcean Format\"</gray> on the Website and running <gray>/skyocean recipe skyshards</gray> in-game!"
+            ]
+          },
           "enabled": {
             "@value": "Enable Craft Helper",
             "desc": "Whether the craft helper is enabled or not, this is the main switch."
@@ -1295,13 +1302,13 @@
               }
             },
             "snow_golem": {
-              "own_pumpkin": {
-                "@value": "Own Snow Golem Pumpkin State",
-                "desc": "Changes the snow golem’s pumpkin state for yourself."
+              "own_block": {
+                "@value": "Own Snow Golem Head State",
+                "desc": "Changes the snow golem’s head state for yourself."
               },
-              "other_pumpkin": {
-                "@value": "Other Snow Golem Pumpkin State",
-                "desc": "Changes the snow golem’s pumpkin state for others."
+              "other_block": {
+                "@value": "Other Snow Golem Head State",
+                "desc": "Changes the snow golem’s head state for others."
               }
             },
             "sheep": {

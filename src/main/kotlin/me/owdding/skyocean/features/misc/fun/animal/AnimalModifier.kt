@@ -32,7 +32,8 @@ interface AnimalModifier<Type : LivingEntity, State : LivingEntityRenderState> {
 
     companion object {
         val AvatarRenderState.hash get() = AvatarRenderStateAccessor.getUUID(this)?.hashCode() ?: this.skin.texture.hashCode()
-        fun createTranslationKey(vararg keys: String) = "skyocean.config.misc.fun.player_animals.${keys.joinToString(".")}".lowercase()
+        fun createTranslationKey(vararg keys: String, excludeBase: Boolean = false) =
+            "${if (!excludeBase) PlayerAnimalConfig.baseTranslation + "." else ""}${keys.joinToString(".")}".lowercase()
     }
 
     enum class BooleanState(val state: Boolean?) : Translatable {

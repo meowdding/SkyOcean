@@ -6,26 +6,26 @@ import me.owdding.skyocean.features.inventory.sackhud.SackHudEditScreen
 import tech.thatgravyboat.skyblockapi.helpers.McClient
 
 object SackHudConfig : ObjectKt(), Translatable {
-    private const val PATH = "skyocean.config.inventory.sack_hud"
-    override fun getTranslationKey(): String = "$PATH.edit"
+    override val baseTranslation: String = "skyocean.config.inventory.sack_hud"
+    override fun getTranslationKey(): String = "$baseTranslation.edit"
 
     var enabled by boolean(true) {
-        this.translation = PATH
+        translation = "enabled"
     }
 
     var background by boolean(true) {
-        this.translation = "$PATH.background"
+        translation = "background"
     }
 
     var editorTheme by enum(EditorTheme.DARK) {
-        this.translation = "$PATH.editor_theme"
+        translation = "editor_theme"
     }
 
     init {
         button {
-            this.title = "$PATH.open_editor"
-            this.text = "$PATH.open_editor.text"
-            this.description = "$PATH.open_editor.desc"
+            title = "open_editor"
+            description = "open_editor.desc"
+            text = "$baseTranslation.open_editor.text"
             onClick {
                 McClient.setScreenAsync { SackHudEditScreen() }
             }
@@ -37,6 +37,6 @@ object SackHudConfig : ObjectKt(), Translatable {
         DARK,
         ;
 
-        override fun getTranslationKey() = "$PATH.editor_theme.${this.name.lowercase()}"
+        override fun getTranslationKey() = "$baseTranslation.editor_theme.${this.name.lowercase()}"
     }
 }

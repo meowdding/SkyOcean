@@ -19,7 +19,7 @@ object MushroomCowModifier : AnimalModifier<MushroomCow, MushroomCowRenderState>
 
     var mushroomCowVariant = PlayerAnimalConfig.createEntry("mooshroom_variant") { id, type ->
         enum(id, Variant.RANDOM) {
-            this.translation = createTranslationKey("mooshroom", "${type}_variant")
+            this.translation = createTranslationKey("mooshroom", "${type}_variant", excludeBase = true)
             condition = isSelected(EntityTypes.MOOSHROOM)
         }
     }

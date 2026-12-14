@@ -12,38 +12,39 @@ import net.minecraft.world.entity.EntityTypes
 
 object FunConfig : CategoryKt("fun") {
     override val name get() = Translated("skyocean.config.misc.fun")
-
+    override val baseTranslation: String = name.translation
+    
     var playerAnimals by enum(PlayerAnimals.PlayerAnimalState.NONE) {
-        this.translation = "skyocean.config.misc.fun.player_animals"
+        this.translation = "player_animals"
     }
 
     val entityType: EntityType<*> by entityTypeDropdown(
         EntityTypes.CAT,
         BuiltInRegistries.ENTITY_TYPE.toList().filter { it in EntityTagKey.LIVING_ENTITIES },
     ) {
-        this.translation = "skyocean.config.misc.fun.player_animals.type"
+        this.translation = "player_animals.type"
     }
 
     val outsideSkyblock by boolean(false) {
-        this.translation = "skyocean.config.misc.fun.player_animals.outside_skyblock"
+        this.translation = "player_animals.outside_skyblock"
     }
 
     init {
         obj("player_animals_config", PlayerAnimalConfig) {
-            this.translation = "skyocean.config.misc.fun.player_animals.config"
+            this.translation = "$baseTranslation.player_animals.config"
         }
         PlayerAnimals.registerModifiers()
     }
 
     var timberSilly by boolean(false) {
-        this.translation = "skyocean.config.misc.fun.timberSilly"
+        this.translation = "timberSilly"
     }
 
     var timberTexture by enum(TimberTextureOption.SUGARCOAT) {
-        this.translation = "skyocean.config.misc.fun.timber_texture"
+        this.translation = "timber_texture"
     }
 
     var timberSound by enum(TimberSoundOption.TIMBER) {
-        this.translation = "skyocean.config.misc.fun.timber_sound"
+        this.translation = "timber_sound"
     }
 }

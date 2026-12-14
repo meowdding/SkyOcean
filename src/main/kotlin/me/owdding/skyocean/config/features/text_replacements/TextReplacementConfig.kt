@@ -6,15 +6,15 @@ import tech.thatgravyboat.skyblockapi.api.location.LocationAPI
 import tech.thatgravyboat.skyblockapi.helpers.McScreen
 
 object TextReplacementConfig : CategoryKt("text_replacements") {
-
-    override val name get() = Translated("skyocean.config.text_replacements")
+    override val name = Translated("skyocean.config.text_replacements")
+    override val baseTranslation: String = name.translation
 
     val enabled by boolean(true) {
-        this.translation = "skyocean.config.text_replacements.enabled"
+        this.translation = "enabled"
     }
 
     val outsideSkyblock by boolean(true) {
-        this.translation = "skyocean.config.text_replacements.outside_skyblock"
+        this.translation = "outside_skyblock"
     }
 
     @JvmStatic

@@ -23,14 +23,14 @@ object HorseModifier : AnimalModifier<Horse, HorseRenderState> {
 
     var horseVariant = PlayerAnimalConfig.createEntry("horse_variant") { id, type ->
         enum(id, Variants.RANDOM) {
-            this.translation = createTranslationKey("horse", "${type}_color")
+            this.translation = createTranslationKey("horse", "${type}_color", excludeBase = true)
             condition = isSelected(EntityTypes.HORSE)
         }
     }
 
     var horseMarking = PlayerAnimalConfig.createEntry("horse_marking") { id, type ->
         enum(id, Markings.RANDOM) {
-            this.translation = createTranslationKey("horse", "${type}_marking")
+            this.translation = createTranslationKey("horse", "${type}_marking", excludeBase = true)
             condition = isSelected(EntityTypes.HORSE)
         }
     }

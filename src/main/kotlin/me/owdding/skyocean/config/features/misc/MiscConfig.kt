@@ -11,147 +11,148 @@ import me.owdding.skyocean.utils.transparency
 import kotlin.time.DurationUnit.SECONDS
 
 object MiscConfig : CategoryKt("misc") {
-    override val name get() = Translated("skyocean.config.misc")
+    override val name = Translated("skyocean.config.misc")
+    override val baseTranslation: String = name.translation
 
     var ministerInCalendar by boolean(true) {
-        translation = "skyocean.config.misc.ministerInCalendar"
+        translation = "ministerInCalendar"
     }
 
     var previousServer by boolean(false) {
-        translation = "skyocean.config.misc.previousServer"
+        translation = "previousServer"
     }
 
     var previousServerTime by int(360) {
-        translation = "skyocean.config.misc.previousServerTime"
+        translation = "previousServerTime"
     }
 
     var anvilHelper by boolean(false) {
-        translation = "skyocean.config.misc.anvilHelper"
+        translation = "anvilHelper"
     }
 
     var itemStarStacksize by boolean(false) {
-        translation = "skyocean.config.misc.itemStarStacksize"
+        translation = "itemStarStacksize"
     }
 
     var revertMasterStars by boolean(false) {
-        translation = "skyocean.config.misc.revertMasterStars"
+        translation = "revertMasterStars"
     }
 
     var quickJoinButton by boolean(false) {
-        translation = "skyocean.config.misc.quickJoinButton"
+        translation = "quickJoinButton"
         searchTerms = listOf("hypixel", "quick", "join", "server")
     }
 
     var quickJoinText by string("Join {ip}") {
-        translation = "skyocean.config.misc.quickJoinText"
+        translation = "quickJoinText"
     }
 
     var quickJoinIp by string("mc.hypixel.net") {
-        translation = "skyocean.config.misc.quickJoinIp"
+        translation = "quickJoinIp"
     }
 
     var fullTextShadow by boolean(false) {
-        translation = "skyocean.config.misc.fullTextShadow"
+        translation = "fullTextShadow"
     }
 
     var showHiddenPetCandy by boolean(true) {
-        translation = "skyocean.config.misc.showHiddenPetCandy"
+        translation = "showHiddenPetCandy"
     }
 
     var hideEntityFire by boolean(false) {
-        translation = "skyocean.config.misc.hideEntityFire"
+        translation = "hideEntityFire"
     }
 
     var showOwnNameTag by boolean(false) {
-        translation = "skyocean.config.misc.showOwnNameTag"
+        translation = "showOwnNameTag"
         searchTerms = listOf("nametag", "name", "tag", "third", "person", "self")
     }
 
     var hideImplosions by boolean(false) {
-        translation = "skyocean.config.misc.hideImplosions"
+        translation = "hideImplosions"
     }
 
     var museumArmourPieces by boolean(true) {
-        translation = "skyocean.config.misc.museumArmourPieces"
+        translation = "museumArmourPieces"
     }
 
     var customizationVanillaIntegration by boolean(false) {
-        this.translation = "skyocean.config.misc.customization_vanilla_integration"
+        this.translation = "customization_vanilla_integration"
     }
 
     var totemAnimation by boolean(false) {
-        translation = "skyocean.config.misc.totemAnimation"
+        translation = "totemAnimation"
         searchTerms = listOf("bonzo", "spirit", "mask", "phoenix", "pet", "remnant", "eye")
     }
 
     var queueEstimation by boolean(true) {
-        translation = "skyocean.config.misc.queueEstimation"
+        translation = "queueEstimation"
     }
 
     var ratHitbox by boolean(false) {
-        translation = "skyocean.config.misc.ratHitbox"
+        translation = "ratHitbox"
     }
 
     var stereoPantsMute by boolean(false) {
-        translation = "skyocean.config.misc.stereoPantsMute"
+        translation = "stereoPantsMute"
     }
 
     init {
-        separator("skyocean.config.misc.itemSearch")
+        separator("itemSearch")
     }
 
     var itemSearchKeybindOnHover by boolean(false) {
-        translation = "skyocean.config.misc.itemSearch.keybindOnHover"
+        translation = "itemSearch.keybindOnHover"
     }
 
     var itemSearchItemHighlight by enum(MinecraftColor.RED) {
-        translation = "skyocean.config.misc.itemSearch.itemHighlight"
+        translation = "itemSearch.itemHighlight"
     }
 
     var itemSearchHighlightMode by enum(ItemHighlightMode.GLASS_PANE) {
-        translation = "skyocean.config.misc.itemSearch.highlightMode"
+        translation = "itemSearch.highlightMode"
     }
 
     var highlightTime by long(10) {
-        translation = "skyocean.config.misc.itemSearch.highlightTime"
+        translation = "itemSearch.highlightTime"
         slider = true
         range = 10L..60L
     }.duration(SECONDS)
 
     var priceSource by enum(SackValueConfig.PriceSource.BAZAAR) {
-        translation = "skyocean.config.misc.itemSearch.priceSource"
+        translation = "itemSearch.priceSource"
     }
 
     var showTotalValue by boolean(true) {
-        translation = "skyocean.config.misc.itemSearch.showTotalValue"
+        translation = "itemSearch.showTotalValue"
     }
 
     var useReiSearchBar by boolean(false) {
-        translation = "skyocean.config.misc.itemSearch.useReiSearchBar"
+        translation = "itemSearch.useReiSearchBar"
         condition = KnownMods.REI::installed
     }
 
     var preserveLastSearch by boolean(false) {
-        translation = "skyocean.config.misc.itemSearch.preserve_search"
+        translation = "itemSearch.preserve_search"
     }
 
     var itemSearchWarpToIsland by boolean(false) {
-        translation = "skyocean.config.misc.itemSearch.warp_to_island"
+        translation = "itemSearch.warp_to_island"
     }
 
     var itemSearchMuseumIntegration by boolean(false) {
-        translation = "skyocean.config.misc.itemSearch.museumIntegration"
+        translation = "itemSearch.museumIntegration"
     }
 
     init {
-        separator("skyocean.config.misc.transparentArmor")
+        separator("transparentArmor")
     }
 
     var transparentArmorSelf by transparency(100) {
-        translation = "skyocean.config.misc.transparentArmor.self"
+        translation = "transparentArmor.self"
     }
 
     var transparentArmorOthers by transparency(100) {
-        translation = "skyocean.config.misc.transparentArmor.others"
+        translation = "transparentArmor.others"
     }
 }

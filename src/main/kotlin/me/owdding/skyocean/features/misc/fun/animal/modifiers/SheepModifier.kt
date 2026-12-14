@@ -20,21 +20,21 @@ object SheepModifier : AnimalModifier<Sheep, SheepRenderState> {
 
     var sheepColor = PlayerAnimalConfig.createEntry("sheep_color") { id, type ->
         enum(id, AnimalColor.RANDOM) {
-            this.translation = createTranslationKey("sheep", "${type}_color")
+            this.translation = createTranslationKey("sheep", "${type}_color", excludeBase = true)
             condition = isSelected(EntityTypes.SHEEP)
         }
     }
 
     var isJebSheep = PlayerAnimalConfig.createEntry("sheep_jeb") { id, type ->
         enum(id, AnimalModifier.BooleanState.RANDOM) {
-            this.translation = createTranslationKey("sheep", "${type}_jeb")
+            this.translation = createTranslationKey("sheep", "${type}_jeb", excludeBase = true)
             condition = isSelected(EntityTypes.SHEEP)
         }
     }
 
     var isSheared = PlayerAnimalConfig.createEntry("sheep_sheared") { id, type ->
         enum(id, AnimalModifier.BooleanState.RANDOM) {
-            this.translation = createTranslationKey("sheep", "${type}_sheared")
+            this.translation = createTranslationKey("sheep", "${type}_sheared", excludeBase = true)
             condition = isSelected(EntityTypes.SHEEP)
         }
     }

@@ -21,7 +21,7 @@ object TropicalFishModifier : AnimalModifier<TropicalFish, TropicalFishRenderSta
 
     var tropicalPattern = PlayerAnimalConfig.createEntry("tropical_pattern") { id, type ->
         enum(id, Pattern.RANDOM) {
-            this.translation = createTranslationKey("tropical_fish", "${type}_pattern")
+            this.translation = createTranslationKey("tropical_fish", "${type}_pattern", excludeBase = true)
             condition = isSelected(EntityTypes.TROPICAL_FISH)
         }
     }

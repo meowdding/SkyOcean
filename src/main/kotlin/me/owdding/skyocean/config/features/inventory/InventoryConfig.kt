@@ -12,33 +12,34 @@ import tech.thatgravyboat.skyblockapi.helpers.McScreen
 
 object InventoryConfig : CategoryKt("inventory") {
     override val name = Translated("skyocean.config.inventory")
+    override val baseTranslation: String = name.translation
 
     init {
-        obj("sackValue", SackValueConfig) { this.translation = "skyocean.config.inventory.sack_value" }
-        obj("sackHud", SackHudConfig) { this.translation = "skyocean.config.inventory.sack_hud" }
+        obj("sackValue", SackValueConfig) { this.translation = "$baseTranslation.sack_value.enabled" }
+        obj("sackHud", SackHudConfig) { this.translation = "$baseTranslation.sack_hud.enabled" }
     }
 
     var minionHelper by boolean(true) {
-        translation = "skyocean.config.inventory.minion_helper"
+        translation = "minion_helper"
     }
 
     init {
-        separator("skyocean.config.inventory.accessories_helper.info")
+        separator("accessories_helper.info")
     }
 
     var accessoriesHelper by boolean(true) {
-        translation = "skyocean.config.inventory.accessories_helper"
+        translation = "accessories_helper"
     }
 
     var disabledAccessoryIcons by select(*AccessoriesHelper.AccessoryResult.defaultDisabled.toTypedArray()) {
-        translation = "skyocean.config.inventory.accessories_helper.disabled_icons"
+        translation = "accessories_helper.disabled_icons"
     }
 
     init {
         button {
-            title = "skyocean.config.inventory.accessories_helper.open_screen"
-            text = "skyocean.config.inventory.accessories_helper.open_screen.text"
-            description = "skyocean.config.inventory.accessories_helper.open_screen.desc"
+            title = "accessories_helper.open_screen"
+            description = "accessories_helper.open_screen.desc"
+            text = "${baseTranslation}.accessories_helper.open_screen.text"
 
             onClick {
                 if (LocationAPI.isOnSkyBlock && !SkyBlockIsland.THE_RIFT.inIsland()) {
@@ -49,44 +50,44 @@ object InventoryConfig : CategoryKt("inventory") {
     }
 
     init {
-        separator { title = "skyocean.config.inventory.inventory_buttons" }
+        separator { title = "inventory_buttons" }
     }
 
     var inventoryButtons by boolean(false) {
-        translation = "skyocean.config.inventory.inventory_buttons.enabled"
+        translation = "inventory_buttons.enabled"
     }
 
     var renderBehindBackgroundIfInactive by boolean(true) {
-        translation = "skyocean.config.inventory.inventory_buttons.render_behind_background"
+        translation = "inventory_buttons.render_behind_background"
     }
 
     init {
         button {
-            title = "skyocean.config.inventory.inventory_buttons.edit"
-            description = "skyocean.config.inventory.inventory_buttons.edit.desc"
-            text = "skyocean.config.inventory.inventory_buttons.open"
+            title = "inventory_buttons.edit"
+            description = "inventory_buttons.edit.desc"
+            text = "$baseTranslation.inventory_buttons.open"
             onClick {
                 McClient.setScreen(McScreen.self?.let { ButtonConfigScreen(it) })
             }
         }
 
         separator {
-            title = "skyocean.config.inventory.salvaging_helper"
+            title = "salvaging_helper"
         }
     }
 
     var salvagingHelper by boolean(false) {
-        translation = "skyocean.config.inventory.salvaging_helper.enabled"
+        translation = "salvaging_helper.enabled"
         this.searchTerms += listOf("salvage", "salvaging", "helper")
     }
 
     var salvagingHelperHighlight by boolean(true) {
-        translation = "skyocean.config.inventory.salvaging_helper.highlight"
+        translation = "salvaging_helper.highlight"
         this.searchTerms += listOf("salvage", "salvaging", "helper")
     }
 
     var salvagingHelperBlockSalvage by boolean(false) {
-        translation = "skyocean.config.inventory.salvaging_helper.block_salvage"
+        translation = "salvaging_helper.block_salvage"
         this.searchTerms += listOf("salvage", "salvaging", "helper")
     }
 }

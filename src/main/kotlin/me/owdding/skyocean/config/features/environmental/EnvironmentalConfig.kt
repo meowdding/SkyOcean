@@ -16,8 +16,8 @@ import tech.thatgravyboat.skyblockapi.api.location.SkyBlockIsland.THE_CATACOMBS
 import tech.thatgravyboat.skyblockapi.helpers.McClient
 
 object EnvironmentalConfig : CategoryKt("environmental") {
-    override val name get() = Translated("skyocean.config.environmental")
-    override val baseTranslation: String get() = "skyocean.config.environmental"
+    override val name = Translated("skyocean.config.environmental")
+    override val baseTranslation: String = name.translation
     private val defaultCloudIslands = listOf(DWARVEN_MINES, CRYSTAL_HOLLOWS, MINESHAFT, THE_CATACOMBS, DUNGEON_HUB, KUUDRA)
 
     var hideLightning by boolean(false) {
@@ -51,13 +51,13 @@ object EnvironmentalConfig : CategoryKt("environmental") {
 
     init {
         separator {
-            this.translation = "weather"
+            translation = "weather"
         }
 
         button {
-            this.text = "${baseTranslation}.weather.button.text"
-            this.title = "weather.button.title"
-            this.description = "weather.button.desc"
+            text = "${baseTranslation}.weather.button.text"
+            title = "weather.button.title"
+            description = "weather.button.desc"
             onClick {
                 McClient.setScreenAsync { WeatherScreen() }
             }
@@ -65,21 +65,21 @@ object EnvironmentalConfig : CategoryKt("environmental") {
     }
 
     var nextWeatherInstantDisplayMode by enum(WeatherScreen.NextWeatherInstantDisplayMode.MINUTES) {
-        this.translation = "weather.next_weather_instant_display_mode"
+        translation = "weather.next_weather_instant_display_mode"
     }
 
     var nextWeatherHoverAmount by int(4) {
-        this.translation = "weather.next_weather_hover_amount"
-        this.slider = true
-        this.range = 0..10
+        translation = "weather.next_weather_hover_amount"
+        slider = true
+        range = 0..10
     }
 
     var alertOtherIslands by boolean(false) {
-        this.translation = "weather.alert_other_islands"
+        translation = "weather.alert_other_islands"
     }
 
     var weatherTitleAlert by boolean(true) {
-        this.translation = "weather.weather_title_alert"
+        translation = "weather.weather_title_alert"
     }
 
 }

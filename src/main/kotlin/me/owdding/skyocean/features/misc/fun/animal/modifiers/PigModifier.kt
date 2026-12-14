@@ -27,7 +27,7 @@ object PigModifier : AnimalModifier<Pig, PigRenderState> {
 
     var pigVariant = PlayerAnimalConfig.createEntry("pig_variant") { id, type ->
         enum(id, Variant.RANDOM) {
-            this.translation = createTranslationKey("pig", "${type}_variant")
+            this.translation = createTranslationKey("pig", "${type}_variant", excludeBase = true)
             condition = isSelected(EntityTypes.PIG)
         }
     }

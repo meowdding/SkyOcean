@@ -5,48 +5,49 @@ import me.owdding.skyocean.features.item.lore.DyeHexLoreModifier
 
 object LoreModifierConfig : CategoryKt("lore_modifiers") {
     override val name = Translated("skyocean.config.lore_modifiers")
+    override val baseTranslation: String = name.translation
 
     init {
         separator {
-            title = "skyocean.config.lore_modifiers.modifications"
-            description = "skyocean.config.lore_modifiers.modifications.desc"
+            title = "modifications"
+            description = "modifications.desc"
         }
     }
 
     var enableDrillCleanup by boolean(false) {
-        this.translation = "skyocean.config.lore_modifiers.drill_modifications"
+        this.translation = "drill_modifications"
     }
 
     var dungeonQuality by boolean(false) {
-        this.translation = "skyocean.config.lore_modifiers.dungeon_quality"
+        this.translation = "dungeon_quality"
     }
 
     var compactLevelBars by boolean(false) {
-        this.translation = "skyocean.config.lore_modifiers.compact_level_bars"
+        this.translation = "compact_level_bars"
     }
 
     var prehistoryEggBlocksWalked by boolean(false) {
-        this.translation = "skyocean.config.lore_modifiers.armadillo_blocks_walked"
+        this.translation = "armadillo_blocks_walked"
     }
 
     var enableStoragePreview by boolean(false) {
-        this.translation = "skyocean.config.lore_modifiers.storage_preview"
+        this.translation = "storage_preview"
     }
 
     var museumDonation by boolean(false) {
-        this.translation = "skyocean.config.lore_modifiers.museum_donation"
+        this.translation = "museum_donation"
     }
 
     var dyeHex by boolean(false) {
-        this.translation = "skyocean.config.lore_modifiers.dye_hex"
+        this.translation = "dye_hex"
     }
 
     var dyePosition by enum(DyeHexLoreModifier.DyePosition.LEFT) {
-        this.translation = "skyocean.config.lore_modifiers.dye_pos"
+        this.translation = "dye_pos"
         searchTerms += listOf("left", "middle", "right")
     }
 
     var midasBidBreakdown by boolean(false) {
-        this.translation = "skyocean.config.lore_modifiers.midas_bid_breakdown"
+        this.translation = "midas_bid_breakdown"
     }
 }

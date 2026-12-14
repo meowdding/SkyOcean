@@ -32,14 +32,14 @@ object WolfModifier : AnimalModifier<Wolf, WolfRenderState> {
 
     var wolfVariant = PlayerAnimalConfig.createEntry("wolf_variant") { id, type ->
         enum(id, Variant.RANDOM) {
-            this.translation = createTranslationKey("wolf", "${type}_variant")
+            this.translation = createTranslationKey("wolf", "${type}_variant", excludeBase = true)
             condition = isSelected(EntityTypes.WOLF)
         }
     }
 
     var wolfState = PlayerAnimalConfig.createEntry("wolf_state") { id, type ->
         enum(id, State.RANDOM) {
-            this.translation = createTranslationKey("wolf", "${type}_state")
+            this.translation = createTranslationKey("wolf", "${type}_state", excludeBase = true)
             condition = isSelected(EntityTypes.WOLF)
         }
     }

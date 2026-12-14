@@ -19,7 +19,7 @@ object HappyGhastModifier : AnimalModifier<HappyGhast, HappyGhastRenderState> {
 
     var harnessColor = PlayerAnimalConfig.createEntry("happy_ghast_harness") { id, type ->
         enum(id, CollarColor.DEFAULT) {
-            this.translation = createTranslationKey("happy_ghast", "${type}_harness")
+            this.translation = createTranslationKey("happy_ghast", "${type}_harness", excludeBase = true)
             condition = isSelected(EntityTypes.HAPPY_GHAST)
         }
     }

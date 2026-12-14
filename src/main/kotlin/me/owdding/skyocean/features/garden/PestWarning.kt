@@ -42,7 +42,7 @@ object PestWarning {
         SEVEN(7),
         EIGHT(8);
 
-        override fun getTranslationKey(): String = "skyocean.config.garden.pest_warning_amount.options.${name.lowercase()}"
+        override fun getTranslationKey(): String = "${GardenConfig.baseTranslation}.pest_warning_amount.options.${name.lowercase()}"
     }
 
     @Subscription

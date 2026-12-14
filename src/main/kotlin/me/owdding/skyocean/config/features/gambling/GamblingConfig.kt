@@ -8,48 +8,49 @@ import kotlin.time.DurationUnit
 
 object GamblingConfig : CategoryKt("gambling") {
     override val name = Translated("skyocean.config.gambling")
+    override val baseTranslation: String = name.translation
 
     init {
-        separator("skyocean.config.gambling.dungeons.separator")
+        separator("dungeons.separator")
     }
 
     var dungeonsGambling by boolean(false) {
-        this.translation = "skyocean.config.gambling.dungeons"
+        translation = "dungeons"
     }
 
     var gamblingInCroesus by boolean(true) {
-        this.translation = "skyocean.config.gambling.dungeons.croesus"
+        translation = "dungeons.croesus"
     }
 
     var dungeonTime by long(5) {
-        this.translation = "skyocean.config.gambling.dungeons.time"
-        this.slider = true
-        this.range = 1L..10
+        translation = "dungeons.time"
+        slider = true
+        range = 1L..10
     }.duration(DurationUnit.SECONDS)
 
     init {
-        separator("skyocean.config.gambling.vanguard.separator")
+        separator("vanguard.separator")
     }
 
     var vanguardGambling by boolean(false) {
-        this.translation = "skyocean.config.gambling.vanguard"
+        translation = "vanguard"
     }
 
     var vanguardHideChat by boolean(true) {
-        this.translation = "skyocean.config.gambling.vanguard.hide_chat"
+        translation = "vanguard.hide_chat"
     }
 
     var vanguardMode by enum(VanguardGambling.VanguardMode.PREDEFINED) {
-        this.translation = "skyocean.config.gambling.vanguard.mode"
+        translation = "vanguard.mode"
     }
 
     var vanguardTime by long(3) {
-        this.translation = "skyocean.config.gambling.vanguard.time"
-        this.slider = true
-        this.range = 1L..10
+        translation = "vanguard.time"
+        slider = true
+        range = 1L..10
     }.duration(DurationUnit.SECONDS)
 
     init {
-        separator("skyocean.config.gambling.credits")
+        separator("credits")
     }
 }

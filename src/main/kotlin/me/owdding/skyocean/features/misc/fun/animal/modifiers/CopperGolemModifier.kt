@@ -4,6 +4,7 @@ import com.teamresourceful.resourcefulconfig.api.types.info.Translatable
 import me.owdding.skyocean.config.features.misc.`fun`.PlayerAnimalConfig
 import me.owdding.skyocean.config.utils.GenericDropdown.Companion.blockDropdown
 import me.owdding.skyocean.features.misc.`fun`.animal.AnimalModifier
+import me.owdding.skyocean.features.misc.`fun`.animal.AnimalModifier.Companion.createTranslationKey
 import me.owdding.skyocean.features.misc.`fun`.animal.RegisterAnimalModifier
 import me.owdding.skyocean.utils.Utils.list
 import net.minecraft.client.renderer.block.BlockModelResolver
@@ -24,7 +25,7 @@ object CopperGolemModifier : AnimalModifier<CopperGolem, CopperGolemRenderState>
 
     var copperState = PlayerAnimalConfig.createEntry("copper_state") { id, type ->
         enum(id, WeatherState.RANDOM) {
-            this.translation = "skyocean.config.misc.fun.player_animals.copper_golem.${type}_variant"
+            this.translation = createTranslationKey("copper_golem", "${type}_variant", excludeBase = true)
             condition = isSelected(EntityTypes.COPPER_GOLEM)
         }
     }
@@ -35,7 +36,7 @@ object CopperGolemModifier : AnimalModifier<CopperGolem, CopperGolemRenderState>
             default = Blocks.AIR,
             options = Registries.BLOCK.list(),
         ) {
-            this.translation = "skyocean.config.misc.fun.player_animals.copper_golem.${type}_block"
+            this.translation = createTranslationKey("copper_golem", "${type}_block", excludeBase = true)
             condition = isSelected(EntityTypes.COPPER_GOLEM)
         }
     }
@@ -62,6 +63,6 @@ object CopperGolemModifier : AnimalModifier<CopperGolem, CopperGolemRenderState>
         OXIDIZED(WeatheringCopper.WeatherState.OXIDIZED),
         ;
 
-        override fun getTranslationKey(): String = "skyocean.config.misc.fun.player_animals.copper_golem.state.${name.lowercase()}"
+        override fun getTranslationKey(): String = createTranslationKey("copper_golem", "state", name)
     }
 }

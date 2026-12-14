@@ -37,7 +37,7 @@ enum class CraftHelperLocation(val position: (Int, Int) -> Pair<Int, Int>) : Tra
     ),
     ;
 
-    override fun getTranslationKey(): String = "skyocean.config.misc.crafthelper.position.${name.lowercase()}"
+    override fun getTranslationKey(): String = "${CraftHelperConfig.baseTranslation}.position.${name.lowercase()}"
 
     companion object {
         private val screenWidth get() = McClient.window.guiScaledWidth

@@ -29,7 +29,7 @@ object CatModifier : AnimalModifier<Cat, CatRenderState> {
 
     var catVariant = PlayerAnimalConfig.createEntry("cat_variant") { id, type ->
         enum(id, Variant.DEFAULT) {
-            this.translation = createTranslationKey("cat", "${type}_variant")
+            this.translation = createTranslationKey("cat", "${type}_variant", excludeBase = true)
             condition = isSelected(EntityTypes.CAT)
         }
     }
