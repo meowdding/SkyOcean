@@ -38,6 +38,7 @@ object Config : ConfigKt("skyocean/config") {
     override val name: TranslatableValue = TranslatableValue("SkyOcean")
     override val description: TranslatableValue = TranslatableValue("SkyOcean (v${SkyOcean.VERSION})")
     override val links: Array<ResourcefulConfigLink> = emptyArray()
+    override val baseTranslation: String = "skyocean.config.main"
 
     init {
         categories(ChatConfig, SlayerConfig, FishingConfig)
@@ -54,32 +55,32 @@ object Config : ConfigKt("skyocean/config") {
         }
         categories(Buttons, OverlayPositions)
 
-        separator("skyocean.config.main.modifications")
+        separator("modifications")
     }
 
     val disableMessageTextShadow: Boolean by invalidProperty(
         boolean(false) {
-            translation = "skyocean.config.main.text_shadow"
+            translation = "text_shadow"
         },
         ChatUtils.prefixDelegate,
     )
 
     val prefixGradient: OceanGradients by invalidProperty(
         enum(OceanGradients.DEFAULT) {
-            translation = "skyocean.config.main.prefix_gradient"
+            translation = "prefix_gradient"
         },
         ChatUtils.prefixDelegate,
     )
 
     val clickablePrefix: Boolean by invalidProperty(
         boolean(true) {
-            translation = "skyocean.config.main.clickable_prefix"
+            translation = "clickable_prefix"
         },
         ChatUtils.prefixDelegate,
     )
 
     val modifyIndicator by enum(SkyOceanModifyIndicator.PREFIX) {
-        translation = "skyocean.config.main.modify_indicator"
+        translation = "modify_indicator"
     }
 
     override val patches: Map<Int, UnaryOperator<JsonObject>> = ConfigPatches.loadPatches()

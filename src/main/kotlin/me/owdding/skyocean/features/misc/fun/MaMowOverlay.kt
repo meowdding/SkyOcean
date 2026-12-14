@@ -7,7 +7,7 @@ import me.owdding.lib.overlays.Rect
 import me.owdding.skyocean.config.hidden.OverlayPositions
 import me.owdding.skyocean.features.misc.`fun`.animal.modifiers.CatModifier
 import me.owdding.skyocean.utils.RemoteStrings
-import me.owdding.skyocean.utils.StringGroup.Companion.resolve
+import me.owdding.lib.utils.strings.StringGroup.Companion.resolve
 import me.owdding.skyocean.utils.TickTracker
 import me.owdding.skyocean.utils.Utils.get
 import me.owdding.skyocean.utils.rendering.Overlay

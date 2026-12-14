@@ -7,11 +7,12 @@ import me.owdding.skyocean.utils.Utils.unaryPlus
 import tech.thatgravyboat.skyblockapi.api.location.SkyBlockIsland
 
 object GalateaConfig : CategoryKt("galatea") {
-    override val name get() = Translated("skyocean.config.foraging.galatea")
+    override val name = Translated("skyocean.config.foraging.galatea")
+    override val baseTranslation: String = name.translation
 
     var muteThePhantoms by defaultEnabledMessage(
         boolean(true) {
-            translation = "skyocean.config.foraging.galatea.muteThePhantoms"
+            translation = "muteThePhantoms"
         },
         { +"skyocean.config.foraging.galatea.muteThePhantoms.warning" },
         "mute_the_fucking_phantoms",
@@ -19,11 +20,11 @@ object GalateaConfig : CategoryKt("galatea") {
     )
 
     var moongladeBeaconColor by boolean(true) {
-        translation = "skyocean.config.foraging.galatea.moongladeBeaconColor"
+        translation = "moongladeBeaconColor"
     }
 
     var shulkerOverwrite by enum(MinecraftColor.GREEN) {
-        translation = "skyocean.config.foraging.galatea.shulkerOverwrite"
+        translation = "shulkerOverwrite"
     }
 
 }

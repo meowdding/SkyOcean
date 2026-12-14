@@ -19,14 +19,14 @@ object LlamaModifier : AnimalModifier<Llama, LlamaRenderState> {
 
     var llamaVariant = PlayerAnimalConfig.createEntry("llama_variant") { id, type ->
         enum(id, Variant.RANDOM) {
-            this.translation = createTranslationKey("llama", "${type}_variant")
+            this.translation = createTranslationKey("llama", "${type}_variant", excludeBase = true)
             condition = isSelected(EntityTypes.LLAMA)
         }
     }
 
     var llamaTrader = PlayerAnimalConfig.createEntry("llama_trader") { id, type ->
         enum(id, AnimalModifier.BooleanState.RANDOM) {
-            this.translation = createTranslationKey("llama", "${type}_trader")
+            this.translation = createTranslationKey("llama", "${type}_trader", excludeBase = true)
             condition = isSelected(EntityTypes.LLAMA)
         }
     }

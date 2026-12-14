@@ -8,7 +8,7 @@ import me.owdding.skyocean.config.features.mining.MiningConfig
 import me.owdding.skyocean.features.item.modifier.AbstractItemModifier
 import me.owdding.skyocean.features.item.modifier.ItemModifier
 import me.owdding.skyocean.utils.RemoteStrings
-import me.owdding.skyocean.utils.StringGroup.Companion.resolve
+import me.owdding.lib.utils.strings.StringGroup.Companion.resolve
 import me.owdding.skyocean.utils.Utils.unaryPlus
 import me.owdding.skyocean.utils.chat.ChatUtils.sendWithPrefix
 import me.owdding.skyocean.utils.chat.ReplaceMessage

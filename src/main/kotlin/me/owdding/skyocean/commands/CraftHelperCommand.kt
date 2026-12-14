@@ -70,6 +70,7 @@ object CraftHelperCommand {
                 } else {
                     inputs.add(item)
                 }
+                CraftHelperStorage.save()
                 Text.of {
                     append("Added ")
                     if (item.amount > 1) {
@@ -104,6 +105,7 @@ object CraftHelperCommand {
                     CraftHelperStorage.setSelected(first.id)
                     CraftHelperStorage.setAmount(recipe.amount * first.amount)
                 }
+                CraftHelperStorage.save()
                 Text.of {
                     append("Removed ")
                     if (item.amount > 1) {

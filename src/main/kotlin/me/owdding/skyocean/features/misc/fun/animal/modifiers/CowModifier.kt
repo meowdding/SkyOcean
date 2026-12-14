@@ -27,7 +27,7 @@ object CowModifier : AnimalModifier<Cow, CowRenderState> {
 
     var cowVariant = PlayerAnimalConfig.createEntry("cow_variant") { id, type ->
         enum(id, Variant.RANDOM) {
-            this.translation = createTranslationKey("cow", "${type}_variant")
+            this.translation = createTranslationKey("cow", "${type}_variant", excludeBase = true)
             condition = isSelected(EntityTypes.COW)
         }
     }
@@ -52,6 +52,6 @@ object CowModifier : AnimalModifier<Cow, CowRenderState> {
         ;
 
         val cowVariant by lazy { resourceKey?.let { Registries.COW_VARIANT.lookup().get(it).getOrNull() }?.value() }
-        override fun getTranslationKey(): String = createTranslationKey("cow", "variant", "name")
+        override fun getTranslationKey(): String = createTranslationKey("cow", "variant", name)
     }
 }

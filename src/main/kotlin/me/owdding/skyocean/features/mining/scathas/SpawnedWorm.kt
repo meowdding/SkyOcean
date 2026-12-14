@@ -34,7 +34,7 @@ class SpawnedWorm(val entity: Entity, val scatha: Boolean = false) {
             McClient.setTitle(
                 Text.join(
                     ChatUtils.ICON_SPACE_COMPONENT,
-                    Text.of("Worm") {
+                    Text.of("Stoneworm") {
                         color = TextColor.WHITE
                         bold = true
                     },

@@ -4,7 +4,7 @@ import me.owdding.ktmodules.Module
 import me.owdding.skyocean.config.features.foraging.GalateaConfig
 import me.owdding.skyocean.repo.misc.GalateaRepoData
 import me.owdding.skyocean.utils.RemoteStrings
-import me.owdding.skyocean.utils.StringGroup.Companion.resolve
+import me.owdding.lib.utils.strings.StringGroup.Companion.resolve
 import net.minecraft.core.BlockPos
 import net.minecraft.util.ARGB
 import net.minecraft.world.level.block.entity.BeaconBeamOwner

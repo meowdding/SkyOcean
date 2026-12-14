@@ -20,7 +20,7 @@ object IronGolemModifier : AnimalModifier<IronGolem, IronGolemRenderState> {
 
     var ironGolemState = PlayerAnimalConfig.createEntry("iron_golem_state") { id, type ->
         enum(id, State.RANDOM) {
-            this.translation = createTranslationKey("iron_golem", "${type}_variant")
+            this.translation = createTranslationKey("iron_golem", "${type}_state", excludeBase = true)
             condition = isSelected(EntityTypes.IRON_GOLEM)
         }
     }
@@ -42,6 +42,6 @@ object IronGolemModifier : AnimalModifier<IronGolem, IronGolemRenderState> {
         HIGH(Crackiness.Level.HIGH),
         ;
 
-        override fun getTranslationKey(): String = createTranslationKey("iron_golem", "variant", name)
+        override fun getTranslationKey(): String = createTranslationKey("iron_golem", "state", name)
     }
 }

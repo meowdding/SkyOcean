@@ -9,7 +9,7 @@ import me.owdding.skyocean.features.gambling.SlotMachineSpinner
 import me.owdding.skyocean.generated.SkyOceanCodecs
 import me.owdding.skyocean.utils.LateInitModule
 import me.owdding.skyocean.utils.RemoteStrings
-import me.owdding.skyocean.utils.StringGroup.Companion.resolve
+import me.owdding.lib.utils.strings.StringGroup.Companion.resolve
 import me.owdding.skyocean.utils.Utils
 import me.owdding.skyocean.utils.chat.ComponentAnimator
 import tech.thatgravyboat.skyblockapi.api.SkyBlockAPI

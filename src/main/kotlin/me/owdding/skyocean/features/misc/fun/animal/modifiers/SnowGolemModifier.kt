@@ -26,7 +26,7 @@ object SnowGolemModifier : AnimalModifier<SnowGolem, SnowGolemRenderState> {
             default = Blocks.AIR,
             options = Registries.BLOCK.list(),
         ) {
-            this.translation = createTranslationKey("snow_golem", "${type}_block")
+            this.translation = createTranslationKey("snow_golem", "${type}_block", excludeBase = true)
             condition = isSelected(EntityTypes.SNOW_GOLEM)
         }
     }

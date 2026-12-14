@@ -12,7 +12,7 @@ import me.owdding.skyocean.features.item.search.search.ItemFilter
 import me.owdding.skyocean.repo.SackData
 import me.owdding.skyocean.repo.SackData.sackRegex
 import me.owdding.skyocean.utils.RemoteStrings
-import me.owdding.skyocean.utils.StringGroup.Companion.resolve
+import me.owdding.lib.utils.strings.StringGroup.Companion.resolve
 import me.owdding.skyocean.utils.Utils.skyoceanReplace
 import me.owdding.skyocean.utils.rendering.RenderUtils.renderBox
 import net.minecraft.core.BlockPos

@@ -6,7 +6,6 @@ import me.owdding.skyocean.config.CachedValue
 import me.owdding.skyocean.config.features.inventory.InventoryConfig
 import me.owdding.skyocean.events.RegisterSkyOceanCommandEvent
 import me.owdding.skyocean.features.inventory.accessories.AccessoriesAPI.isDisallowed
-import me.owdding.skyocean.features.inventory.accessories.AccessoriesAPI.isRiftPrism
 import me.owdding.skyocean.features.item.modifier.AbstractItemModifier
 import me.owdding.skyocean.features.item.modifier.ItemModifier
 import me.owdding.skyocean.utils.chat.ChatUtils.sendWithPrefix
@@ -109,7 +108,7 @@ object AccessoriesHelper : AbstractItemModifier() {
 
         constructor(icon: String, color: Int) : this(Text.of(icon, color), color)
 
-        override fun getTranslationKey(): String = "skyocean.config.inventory.accessories_helper.icons.${name.lowercase()}"
+        override fun getTranslationKey(): String = "${InventoryConfig.baseTranslation}.accessories_helper.icons.${name.lowercase()}"
 
         companion object {
             val defaultDisabled = listOf(MAXED)

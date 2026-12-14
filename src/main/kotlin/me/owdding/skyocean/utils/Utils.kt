@@ -438,7 +438,7 @@ enum class SkyOceanModifyIndicator : Translatable {
     NOTHING,
     ;
 
-    override fun getTranslationKey() = "skyocean.config.main.modify_indicator.${name.lowercase()}"
+    override fun getTranslationKey() = "${Config.baseTranslation}.modify_indicator.${name.lowercase()}"
 }
 
 @AutoCollect("LateInitModules")

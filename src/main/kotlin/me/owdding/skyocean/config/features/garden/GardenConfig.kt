@@ -7,35 +7,36 @@ import me.owdding.skyocean.helpers.InventorySideGui
 
 object GardenConfig : CategoryKt("garden") {
     override val name = Translated("skyocean.config.garden")
+    override val baseTranslation: String = name.translation
 
     var pestBaitType by boolean(true) {
-        this.translation = "skyocean.config.garden.pest_bait_type"
+        translation = "pest_bait_type"
     }
 
     var pestBaitAlignment by enum(InventorySideGui.Alignment.RIGHT_OF_INVENTORY) {
-        this.translation = "skyocean.config.garden.pest_bait_alignment"
+        translation = "pest_bait_alignment"
     }
 
     var deskPestHighlight by boolean(true) {
-        this.translation = "skyocean.config.garden.desk_pest_highlight"
+        translation = "desk_pest_highlight"
     }
 
     var pestWarning by boolean(true) {
-        this.translation = "skyocean.config.garden.pest_warning"
+        translation = "pest_warning"
     }
 
     var pestWarningAmount by enum(PestWarning.PestWarningAmountOptions.AUTO) {
-        this.translation = "skyocean.config.garden.pest_warning_amount"
+        translation = "pest_warning_amount"
     }
 
     var pestWarningDelay by long(30) {
-        this.translation = "skyocean.config.garden.pest_warning_delay"
-        this.slider = true
-        this.range = 1L..60L
+        translation = "pest_warning_delay"
+        slider = true
+        range = 1L..60L
     }.duration(SECONDS)
 
     init {
-        obj("crop_fever_effect", CropFeverEffectsConfig) { this.translation = "skyocean.config.garden.crop_fever_effect" }
+        obj("crop_fever_effect", CropFeverEffectsConfig) { translation = "$baseTranslation.crop_fever_effect" }
     }
 }
 

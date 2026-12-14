@@ -5,38 +5,38 @@ import me.owdding.skyocean.config.duration
 import kotlin.time.DurationUnit
 
 object ForagingConfig : CategoryKt("foraging") {
-
-    override val name get() = Translated("skyocean.config.foraging")
+    override val name = Translated("skyocean.config.foraging")
+    override val baseTranslation: String = name.translation
 
     var hotfStackSize by boolean(true) {
-        translation = "skyocean.config.foraging.hotf.stackSize"
+        translation = "hotf.stackSize"
     }
 
     var hotfTotalProgress by boolean(true) {
-        translation = "skyocean.config.foraging.hotf.totalProgress"
+        translation = "hotf.totalProgress"
     }
 
     var hotfDisplayShiftCost by boolean(true) {
-        translation = "skyocean.config.foraging.hotf.shiftCost"
+        translation = "hotf.shiftCost"
     }
 
     var hotfDisplayTotalLeft by boolean(true) {
-        translation = "skyocean.config.foraging.hotf.totalLeft"
+        translation = "hotf.totalLeft"
     }
 
     var hotfReminder by boolean(true) {
-        translation = "skyocean.config.foraging.hotf.reminder"
+        translation = "hotf.reminder"
     }
 
     var reminderTitle by boolean(true) {
-        translation = "skyocean.config.foraging.hotf.reminderTitle"
+        translation = "hotf.reminderTitle"
     }
 
     var hotfRepeatReminder by boolean(false) {
-        translation = "skyocean.config.foraging.hotf.repeatReminder"
+        translation = "hotf.repeatReminder"
     }
     var hotfReminderInterval by long(30) {
-        translation = "skyocean.config.foraging.hotf.reminderInterval"
+        translation = "hotf.reminderInterval"
         slider = true
         range = 5L..180L
     }.duration(DurationUnit.SECONDS)
