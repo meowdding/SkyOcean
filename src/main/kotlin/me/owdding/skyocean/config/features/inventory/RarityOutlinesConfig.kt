@@ -7,9 +7,8 @@ import kotlin.reflect.KMutableProperty
 
 @PreInitModule
 object RarityOutlinesConfig : DelegatingConfig(InventoryConfig) {
-
-    override val translationBase: String = "skyocean.config.inventory.rarity_outlines"
-
+    override val translationBase: String = "rarity_outlines"
+    val inventoryBaseTranslation: String = InventoryConfig.baseTranslation
     init {
         separator("")
     }
@@ -17,23 +16,23 @@ object RarityOutlinesConfig : DelegatingConfig(InventoryConfig) {
     val enabled by boolean(false)
     val sampleAmount by cachedTransform(
         int(8) {
-            this.range = 1..16
-            this.slider = true
+            range = 1..16
+            slider = true
         },
         Float::toInt, Int::toFloat,
     ).wrap()
 
     val sampleDistance by float(1f) {
-        this.range = 0f..2f
-        this.slider = true
+        range = 0f..2f
+        slider = true
     }
     val alphaCutoff by float(0.03f) {
-        this.range = 0f..1f
-        this.slider = true
+        range = 0f..1f
+        slider = true
     }
     val outlineAlpha by float(1f) {
-        this.range = 0f..1f
-        this.slider = true
+        range = 0f..1f
+        slider = true
     }
     val baseRarityGlint by boolean(false)
     val kernelType by cachedTransform(
@@ -63,9 +62,11 @@ object RarityOutlinesConfig : DelegatingConfig(InventoryConfig) {
 
         button("skyblock_colors") {
             onClick { swapToColors(SkyBlockRarity::skyBlockColor) }
+            text = "$inventoryBaseTranslation.$translationBase.skyblock_colors.text"
         }
         button("legacy_colors") {
             onClick { swapToColors(SkyBlockRarity::color) }
+            text = "$inventoryBaseTranslation.$translationBase.legacy_colors.text"
         }
     }
 

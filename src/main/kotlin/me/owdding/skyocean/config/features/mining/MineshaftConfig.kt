@@ -4,48 +4,49 @@ import com.teamresourceful.resourcefulconfigkt.api.CategoryKt
 import me.owdding.skyocean.features.mining.mineshaft.MineshaftAnnouncement.ShaftAnnounceType
 
 object MineshaftConfig : CategoryKt("mineshaft") {
-    override val name get() = Translated("skyocean.config.mining.mineshaft")
+    override val name = Translated("skyocean.config.mining.mineshaft")
+    override val baseTranslation: String = name.translation
 
     var mineshaftFoundPity by boolean(true) {
-        translation = "skyocean.config.mining.mineshaft.pity_message"
+        translation = "pity_message"
     }
 
     init {
         separator {
-            this.title = "skyocean.config.mining.mineshaft.announce.title"
+            this.title = "announce.title"
         }
     }
 
     var shaftAnnouncement by boolean(true) {
-        translation = "skyocean.config.mining.mineshaft.announce"
+        translation = "announce"
     }
 
     var shaftAnnounceType by enum(ShaftAnnounceType.PARTY) {
-        translation = "skyocean.config.mining.mineshaft.announce-type"
+        translation = "announce-type"
     }
 
     var showTitle by boolean(false) {
-        translation = "skyocean.config.mining.mineshaft.show_title"
+        translation = "show_title"
     }
 
     init {
         separator {
-            this.title = "skyocean.config.mining.mineshaft.waypoint.title"
+            this.title = "waypoint.title"
         }
     }
 
     var corpseWaypoint by boolean(true) {
-        translation = "skyocean.config.mining.mineshaft.waypoint"
+        translation = "waypoint"
     }
 
     init {
         separator {
-            this.title = "skyocean.config.mining.mineshaft.key-announce.title"
+            this.title = "key-announce.title"
         }
     }
 
     var keyAnnouncement by boolean(true) {
-        translation = "skyocean.config.mining.mineshaft.key-announce"
+        translation = "key-announce"
     }
 
 

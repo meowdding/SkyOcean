@@ -7,70 +7,72 @@ import me.owdding.skyocean.features.recipe.crafthelper.display.CraftHelperFormat
 import me.owdding.skyocean.features.recipe.crafthelper.display.CraftHelperLocation
 
 object CraftHelperConfig : CategoryKt("crafthelper") {
-    override val name get() = Translated("skyocean.config.misc.crafthelper")
+    override val name = Translated("skyocean.config.misc.crafthelper")
+    override var baseTranslation: String = name.translation
 
     init {
-        separator("skyocean.config.misc.crafthelper")
+        separator("separator")
     }
 
+
     var enabled by boolean(true) {
-        translation = "skyocean.config.misc.crafthelper.enabled"
+        translation = "enabled"
     }
 
     var quickSet by boolean(true) {
-        translation = "skyocean.config.misc.crafthelper.quick_set"
+        translation = "quick_set"
     }
 
     var hideCompleted by boolean(true) {
-        translation = "skyocean.config.misc.crafthelper.hideCompleted"
+        translation = "hideCompleted"
     }
 
     var parentAmount by boolean(true) {
-        translation = "skyocean.config.misc.crafthelper.parentAmount"
+        translation = "parentAmount"
     }
 
     var noRootItems by boolean(false) {
-        translation = "skyocean.config.misc.crafthelper.disableRootItems"
+        translation = "disableRootItems"
     }
 
     var disallowedSources by select<ItemSources> {
-        translation = "skyocean.config.misc.crafthelper.disallowedItemSources"
+        translation = "disallowedItemSources"
     }
 
     var position by enum(CraftHelperLocation.LEFT_OF_INVENTORY) {
-        translation = "skyocean.config.misc.crafthelper.position"
+        translation = "position"
     }
 
     var margin by int(10) {
-        translation = "skyocean.config.misc.crafthelper.margin"
+        translation = "margin"
     }
 
     val doneNotificationConfig by obj(CraftHelperNotificationsConfig) {
-        translation = "skyocean.config.misc.crafthelper.done_notifications"
+        translation = "${baseTranslation}.done_notifications"
     }
 
     var formatter by enum(CraftHelperFormat.TREE) {
-        translation = "skyocean.config.misc.crafthelper.tree_formatter"
+        translation = "tree_formatter"
     }
 
     var rawFormatterHideCompleted by boolean(false) {
-        translation = "skyocean.config.misc.crafthelper.raw_formatter_hide_completed"
+        translation = "raw_formatter_hide_completed"
     }
 
     var enableOverlay by boolean(false) {
-        translation = "skyocean.config.misc.crafthelper.enable_hud_overlay"
+        translation = "enable_hud_overlay"
     }
 
     var overlayBackground by boolean(false) {
-        translation = "skyocean.config.misc.crafthelper.overlay_background"
+        translation = "overlay_background"
     }
 
     init {
-        separator("skyocean.config.misc.crafthelper.transformers")
+        separator("transformers")
     }
 
     var compactedCutoffDegree by int(0) {
-        translation = "skyocean.config.misc.crafthelper.transformers.compacted_cutoff_degree"
+        translation = "transformers.compacted_cutoff_degree"
         range = 0..5
         slider = true
     }

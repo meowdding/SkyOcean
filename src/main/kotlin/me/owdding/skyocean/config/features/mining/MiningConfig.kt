@@ -8,93 +8,94 @@ import kotlin.time.DurationUnit
 
 object MiningConfig : CategoryKt("mining") {
 
-    override val name get() = Translated("skyocean.config.mining")
+    override val name = Translated("skyocean.config.mining")
+    override val baseTranslation: String = name.translation
 
     var modifyCommissions by boolean(true) {
-        translation = "skyocean.config.mining.modifyCommissions"
+        translation = "modifyCommissions"
     }
 
     var chAreaWalls by boolean(false) {
-        translation = "skyocean.config.mining.ch.area_walls"
+        translation = "ch.area_walls"
     }
 
     var puzzlerSolver by boolean(true) {
-        translation = "skyocean.config.mining.puzzler"
+        translation = "puzzler"
     }
 
     var fetchurHelper by boolean(true) {
-        translation = "skyocean.config.mining.fetchur"
+        translation = "fetchur"
     }
 
     var forgeReminder by boolean(true) {
-        translation = "skyocean.config.mining.forge_reminder"
+        translation = "forge_reminder"
     }
 
     var forgeReminderDelay by int(1) {
-        translation = "skyocean.config.mining.forge_reminder_delay"
+        translation = "forge_reminder_delay"
         slider = true
         range = 1..30
     }
 
     var forgeReminderAction by enum(ForgeReminder.ForgeReminderAction.WARP) {
-        translation = "skyocean.config.mining.forge_reminder_action"
+        translation = "forge_reminder_action"
         searchTerms += listOf("call", "fred", "warp")
     }
 
     var forgeReminderBusy by boolean(false) {
-        translation = "skyocean.config.mining.forge_reminder_busy"
+        translation = "forge_reminder_busy"
     }
 
     init {
-        separator("skyocean.config.mining.hotm")
+        separator("hotm")
     }
 
     var hotmStackSize by boolean(true) {
-        translation = "skyocean.config.mining.hotm.stackSize"
+        translation = "hotm.stackSize"
     }
 
     var hotmTotalProgress by boolean(true) {
-        translation = "skyocean.config.mining.hotm.totalProgress"
+        translation = "hotm.totalProgress"
     }
 
     var hotmDisplayShiftCost by boolean(true) {
-        translation = "skyocean.config.mining.hotm.shiftCost"
+        translation = "hotm.shiftCost"
     }
 
     var hotmDisplayTotalLeft by boolean(true) {
-        translation = "skyocean.config.mining.hotm.totalLeft"
+        translation = "hotm.totalLeft"
     }
 
     var hotmReminder by boolean(true) {
-        translation = "skyocean.config.mining.hotm.reminder"
+        translation = "hotm.reminder"
     }
 
     var reminderTitle by boolean(true) {
-        translation = "skyocean.config.mining.hotm.reminderTitle"
+        translation = "hotm.reminderTitle"
     }
 
     var hotmRepeatReminder by boolean(false) {
-        translation = "skyocean.config.mining.hotm.repeatReminder"
+        translation = "hotm.repeatReminder"
     }
     var hotmReminderInterval by long(30) {
-        translation = "skyocean.config.mining.hotm.reminderInterval"
+        translation = "hotm.reminderInterval"
         slider = true
         range = 5L..180L
     }.duration(DurationUnit.SECONDS)
 
     init {
-        separator("skyocean.config.mining.metal_detector")
+        separator("metal_detector")
     }
 
     var metalDetectorSolver by boolean(false) {
-        translation = "skyocean.config.mining.metal_detector.metalDetector"
+        translation = "metal_detector.metalDetector"
     }
 
     var playDingOnFind by boolean(true) {
-        translation = "skyocean.config.mining.metal_detector.playDingOnFind"
+        translation = "metal_detector.playDingOnFind"
     }
 
     var showTitleOnFind by boolean(true) {
-        translation = "skyocean.config.mining.metal_detector.showTitleOnFind"
+        translation = "metal_detector.showTitleOnFind"
     }
 }

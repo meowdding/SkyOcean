@@ -29,14 +29,14 @@ object VillagerModifier : AnimalModifier<Villager, VillagerRenderState> {
 
     var villagerType = PlayerAnimalConfig.createEntry("villager_type") { id, type ->
         enum(id, Type.RANDOM) {
-            this.translation = createTranslationKey("villager", "${type}_type")
+            this.translation = createTranslationKey("villager", "${type}_type", excludeBase = true)
             condition = isAnySelected(EntityTypes.VILLAGER, EntityTypes.ZOMBIE_VILLAGER)
         }
     }
 
     var villagerProfession = PlayerAnimalConfig.createEntry("villager_profession") { id, type ->
         enum(id, Profession.RANDOM) {
-            this.translation = createTranslationKey("villager", "${type}_profession")
+            this.translation = createTranslationKey("villager", "${type}_profession", excludeBase = true)
             condition = isAnySelected(EntityTypes.VILLAGER, EntityTypes.ZOMBIE_VILLAGER)
         }
     }

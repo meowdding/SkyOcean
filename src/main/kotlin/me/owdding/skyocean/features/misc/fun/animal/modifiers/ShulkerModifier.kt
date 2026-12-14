@@ -20,7 +20,7 @@ object ShulkerModifier : AnimalModifier<Shulker, ShulkerRenderState> {
 
     var shulkerColor = PlayerAnimalConfig.createEntry("shulker_color") { id, type ->
         enum(id, AnimalColor.RANDOM) {
-            this.translation = createTranslationKey("shulker", "${type}_color")
+            this.translation = createTranslationKey("shulker", "${type}_color", excludeBase = true)
             condition = isSelected(EntityTypes.SHULKER)
         }
     }

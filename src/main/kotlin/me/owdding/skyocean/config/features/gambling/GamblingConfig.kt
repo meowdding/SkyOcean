@@ -8,48 +8,53 @@ import kotlin.time.DurationUnit
 
 object GamblingConfig : CategoryKt("gambling") {
     override val name = Translated("skyocean.config.gambling")
+    override val baseTranslation: String = name.translation
+
+    const val DUNGEONS_SECTION = "dungeons"
+    const val VANGUARDS_SECTION = "vanguard"
 
     init {
-        separator("skyocean.config.gambling.dungeons.separator")
+        separator("$DUNGEONS_SECTION.separator")
     }
 
+
     var dungeonsGambling by boolean(false) {
-        this.translation = "skyocean.config.gambling.dungeons"
+        translation = DUNGEONS_SECTION
     }
 
     var gamblingInCroesus by boolean(true) {
-        this.translation = "skyocean.config.gambling.dungeons.croesus"
+        translation = "$DUNGEONS_SECTION.croesus"
     }
 
     var dungeonTime by long(5) {
-        this.translation = "skyocean.config.gambling.dungeons.time"
-        this.slider = true
-        this.range = 1L..10
+        translation = "$DUNGEONS_SECTION.time"
+        slider = true
+        range = 1L..10
     }.duration(DurationUnit.SECONDS)
 
     init {
-        separator("skyocean.config.gambling.vanguard.separator")
+        separator("$VANGUARDS_SECTION.separator")
     }
 
     var vanguardGambling by boolean(false) {
-        this.translation = "skyocean.config.gambling.vanguard"
+        translation = VANGUARDS_SECTION
     }
 
     var vanguardHideChat by boolean(true) {
-        this.translation = "skyocean.config.gambling.vanguard.hide_chat"
+        translation = "$VANGUARDS_SECTION.hide_chat"
     }
 
     var vanguardMode by enum(VanguardGambling.VanguardMode.PREDEFINED) {
-        this.translation = "skyocean.config.gambling.vanguard.mode"
+        translation = "$VANGUARDS_SECTION.mode"
     }
 
     var vanguardTime by long(3) {
-        this.translation = "skyocean.config.gambling.vanguard.time"
-        this.slider = true
-        this.range = 1L..10
+        translation = "$VANGUARDS_SECTION.time"
+        slider = true
+        range = 1L..10
     }.duration(DurationUnit.SECONDS)
 
     init {
-        separator("skyocean.config.gambling.credits")
+        separator("credits")
     }
 }

@@ -19,7 +19,7 @@ object AxolotlModifier : AnimalModifier<Axolotl, AxolotlRenderState> {
 
     var axolotlVariant = PlayerAnimalConfig.createEntry("axolotl_variant") { id, type ->
         enum(id, Variant.RANDOM) {
-            this.translation = createTranslationKey("axolotl", "${type}_variant")
+            this.translation = createTranslationKey("axolotl", "${type}_variant", excludeBase = true)
             condition = isSelected(EntityTypes.AXOLOTL)
         }
     }

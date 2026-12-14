@@ -19,7 +19,7 @@ object PandaModifier : AnimalModifier<Panda, PandaRenderState> {
 
     var pandaGene = PlayerAnimalConfig.createEntry("panda_gene") { id, type ->
         enum(id, Gene.RANDOM) {
-            this.translation = createTranslationKey("panda", "${type}_gene")
+            this.translation = createTranslationKey("panda", "${type}_gene", excludeBase = true)
             condition = isSelected(EntityTypes.PANDA)
         }
     }

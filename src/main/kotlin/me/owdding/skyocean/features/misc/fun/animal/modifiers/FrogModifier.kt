@@ -26,7 +26,7 @@ object FrogModifier : AnimalModifier<Frog, FrogRenderState> {
 
     var frogVariant = PlayerAnimalConfig.createEntry("frog_variant") { id, type ->
         enum(id, Variant.RANDOM) {
-            this.translation = createTranslationKey("frog", "${type}_variant")
+            this.translation = createTranslationKey("frog", "${type}_variant", excludeBase = true)
             condition = isSelected(EntityTypes.FROG)
         }
     }

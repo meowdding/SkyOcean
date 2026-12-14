@@ -17,7 +17,7 @@ object BoggedModifier : AnimalModifier<Bogged, BoggedRenderState> {
 
     var isSheared = PlayerAnimalConfig.createEntry("bogged_sheared") { id, type ->
         enum(id, AnimalModifier.BooleanState.RANDOM) {
-            this.translation = createTranslationKey("bogged", "${type}_sheared")
+            this.translation = createTranslationKey("bogged", "${type}_sheared", excludeBase = true)
             condition = isSelected(EntityTypes.BOGGED)
         }
     }

@@ -22,21 +22,21 @@ object FoxModifier : AnimalModifier<Fox, FoxRenderState> {
 
     var foxVariant = PlayerAnimalConfig.createEntry("fox_variant") { id, type ->
         enum(id, Variant.RANDOM) {
-            this.translation = createTranslationKey("fox", "${type}_variant")
+            this.translation = createTranslationKey("fox", "${type}_variant", excludeBase = true)
             condition = isSelected(EntityTypes.FOX)
         }
     }
 
     var shouldSleep = PlayerAnimalConfig.createEntry("fox_eepy") { id, type ->
         boolean(id, false) {
-            this.translation = createTranslationKey("fox", "${type}_eepy")
+            this.translation = createTranslationKey("fox", "${type}_eepy", excludeBase = true)
             condition = isSelected(EntityTypes.FOX)
         }
     }
 
     var sleepDelay = PlayerAnimalConfig.createEntry("fox_sleep_delay") { id, type ->
         double(id, 5.0) {
-            this.translation = createTranslationKey("fox", "${type}_sleep_delay")
+            this.translation = createTranslationKey("fox", "${type}_sleep_delay", excludeBase = true)
             condition = isSelected(EntityTypes.FOX)
         }
     }

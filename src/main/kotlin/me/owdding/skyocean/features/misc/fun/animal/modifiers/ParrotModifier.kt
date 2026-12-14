@@ -19,7 +19,7 @@ object ParrotModifier : AnimalModifier<Parrot, ParrotRenderState> {
 
     var parrotVariant = PlayerAnimalConfig.createEntry("parrot_variant") { id, type ->
         enum(id, Variant.RANDOM) {
-            this.translation = createTranslationKey("parrot", "${type}_variant")
+            this.translation = createTranslationKey("parrot", "${type}_variant", excludeBase = true)
             condition = isSelected(EntityTypes.PARROT)
         }
     }

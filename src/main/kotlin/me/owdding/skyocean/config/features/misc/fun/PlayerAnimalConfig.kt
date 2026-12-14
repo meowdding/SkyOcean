@@ -23,16 +23,18 @@ object PlayerAnimalConfig : ObjectKt() {
         ): RConfigKtEntry<T> = this.provideDelegate(PlayerAnimalConfig, prop)
     }
 
+    override val baseTranslation: String = "skyocean.config.misc.fun.player_animals"
+
     var collarColor = TargetedValue("collar_color") { id, type ->
         enum(id, CollarColor.DEFAULT) {
-            this.translation = "skyocean.config.misc.fun.player_animals.config.${type}_collar"
+            this.translation = "config.${type}_collar"
             condition = isAnySelected(EntityTypes.CAT, EntityTypes.WOLF)
         }
     }
 
     var isBaby = TargetedValue("baby") { id, type ->
         boolean(id, false) {
-            this.translation = "skyocean.config.misc.fun.player_animals.config.${type}_baby"
+            this.translation = "config.${type}_baby"
         }
     }
 

@@ -26,7 +26,7 @@ object ChickenModifier : AnimalModifier<Chicken, ChickenRenderState> {
 
     var chickenVariant = PlayerAnimalConfig.createEntry("chicken_variant") { id, type ->
         enum(id, Variant.RANDOM) {
-            this.translation = createTranslationKey("chicken", "${type}_variant")
+            this.translation = createTranslationKey("chicken", "${type}_variant", excludeBase = true)
             condition = isSelected(EntityTypes.CHICKEN)
         }
     }

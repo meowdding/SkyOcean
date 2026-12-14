@@ -5,6 +5,7 @@ import com.mojang.blaze3d.buffers.Std140SizeCalculator
 import com.mojang.blaze3d.systems.RenderSystem
 import com.teamresourceful.resourcefulconfig.api.types.info.Translatable
 import me.owdding.ktmodules.Module
+import me.owdding.lib.utils.strings.StringGroup.Companion.resolve
 import me.owdding.skyocean.SkyOcean
 import me.owdding.skyocean.config.features.garden.CropFeverEffectsConfig
 import me.owdding.skyocean.events.RegisterSkyOceanCommandEvent
@@ -12,7 +13,6 @@ import me.owdding.skyocean.features.garden.cropfever.CoinRainOverlay.fallingCoin
 import me.owdding.skyocean.mixins.PostChainAccessor
 import me.owdding.skyocean.mixins.PostPassAccessor
 import me.owdding.skyocean.utils.RemoteStrings
-import me.owdding.lib.utils.strings.StringGroup.Companion.resolve
 import me.owdding.skyocean.utils.nbs.NBSMusicManager
 import net.minecraft.client.renderer.LevelTargetBundle
 import net.minecraft.sounds.SoundEvent
@@ -44,7 +44,7 @@ object CropFeverEffects {
         private set
 
     var startTime = Instant.DISTANT_PAST
-    private const val LANG_KEY_PATH = CropFeverEffectsConfig.VISUAL_PATH
+    private val LANG_KEY_PATH = "${CropFeverEffectsConfig.baseTranslation}.${CropFeverEffectsConfig.VISUAL_SECTION}"
     private const val RNG_SOUND_ID = "garden.crop_fever.rng"
     private const val BG_MUSIC_SOUND_ID = "garden.crop_fever.music"
     private const val START_SOUND_ID = "garden.crop_fever.start"
