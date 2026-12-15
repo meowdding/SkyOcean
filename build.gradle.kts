@@ -1,23 +1,18 @@
-@file:Suppress("UnstableApiUsage")
-
 import com.google.devtools.ksp.gradle.KspAATask
-import dev.detekt.gradle.Detekt
-import dev.detekt.gradle.DetektCreateBaselineTask
 import net.fabricmc.loom.task.ValidateAccessWidenerTask
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 import kotlin.io.path.createDirectories
 
 plugins {
-    idea
-    id("fabric-loom")
-    kotlin("jvm") version "2.2.20"
-    alias(libs.plugins.kotlin.symbol.processor)
-    alias(libs.plugins.meowdding.resources)
-    alias(libs.plugins.meowdding.auto.mixins)
-    alias(libs.plugins.detekt)
-    `versioned-catalogues`
-    `museum-data`
+    kotlin("jvm")
+    id("net.fabricmc.fabric-loom")
+    id("com.google.devtools.ksp")
+    id("me.owdding.auto-mixins")
+    id("me.owdding.resources")
+    id("idea")
+    id("versioned-catalogues")
+    id("museum-data")
 }
 
 repositories {
@@ -36,76 +31,51 @@ repositories {
         "com.terraformersmc"
     )
     scopedMaven("https://maven.nucleoid.xyz/", "eu.pb4")
+    scopedMaven("https://maven.azureaaron.net/releases", "net.azureaaron")
     mavenCentral()
+    mavenLocal()
 }
 
-configurations {
-    modImplementation {
-        attributes.attribute(Attribute.of("earth.terrarium.cloche.modLoader", String::class.java), "fabric")
-    }
+tasks.withType<JavaCompile>().configureEach {
+    options.encoding = "UTF-8"
+    options.release.set(25)
 }
 
-dependencies {
-    minecraft(versionedCatalog["minecraft"])
-    mappings(loom.layered {
-        officialMojangMappings()
-        parchment(variantOf(versionedCatalog["parchment"]) {
-            artifactType("zip")
-        })
-    })
-
-    api(libs.skyblockapi) {
-        capabilities { requireCapability("tech.thatgravyboat:skyblock-api-${stonecutter.current.version}") }
-    }
-    include(libs.skyblockapi) {
-        capabilities { requireCapability("tech.thatgravyboat:skyblock-api-${stonecutter.current.version}-remapped") }
-    }
-    api(libs.meowdding.lib) {
-        capabilities { requireCapability("me.owdding.meowdding-lib:meowdding-lib-${stonecutter.current.version}") }
-    }
-    include(libs.meowdding.lib) {
-        capabilities { requireCapability("me.owdding.meowdding-lib:meowdding-lib-${stonecutter.current.version}-remapped") }
-    }
-
-    includeImplementation(versionedCatalog["resourceful.config"])
-    includeImplementation(versionedCatalog["resourceful.lib"])
-    includeImplementation(versionedCatalog["placeholders"])
-    includeImplementation(versionedCatalog["placeholders"])
-    includeImplementation(libs.resourceful.config.kotlin)
-    includeImplementation(versionedCatalog["olympus"])
-
-    modRuntimeOnly(libs.hypixel.modapi.fabric)
-    implementation(libs.moulberry.mixinconstraints) // Already included in mlib
-
-    implementation(libs.keval)
-    include(libs.keval)
-
-    modImplementation(versionedCatalog["fabric.api"])
-    modImplementation(libs.fabric.language.kotlin)
-    compileOnly(libs.skyblockapi.repo)
-    compileOnly(libs.fabric.loader)
-
-    compileOnly(libs.meowdding.ktmodules)
-    compileOnly(libs.meowdding.ktcodecs)
-
-    ksp(libs.meowdding.ktmodules)
-    ksp(libs.meowdding.ktcodecs)
-
-    detektPlugins(libs.detekt.ktlintWrapper)
+kotlin {
+    jvmToolchain(25)
 }
 
-fun DependencyHandler.includeImplementation(dep: Any) {
-    include(dep)
-    modImplementation(dep)
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
+    withSourcesJar()
+}
+
+
+tasks.withType<KotlinCompile>().configureEach {
+    compilerOptions.jvmTarget.set(JvmTarget.JVM_25)
+    compilerOptions.optIn.add("kotlin.time.ExperimentalTime")
+    compilerOptions.progressiveMode = true
+    compilerOptions.allWarningsAsErrors = true
+    compilerOptions.freeCompilerArgs.addAll(
+        "-Xcontext-sensitive-resolution",
+        "-Xnullability-annotations=@org.jspecify.annotations:warn"
+    )
+}
+
+
+fun DependencyHandlerScope.includeImplementation(dep: Any) {
+    "include"(dep)
+    "implementation"(dep)
 }
 
 val mcVersion = stonecutter.current.version.replace(".", "")
 val accessWidenerFile = rootProject.file("src/skyocean.accesswidener")
+
 loom {
     runConfigs["client"].apply {
-        ideConfigGenerated(true)
-        runDir = "../../run"
-        vmArg("-Dfabric.modsFolder=" + '"' + "${mcVersion}Mods" + '"')
+        generateRunConfig = true
+        runDirectory = project.file("../../run")
+        jvmArguments.addAll("-Dfabric.modsFolder=${mcVersion}Mods", "-XX:StackShadowPages=32")
     }
 
     if (accessWidenerFile.exists()) {
@@ -116,6 +86,7 @@ loom {
 val datagenOutput = project.layout.buildDirectory.file("generated/skyocean/data").apply {
     get().asFile.toPath().createDirectories()
 }
+
 fabricApi {
     configureDataGeneration {
         client = true
@@ -136,7 +107,7 @@ afterEvaluate {
         log4jConfigs.from(rootProject.layout.projectDirectory.file("gradle/log4j.config.xml"))
 
         runs.named("datagen") {
-            this.vmArgs.add("-Dskyocean.extraPaths=\"\"")
+            this.jvmArguments.add("-Dskyocean.extraPaths=\"\"")
         }
     }
 
@@ -147,19 +118,13 @@ afterEvaluate {
         )
     }
 }
-
-java {
-    toolchain.languageVersion = JavaLanguageVersion.of(21)
-    withSourcesJar()
-}
-
 val archiveName = "SkyOcean"
 
 base {
     archivesName.set("$archiveName-${archivesName.get()}")
 }
 
-tasks.named("build") {
+tasks.build {
     doLast {
         val sourceFile = rootProject.projectDir.resolve("versions/${project.name}/build/libs/${archiveName}-${stonecutter.current.version}-$version.jar")
         val targetFile = rootProject.projectDir.resolve("build/libs/${archiveName}-$version-${stonecutter.current.version}.jar")
@@ -184,32 +149,25 @@ compactingResources {
     compactToObject("custom_models")
 }
 
-tasks.withType<JavaCompile>().configureEach {
-    options.encoding = "UTF-8"
-    options.release.set(21)
-}
-
-tasks.withType<KotlinCompile>().configureEach {
-    compilerOptions.jvmTarget.set(JvmTarget.JVM_21)
-    compilerOptions.optIn.add("kotlin.time.ExperimentalTime")
-    compilerOptions.freeCompilerArgs.addAll(
-        "-Xcontext-parameters",
-        "-Xcontext-sensitive-resolution",
-        "-Xnullability-annotations=@org.jspecify.annotations:warn"
-    )
-}
 
 tasks.processResources {
+    val range = if (versionedCatalog.versions.has("minecraft.range")) {
+        versionedCatalog.versions.get("minecraft.range").toString()
+    } else {
+        val start = versionedCatalog.versions.getOrFallback("minecraft.start", "minecraft")
+        val end = versionedCatalog.versions.getOrFallback("minecraft.end", "minecraft")
+        ">=$start <=$end"
+    }
     val replacements = mapOf(
         "version" to version,
-        "minecraft_start" to versionedCatalog.versions.getOrFallback("minecraft.start", "minecraft"),
-        "minecraft_end" to versionedCatalog.versions.getOrFallback("minecraft.end", "minecraft"),
-        "fabric_lang_kotlin" to libs.versions.fabric.language.kotlin.get(),
-        "sbapi" to libs.versions.skyblockapi.asProvider().get(),
+        "minecraft_range" to range,
+        "fabric_lang_kotlin" to versionedCatalog.versions["fabric.language.kotlin"],
+        "fabric_api" to versionedCatalog.versions["fabric.api"],
+        "sbapi" to versionedCatalog.versions["skyblockapi"],
         "rlib" to versionedCatalog.versions["resourceful.lib"],
         "olympus" to versionedCatalog.versions["olympus"],
-        "mlib" to libs.versions.meowdding.lib.get(),
-        "rconfigkt" to libs.versions.rconfigkt.get(),
+        "mlib" to versionedCatalog.versions["meowdding.lib"],
+        "rconfigkt" to versionedCatalog.versions["rconfigkt"],
         "rconfig" to versionedCatalog.versions["resourceful.config"],
         "placeholder_api" to versionedCatalog.versions["placeholders"]
     )
@@ -230,13 +188,14 @@ tasks.withType<ProcessResources>().configureEach {
     duplicatesStrategy = DuplicatesStrategy.INCLUDE
     filesMatching(listOf("**/*.fsh", "**/*.vsh")) {
         // `#` is used for all versions, `!` is used for multiversioned imports
-        filter { if (it.startsWith("//#moj_import") || it.startsWith("//!moj_import")) "#${it.substring(3)}" else it }
+        filter { if (it.startsWith("#include") && stonecutter.current.parsed("<26.3")) "#moj_import ${it.substringAfter(' ')}" else it }
     }
     with(copySpec {
         from(rootProject.file("src/lang")).include("*.json").into("assets/skyocean/lang")
     })
     with(copySpec {
         from(accessWidenerFile)
+        rename { it.replace(".obf", "") }
     })
 }
 
@@ -255,14 +214,6 @@ tasks.withType<Jar> {
     duplicatesStrategy = DuplicatesStrategy.INCLUDE
 }
 
-detekt {
-    source.setFrom(project.sourceSets.map { it.allSource })
-    config.from(files("$rootDir/detekt/detekt.yml"))
-    baseline = file("$rootDir/detekt/${project.name}-baseline.xml")
-    buildUponDefaultConfig = true
-    parallel = true
-}
-
 tasks.named { it == "jar" || it == "sourcesJar" }.configureEach {
     if (this !is Jar) return@configureEach
     if (rootProject.hasProperty("datagen")) {
@@ -273,19 +224,47 @@ tasks.named { it == "jar" || it == "sourcesJar" }.configureEach {
     }
 }
 
-tasks.withType<Detekt>().configureEach {
-    onlyIf {
-        !rootProject.hasProperty("skipDetekt")
+dependencies {
+    "minecraft"(versionedCatalog["minecraft"])
+
+    api(versionedCatalog["skyblockapi"]) {
+        capabilities { requireCapability("tech.thatgravyboat:skyblock-api-${stonecutter.current.version}") }
     }
-    exclude { it.file.toPath().toAbsolutePath().startsWith(project.layout.buildDirectory.get().asFile.toPath()) }
-    reports {
-        html.required.set(true)
-        xml.required.set(true)
-        sarif.required.set(true)
-        md.required.set(true)
+    "include"(versionedCatalog["skyblockapi"]) {
+        capabilities { requireCapability("tech.thatgravyboat:skyblock-api-${stonecutter.current.version}") }
     }
-}
-tasks.withType<DetektCreateBaselineTask>().configureEach {
-    exclude { it.file.toPath().toAbsolutePath().startsWith(project.layout.buildDirectory.get().asFile.toPath()) }
-    outputs.upToDateWhen { false }
+    api(versionedCatalog["meowdding.lib"]) {
+        capabilities { requireCapability("me.owdding.meowdding-lib:meowdding-lib-${stonecutter.current.version}") }
+    }
+    "include"(versionedCatalog["meowdding.lib"]) {
+        capabilities { requireCapability("me.owdding.meowdding-lib:meowdding-lib-${stonecutter.current.version}") }
+    }
+
+    includeImplementation(versionedCatalog["resourceful.config"])
+    includeImplementation(versionedCatalog["resourceful.lib"])
+    includeImplementation(versionedCatalog["placeholders"])
+    includeImplementation(versionedCatalog["placeholders"])
+    includeImplementation(versionedCatalog["resourceful.config.kotlin"])
+    includeImplementation(versionedCatalog["olympus"])
+    if (versionedCatalog.libraries.has("renderchest")) {
+        includeImplementation(versionedCatalog["renderchest"])
+    }
+
+    implementation(versionedCatalog["moulberry.mixinconstraints"]) // Already included in mlib
+
+    implementation(versionedCatalog["keval"])
+    "include"(versionedCatalog["keval"])
+
+    runtimeOnly(versionedCatalog["hypixel.modapi.fabric"])
+
+    implementation(versionedCatalog["fabric.api"])
+    runtimeOnly(versionedCatalog["fabric.language.kotlin"])
+    compileOnly(versionedCatalog["skyblockapi.repo"])
+    compileOnly(versionedCatalog["fabric.loader"])
+
+    compileOnly(versionedCatalog["meowdding.ktmodules"])
+    compileOnly(versionedCatalog["meowdding.ktcodecs"])
+
+    ksp(versionedCatalog["meowdding.ktmodules"])
+    ksp(versionedCatalog["meowdding.ktcodecs"])
 }

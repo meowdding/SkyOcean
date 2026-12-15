@@ -7,6 +7,7 @@ import com.teamresourceful.resourcefulconfigkt.api.ConfigKt
 import me.owdding.skyocean.SkyOcean
 import me.owdding.skyocean.config.features.chat.ChatConfig
 import me.owdding.skyocean.config.features.combat.SlayerConfig
+import me.owdding.skyocean.config.features.environmental.EnvironmentalConfig
 import me.owdding.skyocean.config.features.fishing.FishingConfig
 import me.owdding.skyocean.config.features.foraging.ForagingConfig
 import me.owdding.skyocean.config.features.foraging.GalateaConfig
@@ -20,10 +21,11 @@ import me.owdding.skyocean.config.features.mining.MineshaftConfig
 import me.owdding.skyocean.config.features.mining.MiningConfig
 import me.owdding.skyocean.config.features.mining.MiningRetexture
 import me.owdding.skyocean.config.features.mining.ScathaConfig
-import me.owdding.skyocean.config.features.misc.CraftHelperConfig
 import me.owdding.skyocean.config.features.misc.MiscConfig
 import me.owdding.skyocean.config.features.misc.MobIconsConfig
+import me.owdding.skyocean.config.features.misc.crafthelper.CraftHelperConfig
 import me.owdding.skyocean.config.features.misc.`fun`.FunConfig
+import me.owdding.skyocean.config.features.text_replacements.TextReplacementConfig
 import me.owdding.skyocean.config.hidden.OverlayPositions
 import me.owdding.skyocean.config.patcher.ConfigPatches
 import me.owdding.skyocean.utils.SkyOceanModifyIndicator
@@ -36,6 +38,7 @@ object Config : ConfigKt("skyocean/config") {
     override val name: TranslatableValue = TranslatableValue("SkyOcean")
     override val description: TranslatableValue = TranslatableValue("SkyOcean (v${SkyOcean.VERSION})")
     override val links: Array<ResourcefulConfigLink> = emptyArray()
+    override val baseTranslation: String = "skyocean.config.main"
 
     init {
         categories(ChatConfig, SlayerConfig, FishingConfig)
@@ -46,39 +49,38 @@ object Config : ConfigKt("skyocean/config") {
         category(MiningConfig) {
             categories(MiningRetexture, ScathaConfig, MineshaftConfig)
         }
-        category(HotkeyConfig)
-        category(GamblingConfig)
+        categories(HotkeyConfig, TextReplacementConfig, GamblingConfig, EnvironmentalConfig)
         category(MiscConfig) {
             categories(MobIconsConfig, CraftHelperConfig, FunConfig)
         }
         categories(Buttons, OverlayPositions)
 
-        separator("skyocean.config.main.modifications")
+        separator("modifications")
     }
 
     val disableMessageTextShadow: Boolean by invalidProperty(
         boolean(false) {
-            translation = "skyocean.config.main.text_shadow"
+            translation = "text_shadow"
         },
         ChatUtils.prefixDelegate,
     )
 
     val prefixGradient: OceanGradients by invalidProperty(
         enum(OceanGradients.DEFAULT) {
-            translation = "skyocean.config.main.prefix_gradient"
+            translation = "prefix_gradient"
         },
         ChatUtils.prefixDelegate,
     )
 
     val clickablePrefix: Boolean by invalidProperty(
         boolean(true) {
-            translation = "skyocean.config.main.clickable_prefix"
+            translation = "clickable_prefix"
         },
         ChatUtils.prefixDelegate,
     )
 
     val modifyIndicator by enum(SkyOceanModifyIndicator.PREFIX) {
-        translation = "skyocean.config.main.modify_indicator"
+        translation = "modify_indicator"
     }
 
     override val patches: Map<Int, UnaryOperator<JsonObject>> = ConfigPatches.loadPatches()

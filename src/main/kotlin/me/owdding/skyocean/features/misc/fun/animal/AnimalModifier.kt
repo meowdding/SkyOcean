@@ -4,6 +4,7 @@ import com.teamresourceful.resourcefulconfig.api.types.info.Translatable
 import me.owdding.ktmodules.AutoCollect
 import me.owdding.skyocean.accessors.AvatarRenderStateAccessor
 import me.owdding.skyocean.config.features.misc.`fun`.PlayerAnimalConfig
+import net.minecraft.client.renderer.block.BlockModelResolver
 import net.minecraft.client.renderer.entity.state.AvatarRenderState
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState
 import net.minecraft.world.entity.EntityType
@@ -14,14 +15,14 @@ import tech.thatgravyboat.skyblockapi.platform.texture
 @Target(AnnotationTarget.CLASS)
 @Retention(AnnotationRetention.SOURCE)
 @AutoCollect("AnimalModifiers")
-annotation class RegisterAnimalModifier
+internal annotation class RegisterAnimalModifier
 
 private val dyeColors = DyeColor.entries
 
 interface AnimalModifier<Type : LivingEntity, State : LivingEntityRenderState> {
     val type: EntityType<Type>
     fun <T> getRandom(state: AvatarRenderState, list: List<T>) = list[Math.floorMod(state.hash, list.size)]
-    fun apply(avatarState: AvatarRenderState, state: State, partialTicks: Float)
+    fun apply(resolver: BlockModelResolver, avatarState: AvatarRenderState, state: State, partialTicks: Float)
 
     fun getCollarColor(state: AvatarRenderState): DyeColor? {
         val collarColor = PlayerAnimalConfig.collarColor.select(state)
@@ -31,7 +32,8 @@ interface AnimalModifier<Type : LivingEntity, State : LivingEntityRenderState> {
 
     companion object {
         val AvatarRenderState.hash get() = AvatarRenderStateAccessor.getUUID(this)?.hashCode() ?: this.skin.texture.hashCode()
-        fun createTranslationKey(vararg keys: String) = "skyocean.config.misc.fun.player_animals.${keys.joinToString(".")}".lowercase()
+        fun createTranslationKey(vararg keys: String, excludeBase: Boolean = false) =
+            "${if (!excludeBase) PlayerAnimalConfig.baseTranslation + "." else ""}${keys.joinToString(".")}".lowercase()
     }
 
     enum class BooleanState(val state: Boolean?) : Translatable {

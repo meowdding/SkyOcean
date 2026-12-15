@@ -7,6 +7,8 @@ import me.owdding.lib.waypoints.MeowddingWaypoint
 import me.owdding.skyocean.config.features.mining.MiningConfig
 import me.owdding.skyocean.features.item.modifier.AbstractItemModifier
 import me.owdding.skyocean.features.item.modifier.ItemModifier
+import me.owdding.skyocean.utils.RemoteStrings
+import me.owdding.lib.utils.strings.StringGroup.Companion.resolve
 import me.owdding.skyocean.utils.Utils.unaryPlus
 import me.owdding.skyocean.utils.chat.ChatUtils.sendWithPrefix
 import me.owdding.skyocean.utils.chat.ReplaceMessage
@@ -43,8 +45,9 @@ import tech.thatgravyboat.skyblockapi.utils.text.TextStyle.color
 object MetalDetectorSolver {
 
     private const val DETECTOR = "DWARVEN_METAL_DETECTOR"
-    private val actionbarDistanceRegex = "TREASURE: (?<distance>[\\d.]+)m".toRegex()
-    private val foundTreasureRegex = "You found .* with your Metal Detector!".toRegex()
+    private val group = RemoteStrings.resolve()
+    private val actionbarDistanceRegex by group.regex("TREASURE: (?<distance>[\\d.]+)m")
+    private val foundTreasureRegex by group.regex("You found .* with your Metal Detector!")
 
     private val keeperOffset = mapOf(
         "Gold" to Vec3i(3, 0, -33),
@@ -136,16 +139,16 @@ object MetalDetectorSolver {
         Text.of("Chest found at §a${blockPos.x}§f, §a${blockPos.y}§f, §a${blockPos.z}").sendWithPrefix()
         if (MiningConfig.playDingOnFind) McPlayer.self?.playSound(SoundEvents.NOTE_BLOCK_PLING.value())
         if (MiningConfig.showTitleOnFind) {
-            val gui = McClient.self.gui
-            gui.setTimes(5, 20, 5)
-            gui.setSubtitle(Text.of("§a${blockPos.x}§f, §a${blockPos.y}§f, §a${blockPos.z}"))
-            gui.setTitle(Text.of("Treasure Found!").withColor(TextColor.YELLOW))
+            val hud = McClient.self.gui.hud
+            hud.setTimes(5, 20, 5)
+            hud.setSubtitle(Text.of("§a${blockPos.x}§f, §a${blockPos.y}§f, §a${blockPos.z}"))
+            hud.setTitle(Text.of("Treasure Found!").withColor(TextColor.YELLOW))
         }
     }
 
     @Subscription
     @OnlyIn(SkyBlockIsland.CRYSTAL_HOLLOWS)
-    fun onActionBar(event: ActionBarReceivedEvent.Pre) {
+    private fun onActionBar(event: ActionBarReceivedEvent.Pre) {
         if (!isEnabled()) return
         val distanceFromActionbar = event.text.split("     ").firstNotNullOfOrNull {
             actionbarDistanceRegex.findGroup(it, "distance")?.toDoubleOrNull()
@@ -159,7 +162,7 @@ object MetalDetectorSolver {
 
     @Subscription
     @OnlyIn(SkyBlockIsland.CRYSTAL_HOLLOWS)
-    fun onEntityNamed(event: NameChangedEvent) {
+    private fun onEntityNamed(event: NameChangedEvent) {
         if (center != null || locations.isNotEmpty()) return
         if (event.infoLineEntity !is ArmorStand || !event.literalComponent.startsWith("Keeper of ")) return
 
@@ -172,11 +175,11 @@ object MetalDetectorSolver {
     }
 
     @Subscription
-    fun onServerChange(event: ServerChangeEvent) = fullReset()
+    private fun onServerChange(event: ServerChangeEvent) = fullReset()
 
     @Subscription
     @OnlyIn(SkyBlockIsland.CRYSTAL_HOLLOWS)
-    fun onChatMessage(event: ChatReceivedEvent.Pre) {
+    private fun onChatMessage(event: ChatReceivedEvent.Pre) {
         if (!isEnabled()) return
         if (foundTreasureRegex.matches(event.text)) {
             reset()
@@ -209,7 +212,7 @@ object MetalDetectorSolver {
 
     @Subscription
     @OnlyIn(SkyBlockIsland.CRYSTAL_HOLLOWS)
-    fun onTick(event: TickEvent) {
+    private fun onTick(event: TickEvent) {
         if (!isEnabled()) return
         val playerPosition = McPlayer.position ?: return
 
@@ -251,7 +254,7 @@ object MetalDetectorSolver {
     class PosAndTime(val time: Long, val position: Vec3)
 
     @Subscription
-    fun onRightClick(event: RightClickEvent) {
+    private fun onRightClick(event: RightClickEvent) {
         if (!isEnabled()) return
         if (event.stack.isDetector() && McPlayer.self?.isCrouching == true) {
             Text.of("Resetting Metal Detector Solver").sendWithPrefix()

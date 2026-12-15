@@ -5,24 +5,27 @@ import me.owdding.skyocean.config.features.misc.`fun`.PlayerAnimalConfig
 import me.owdding.skyocean.features.misc.`fun`.animal.AnimalModifier
 import me.owdding.skyocean.features.misc.`fun`.animal.AnimalModifier.Companion.createTranslationKey
 import me.owdding.skyocean.features.misc.`fun`.animal.RegisterAnimalModifier
+import net.minecraft.client.renderer.block.BlockModelResolver
 import net.minecraft.client.renderer.entity.state.AvatarRenderState
 import net.minecraft.client.renderer.entity.state.MushroomCowRenderState
 import net.minecraft.world.entity.EntityType
+import net.minecraft.world.entity.EntityTypes
 import net.minecraft.world.entity.animal.cow.MushroomCow
 
 @RegisterAnimalModifier
 object MushroomCowModifier : AnimalModifier<MushroomCow, MushroomCowRenderState> {
-    override val type: EntityType<MushroomCow> = EntityType.MOOSHROOM
+    override val type: EntityType<MushroomCow> = EntityTypes.MOOSHROOM
     private val mushroomCowVariants = MushroomCow.Variant.entries
 
     var mushroomCowVariant = PlayerAnimalConfig.createEntry("mooshroom_variant") { id, type ->
         enum(id, Variant.RANDOM) {
-            this.translation = createTranslationKey("mooshroom", "${type}_variant")
-            condition = isSelected(EntityType.MOOSHROOM)
+            this.translation = createTranslationKey("mooshroom", "${type}_variant", excludeBase = true)
+            condition = isSelected(EntityTypes.MOOSHROOM)
         }
     }
 
     override fun apply(
+        resolver: BlockModelResolver,
         avatarState: AvatarRenderState,
         state: MushroomCowRenderState,
         partialTicks: Float,

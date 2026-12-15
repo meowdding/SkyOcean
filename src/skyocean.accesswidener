@@ -1,8 +1,9 @@
-accessWidener v2 named
+classTweaker v1 official
 accessible method net/minecraft/network/chat/MutableComponent <init> (Lnet/minecraft/network/chat/ComponentContents;Ljava/util/List;Lnet/minecraft/network/chat/Style;)V
 accessible class net/minecraft/client/gui/layouts/FrameLayout$ChildContainer
 accessible field net/minecraft/client/renderer/entity/EntityRenderDispatcher renderers Ljava/util/Map;
 accessible field net/minecraft/client/gui/Gui subtitle Lnet/minecraft/network/chat/Component;
+accessible field net/minecraft/client/gui/Hud subtitle Lnet/minecraft/network/chat/Component;
 accessible field net/minecraft/client/gui/screens/inventory/AbstractContainerScreen imageWidth I
 accessible field net/minecraft/client/renderer/blockentity/BlockEntityRenderDispatcher renderers Ljava/util/Map;
 accessible field net/minecraft/client/renderer/blockentity/SkullBlockRenderer playerSkinRenderCache Lnet/minecraft/client/renderer/PlayerSkinRenderCache;
@@ -15,3 +16,17 @@ accessible class net/minecraft/client/gui/font/glyphs/BakedSheetGlyph$GlyphInsta
 
 # 1.21.11
 accessible method net/minecraft/client/gui/screens/inventory/InventoryScreen extractRenderState (Lnet/minecraft/world/entity/LivingEntity;)Lnet/minecraft/client/renderer/entity/state/EntityRenderState;
+
+accessible field net/minecraft/client/KeyMapping clickCount I
+accessible method net/minecraft/client/renderer/feature/BlockFeatureRenderer renderBlockModelSubmits (Lnet/minecraft/client/renderer/SubmitNodeCollection;Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;Lnet/minecraft/client/renderer/OutlineBufferSource;Z)V
+accessible field net/minecraft/client/Minecraft blockModelResolver Lnet/minecraft/client/renderer/block/BlockModelResolver;
+accessible field net/minecraft/client/particle/Particle x D
+accessible field net/minecraft/client/particle/Particle y D
+accessible field net/minecraft/client/particle/Particle z D
+
+inject-interface net/minecraft/client/gui/screens/inventory/AbstractRecipeBookScreen me/owdding/skyocean/accessors/AbstractRecipeBookScreenAccessor
+inject-interface net/minecraft/network/chat/MutableComponent me/owdding/skyocean/accessors/SafeMutableComponentAccessor
+
+accessible method net/minecraft/world/entity/animal/feline/Cat getSoundSet ()Lnet/minecraft/world/entity/animal/feline/CatSoundVariant$CatSoundSet;
+accessible method net/minecraft/world/entity/animal/feline/Cat setSoundVariant (Lnet/minecraft/core/Holder;)V
+accessible method net/minecraft/world/entity/animal/feline/Cat setVariant (Lnet/minecraft/core/Holder;)V

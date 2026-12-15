@@ -3,10 +3,14 @@ package me.owdding.skyocean.api
 import com.teamresourceful.resourcefullib.common.color.Color
 import earth.terrarium.olympus.client.constants.MinecraftColors
 import me.owdding.ktmodules.Module
+import me.owdding.skyocean.events.RegisterSkyOceanCommandEvent
 import me.owdding.skyocean.events.fishing.FishCatchEvent
 import me.owdding.skyocean.events.fishing.HotspotEvent
 import me.owdding.skyocean.features.fishing.HotspotFeatures
+import me.owdding.skyocean.utils.RemoteStrings
+import me.owdding.skyocean.utils.Utils.hasMaxSpeed
 import me.owdding.skyocean.utils.Utils.roundToHalf
+import me.owdding.skyocean.utils.chat.ChatUtils.sendWithPrefix
 import net.minecraft.core.BlockPos
 import net.minecraft.core.particles.DustParticleOptions
 import net.minecraft.core.particles.ParticleTypes
@@ -26,11 +30,12 @@ import tech.thatgravyboat.skyblockapi.api.events.level.PacketReceivedEvent
 import tech.thatgravyboat.skyblockapi.api.location.LocationAPI
 import tech.thatgravyboat.skyblockapi.api.location.SkyBlockIsland
 import tech.thatgravyboat.skyblockapi.helpers.McLevel
+import tech.thatgravyboat.skyblockapi.utils.extentions.currentInstant
 import tech.thatgravyboat.skyblockapi.utils.extentions.forEachBelow
 import tech.thatgravyboat.skyblockapi.utils.extentions.toFormattedName
+import tech.thatgravyboat.skyblockapi.utils.text.Text
 import tech.thatgravyboat.skyblockapi.utils.text.Text.asComponent
 import tech.thatgravyboat.skyblockapi.utils.text.TextStyle.color
-import tech.thatgravyboat.skyblockapi.utils.time.currentInstant
 import kotlin.math.abs
 import kotlin.math.pow
 import kotlin.math.sqrt
@@ -49,7 +54,7 @@ object HotspotAPI {
 
     @Subscription
     @OnlyOnSkyBlock
-    fun onNameChanged(event: NameChangedEvent) {
+    private fun onNameChanged(event: NameChangedEvent) {
         val pos = event.infoLineEntity.position()
         val type = HotspotType.getType(event.literalComponent) ?: return
         val hotspot = _hotspots.getOrPut(pos.toVec2d()) {
@@ -60,7 +65,7 @@ object HotspotAPI {
             val fluid = McLevel[it].fluidState
 
             if (!fluid.isEmpty) {
-                hotspot.pos = Vector3f(pos.x.toFloat(), it.y + fluid.getHeight(McLevel.self, it), pos.z.toFloat())
+                hotspot.pos = Vector3f(pos.x.toFloat(), it.y + fluid.getHeight(event.infoLineEntity.level(), it) + 0.1f, pos.z.toFloat())
                 HotspotEvent.Spawn(hotspot).post(SkyBlockAPI.eventBus)
                 return
             }
@@ -68,7 +73,7 @@ object HotspotAPI {
     }
 
     @Subscription
-    fun onCatch(event: FishCatchEvent) {
+    private fun onCatch(event: FishCatchEvent) {
         val hookY = event.hookPos.y
         val hookPosD = event.hookPos.toVector3f()
         _hotspots.values.filter {
@@ -81,11 +86,11 @@ object HotspotAPI {
     }
 
     @Subscription(ServerChangeEvent::class)
-    fun onServerChange() = _hotspots.clear()
+    private fun onServerChange() = _hotspots.clear()
 
     @Subscription
     @OnlyOnSkyBlock
-    fun onEntityRemoved(event: EntityRemovedEvent) {
+    private fun onEntityRemoved(event: EntityRemovedEvent) {
         val pos = event.entity.position().toVec2d()
         val hotspot = _hotspots[pos] ?: return
         if (hotspot.id == event.entity.id) {
@@ -94,37 +99,63 @@ object HotspotAPI {
         }
     }
 
-
     @Subscription
     @OnlyOnSkyBlock
-    fun onParticle(event: PacketReceivedEvent) {
+    private fun onParticle(event: PacketReceivedEvent) {
         val packet = event.packet as? ClientboundLevelParticlesPacket ?: return
         if (!packet.isHotSpotParticle()) return
 
         val maxHotspotSize = when (LocationAPI.island) {
-            SkyBlockIsland.CRIMSON_ISLE -> 25.0
+            SkyBlockIsland.CRIMSON_ISLE, SkyBlockIsland.TORRHUS_CANYON -> 25.0
+            SkyBlockIsland.JERRYS_WORKSHOP, SkyBlockIsland.LOTUS_ATOLL, SkyBlockIsland.HUB -> 16.0
             else -> 9.0
         }
 
-        for (entry in _hotspots.values) {
-            if (entry.pos == null) continue
+        val maxDistanceSquared = maxHotspotSize + 0.5
 
-            val distance = ((packet.x - entry.pos!!.x).pow(2) + (packet.z - entry.pos!!.z).pow(2))
-            if (distance <= maxHotspotSize + 0.5) {
-                entry.radius = sqrt(distance).roundToHalf()
-                // Hotspot particles are cancelled here to avoid having to check them again inside the HotspotFeatures object.
-                if (HotspotFeatures.isEnabled()) event.cancel()
-                return
-            }
-        }
+        val match = _hotspots.values.asSequence().mapNotNull { entry ->
+            val pos = entry.pos ?: return@mapNotNull null
+
+            val distanceSquared = (packet.x - pos.x).pow(2) + (packet.z - pos.z).pow(2)
+            if (distanceSquared > maxDistanceSquared) return@mapNotNull null
+
+            entry to distanceSquared
+        }.minByOrNull { it.second } ?: return
+
+        val radius = sqrt(match.second).roundToHalf()
+
+        // Count how often a specific radius was calculated and use the most common one
+        // Should fix stuff like Crab Pets making it flicker
+        val counts = match.first.radiusCounts
+        counts[radius] = (counts[radius] ?: 0) + 1
+        match.first.radius = counts.maxByOrNull { it.value }?.key
+
+        // particles canceled
+        if (HotspotFeatures.shouldHideParticles()) event.cancel()
     }
 
     private fun ClientboundLevelParticlesPacket.isHotSpotParticle(): Boolean {
         if (LocationAPI.island == SkyBlockIsland.CRIMSON_ISLE) {
             return this.particle.type == ParticleTypes.SMOKE && (this.count == 5 || this.count == 2)
         }
+
         val options = this.particle as? DustParticleOptions ?: return false
-        return options.color == PARTICLE_COLOR
+        if (options.color != PARTICLE_COLOR) return false
+
+        // (a bit less) strict bs :-D
+        if (this.count != 0) return false
+        if (this.xDist != 1f) return false
+        if (!this.hasMaxSpeed(1f)) return false
+
+        return true
+    }
+
+    @Subscription
+    private fun onCommand(event: RegisterSkyOceanCommandEvent) {
+        event.registerWithCallback("reset_hotspots") {
+            _hotspots.clear()
+            Text.of("Cleared Hotspot locations").sendWithPrefix()
+        }
     }
 
     private fun Vec3.toVec2d(): Vector2d = Vector2d(this.x, this.z)
@@ -136,22 +167,33 @@ data class HotspotData(
     var pos: Vector3f? = null,
     var radius: Double? = null,
     var fishedIn: Boolean = false,
+    val prompt: HotspotPromptData = HotspotPromptData(),
+) {
+    val radiusCounts = mutableMapOf<Double, Int>()
+}
+
+data class HotspotPromptData(
+    var prompted: Boolean = false,
+    var announced: Boolean = false,
 )
 
-enum class HotspotType(val color: Color, @Language("regexp") regex: String) {
-    SEA_CREATURE(MinecraftColors.DARK_AQUA, "\\+\\d+α Sea Creature Chance"),
-    FISHING_SPEED(MinecraftColors.AQUA, "\\+\\d+☂ Fishing Speed"),
-    DOUBLE_HOOK(MinecraftColors.BLUE, "\\+\\d+⚓ Double Hook Chance"),
-    TREASURE(MinecraftColors.GOLD, "\\+\\d+⛃ Treasure Chance"),
-    TROPHY_FISH(MinecraftColors.GOLD, "\\+\\d+♔ Trophy Fish Chance"),
-    UNKNOWN(MinecraftColors.LIGHT_PURPLE, ""),
+private val hotspotGroup = RemoteStrings.resolve("HotspotType")
+
+enum class HotspotType(val color: Color, @Language("regexp") regex: String, val announcementName: String) {
+    SEA_CREATURE(MinecraftColors.DARK_AQUA, "\\+\\d+. Sea Creature Chance", "Sea Creature Chance"),
+    FISHING_SPEED(MinecraftColors.AQUA, "\\+\\d+. Fishing Speed", "Fishing Speed"),
+    DOUBLE_HOOK(MinecraftColors.BLUE, "\\+\\d+. Double Hook Chance", "Double Hook Chance"),
+    TREASURE(MinecraftColors.GOLD, "\\+\\d+. Treasure Chance", "Treasure Chance"),
+    TROPHY_FISH(MinecraftColors.GOLD, "\\+\\d+. Trophy Chance", "Trophy Chance"),
+    SHARD(MinecraftColors.YELLOW, "Chance of .+ Shard", "Shard Chance"),
+    UNKNOWN(MinecraftColors.LIGHT_PURPLE, "", ""),
     ;
 
     private val displayName = toFormattedName()
     val displayComponent: Component = displayName.asComponent { this.color = this@HotspotType.color.value }
     override fun toString(): String = displayName
 
-    val regex: Regex = Regex(regex)
+    val regex: Regex by hotspotGroup.regex(regex, name.lowercase() + "_regex")
 
     companion object {
 

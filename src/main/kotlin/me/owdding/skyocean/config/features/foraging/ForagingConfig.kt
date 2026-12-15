@@ -1,35 +1,44 @@
 package me.owdding.skyocean.config.features.foraging
 
 import com.teamresourceful.resourcefulconfigkt.api.CategoryKt
-import me.owdding.skyocean.helpers.skilltree.SkillTreeConfig
+import me.owdding.skyocean.config.duration
+import kotlin.time.DurationUnit
 
+object ForagingConfig : CategoryKt("foraging") {
+    override val name = Translated("skyocean.config.foraging")
+    override val baseTranslation: String = name.translation
 
-object ForagingConfig : CategoryKt("foraging"), SkillTreeConfig {
-
-    override val name get() = Translated("skyocean.config.foraging")
-
-    override var stackSize by boolean("hotfStackSize", true) {
-        translation = "skyocean.config.foraging.hotf.stackSize"
+    var hotfStackSize by boolean(true) {
+        translation = "hotf.stackSize"
     }
 
-    override var totalProgress by boolean("hotfTotalProgress", true) {
-        translation = "skyocean.config.foraging.hotf.totalProgress"
+    var hotfTotalProgress by boolean(true) {
+        translation = "hotf.totalProgress"
     }
 
-    override var displayShiftCost by boolean("hotfDisplayShiftCost", true) {
-        translation = "skyocean.config.foraging.hotf.shiftCost"
+    var hotfDisplayShiftCost by boolean(true) {
+        translation = "hotf.shiftCost"
     }
 
-    override var displayTotalLeft by boolean("hotfDisplayTotalLeft", true) {
-        translation = "skyocean.config.foraging.hotf.totalLeft"
+    var hotfDisplayTotalLeft by boolean(true) {
+        translation = "hotf.totalLeft"
     }
 
-    override var reminder by boolean("hotfReminder", true) {
-        translation = "skyocean.config.foraging.hotf.reminder"
+    var hotfReminder by boolean(true) {
+        translation = "hotf.reminder"
     }
 
-    override var reminderTitle by boolean(true) {
-        translation = "skyocean.config.foraging.hotf.reminderTitle"
+    var reminderTitle by boolean(true) {
+        translation = "hotf.reminderTitle"
     }
+
+    var hotfRepeatReminder by boolean(false) {
+        translation = "hotf.repeatReminder"
+    }
+    var hotfReminderInterval by long(30) {
+        translation = "hotf.reminderInterval"
+        slider = true
+        range = 5L..180L
+    }.duration(DurationUnit.SECONDS)
 
 }

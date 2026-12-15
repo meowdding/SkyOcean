@@ -9,8 +9,8 @@ import tech.thatgravyboat.skyblockapi.api.events.entity.EntityRemovedEvent
 import tech.thatgravyboat.skyblockapi.api.events.hypixel.ServerChangeEvent
 import tech.thatgravyboat.skyblockapi.api.events.level.PacketReceivedEvent
 import tech.thatgravyboat.skyblockapi.helpers.McLevel
-import tech.thatgravyboat.skyblockapi.utils.time.currentInstant
-import java.util.*
+import tech.thatgravyboat.skyblockapi.utils.extentions.currentInstant
+import java.util.UUID
 import kotlin.time.Instant
 
 @Module
@@ -21,22 +21,23 @@ object PlayerUtils {
     fun getLastMoveTime(uuid: UUID): Instant? = lastMoveTime[uuid]
 
     @Subscription
-    fun onPacket(event: PacketReceivedEvent) {
+    private fun onPacket(event: PacketReceivedEvent) {
+        val level = McLevel.selfOrNull ?: return
         val packet = event.packet as? ClientboundPlayerPositionPacket ?: return
-        val player = McLevel.level.getEntity(packet.id) as? Player ?: return
+        val player = level.getEntity(packet.id) as? Player ?: return
 
         val delta = packet.change.deltaMovement
         updatePlayerMovement(player, delta)
     }
 
     @Subscription
-    fun onEntityRemove(event: EntityRemovedEvent) {
+    private fun onEntityRemove(event: EntityRemovedEvent) {
         val player = event.entity as? Player ?: return
         lastMoveTime.remove(player.uuid)
     }
 
     @Subscription(ServerChangeEvent::class)
-    fun onWorldChange() {
+    private fun onWorldChange() {
         lastMoveTime.clear()
     }
 

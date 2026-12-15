@@ -5,25 +5,28 @@ import me.owdding.skyocean.features.misc.`fun`.animal.AnimalColor
 import me.owdding.skyocean.features.misc.`fun`.animal.AnimalModifier
 import me.owdding.skyocean.features.misc.`fun`.animal.AnimalModifier.Companion.createTranslationKey
 import me.owdding.skyocean.features.misc.`fun`.animal.RegisterAnimalModifier
+import net.minecraft.client.renderer.block.BlockModelResolver
 import net.minecraft.client.renderer.entity.state.AvatarRenderState
 import net.minecraft.client.renderer.entity.state.ShulkerRenderState
 import net.minecraft.world.entity.EntityType
+import net.minecraft.world.entity.EntityTypes
 import net.minecraft.world.entity.monster.Shulker
 import net.minecraft.world.item.DyeColor
 
 @RegisterAnimalModifier
 object ShulkerModifier : AnimalModifier<Shulker, ShulkerRenderState> {
-    override val type: EntityType<Shulker> = EntityType.SHULKER
+    override val type: EntityType<Shulker> = EntityTypes.SHULKER
     val colors = DyeColor.entries
 
     var shulkerColor = PlayerAnimalConfig.createEntry("shulker_color") { id, type ->
         enum(id, AnimalColor.RANDOM) {
-            this.translation = createTranslationKey("shulker", "${type}_color")
-            condition = isSelected(EntityType.SHULKER)
+            this.translation = createTranslationKey("shulker", "${type}_color", excludeBase = true)
+            condition = isSelected(EntityTypes.SHULKER)
         }
     }
 
     override fun apply(
+        resolver: BlockModelResolver,
         avatarState: AvatarRenderState,
         state: ShulkerRenderState,
         partialTicks: Float,

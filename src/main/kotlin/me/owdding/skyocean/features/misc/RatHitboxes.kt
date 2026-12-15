@@ -3,15 +3,9 @@ package me.owdding.skyocean.features.misc
 import me.owdding.ktmodules.Module
 import me.owdding.skyocean.config.features.misc.MiscConfig
 import net.minecraft.client.gui.components.debug.DebugScreenEntries
-//? > 1.21.10 {
 import net.minecraft.gizmos.GizmoStyle
 import net.minecraft.gizmos.Gizmos
-//?}
 import net.minecraft.world.entity.ai.attributes.Attributes
-//? < 1.21.11{
-/*import net.minecraft.client.renderer.ShapeRenderer
-import net.minecraft.client.renderer.rendertype.RenderTypes
-*///?}
 import net.minecraft.world.entity.monster.zombie.Zombie
 import net.minecraft.world.phys.AABB
 import tech.thatgravyboat.skyblockapi.api.events.base.Subscription
@@ -32,17 +26,18 @@ object RatHitboxes {
 
     @TimePassed("5t")
     @Subscription(TickEvent::class)
-    fun tick() {
+    private fun tick() {
         rats.clear()
         if (!McLevel.hasLevel) return
         if (!MiscConfig.ratHitbox) return
         if (!SkyBlockIsland.HUB.inIsland()) return
         val player = McPlayer.self ?: return
+        val entities = McLevel.selfOrNull?.getEntities(
+            player,
+            AABB(player.blockPosition()).inflate(20.0),
+        ) ?: return
         rats.addAll(
-            McLevel.level.getEntities(
-                player,
-                AABB(player.blockPosition()).inflate(20.0),
-            ).filterIsInstance<Zombie>().filter { it.isBaby }
+            entities.filterIsInstance<Zombie>().filter { it.isBaby }
                 .filter { abs(it.getAttributeBaseValue(Attributes.MOVEMENT_SPEED) - 0.23000000417232513) <= 0.000001 }.toList(),
         )
     }
@@ -51,22 +46,13 @@ object RatHitboxes {
 
     @Subscription
     @OnlyIn(SkyBlockIsland.HUB)
-    fun entityRenderEvent(event: RenderWorldEvent.AfterTranslucent) {
+    private fun entityRenderEvent(event: RenderWorldEvent.CollectSubmits) {
         if (!renderHitbox()) return
 
         event.atCamera {
             if (!McLevel.hasLevel) return@atCamera
             rats.forEach {
-                //? > 1.21.10 {
                 Gizmos.cuboid(it.boundingBox, GizmoStyle.stroke(-1))
-                //?} else {
-                /*ShapeRenderer.renderLineBox(
-                    event.poseStack.last(),
-                    event.buffer.getBuffer(RenderTypes.LINES),
-                    it.boundingBox,
-                    1f, 1f, 1f, 1f,
-                )
-                *///?}
             }
         }
     }

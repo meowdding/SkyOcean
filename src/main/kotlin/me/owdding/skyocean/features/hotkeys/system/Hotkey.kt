@@ -10,14 +10,13 @@ import me.owdding.skyocean.utils.Utils.not
 import me.owdding.skyocean.utils.chat.CatppuccinColors
 import tech.thatgravyboat.skyblockapi.utils.text.Text
 import tech.thatgravyboat.skyblockapi.utils.text.TextStyle.color
-import java.util.UUID
+import kotlin.uuid.Uuid
 
 /**
  * Terminology
  *
  * Hotkey    Any one action that can be bound to keys
  * Keybind   The key combination that invokes a hotkey
- *
  */
 @GenerateCodec
 data class Hotkey(
@@ -26,8 +25,9 @@ data class Hotkey(
     var condition: HotkeyCondition,
     var name: String,
     @OptionalBoolean(true) var enabled: Boolean = true,
-    val group: UUID?,
+    var group: Uuid?,
     @FieldName("created_at") val timeCreated: Long = System.currentTimeMillis(),
+    var ordering: Long = timeCreated,
 ) {
     fun isActive() = enabled && condition.test() && keybind.settings.context.isActive
 
@@ -35,7 +35,20 @@ data class Hotkey(
         action()
     }
 
+    fun duplicate(newName: String = "$name (Copy)"): Hotkey {
+        return Hotkey(
+            keybind = keybind.duplicate(),
+            action = action.duplicate(),
+            condition = condition.duplicate(),
+            name = newName,
+            enabled = false,
+            group = group,
+            timeCreated = System.currentTimeMillis(),
+        )
+    }
+
     fun formatKeys(override: Boolean? = null) = formatKeys(keybind.keys, override ?: keybind.settings.orderSensitive)
+
     companion object {
         fun formatKeys(keys: List<InputConstants.Key>, orderSensitive: Boolean) = Text.join(
             keys.map {

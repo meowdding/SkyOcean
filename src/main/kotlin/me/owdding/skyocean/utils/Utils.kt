@@ -11,7 +11,6 @@ import com.mojang.serialization.Codec
 import com.mojang.serialization.DataResult
 import com.teamresourceful.resourcefulconfig.api.types.info.Translatable
 import earth.terrarium.olympus.client.components.textbox.TextBox
-import kotlinx.coroutines.runBlocking
 import me.owdding.ktmodules.AutoCollect
 import me.owdding.lib.displays.Display
 import me.owdding.lib.displays.Displays
@@ -24,8 +23,6 @@ import me.owdding.skyocean.accessors.SafeMutableComponentAccessor
 import me.owdding.skyocean.config.Config
 import me.owdding.skyocean.generated.SkyOceanCodecs
 import me.owdding.skyocean.utils.chat.ChatUtils
-//? < 1.21.11
-/*import me.owdding.skyocean.utils.chat.ChatUtils.withoutShadow*/
 import net.fabricmc.fabric.api.tag.client.v1.ClientTags
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Holder
@@ -39,9 +36,11 @@ import net.minecraft.network.chat.CommonComponents
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.ComponentContents
 import net.minecraft.network.chat.MutableComponent
+import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket
 import net.minecraft.resources.Identifier
 import net.minecraft.resources.ResourceKey
 import net.minecraft.tags.TagKey
+import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.inventory.Slot
 import net.minecraft.world.item.Item
@@ -50,15 +49,15 @@ import net.minecraft.world.item.Items
 import net.minecraft.world.item.component.CustomData
 import net.minecraft.world.item.component.TooltipDisplay
 import net.minecraft.world.level.ItemLike
-import tech.thatgravyboat.skyblockapi.api.item.replaceVisually
 import org.joml.Vector3dc
-//? < 1.21.11
-/*import tech.thatgravyboat.skyblockapi.helpers.McClient*/
+import tech.thatgravyboat.skyblockapi.api.data.MayorPerks
+import tech.thatgravyboat.skyblockapi.api.item.replaceVisually
 import tech.thatgravyboat.skyblockapi.helpers.McScreen
 import tech.thatgravyboat.skyblockapi.platform.identifier
 import tech.thatgravyboat.skyblockapi.utils.builders.ItemBuilder
 import tech.thatgravyboat.skyblockapi.utils.builders.TooltipBuilder
 import tech.thatgravyboat.skyblockapi.utils.extentions.getLore
+import tech.thatgravyboat.skyblockapi.utils.extentions.serverMaxHealth
 import tech.thatgravyboat.skyblockapi.utils.json.Json
 import tech.thatgravyboat.skyblockapi.utils.json.Json.readJson
 import tech.thatgravyboat.skyblockapi.utils.json.Json.toDataOrThrow
@@ -72,7 +71,7 @@ import java.nio.charset.Charset
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardOpenOption
-import java.util.*
+import java.util.Optional
 import kotlin.io.path.inputStream
 import kotlin.io.path.readText
 import kotlin.io.path.writeText
@@ -81,6 +80,7 @@ import kotlin.math.roundToInt
 import kotlin.reflect.KMutableProperty0
 import kotlin.reflect.jvm.javaType
 import kotlin.reflect.typeOf
+import kotlinx.coroutines.runBlocking
 
 @Suppress("ClassOrdering")
 object Utils {
@@ -93,7 +93,7 @@ object Utils {
 
     // todo: better idk someone is hater number 1
     fun McScreen.refreshScreen() {
-        self?.let { it.resize(/*? < 1.21.11 >>*//*McClient.self,*/ it.width, it.height) }
+        self?.let { it.resize(it.width, it.height) }
     }
 
     operator fun Item.contains(stack: ItemStack): Boolean = stack.item == this
@@ -112,7 +112,7 @@ object Utils {
     operator fun BlockPos.plus(vec: BlockPos): BlockPos = this.offset(vec.x, vec.y, vec.z)
 
     fun Path.readAsJson(): JsonElement = JsonParser.parseString(this.readText())
-    fun <T : JsonElement> Path.readJson(): T = this.readAsJson() as T
+    fun <T : JsonElement> Path.readJson(): T = this.readAsJson().unsafeCast()
     fun Path.writeJson(
         element: JsonElement,
         charset: Charset = Charsets.UTF_8,
@@ -229,11 +229,11 @@ object Utils {
         }
     }
 
-    operator fun <Key : Any, Value : Any> Cache<Key, Value>.get(key: Key) = this.getIfPresent(key)
+    operator fun <Key : Any, Value : Any> Cache<Key, Value>.get(key: Key): Value? = this.getIfPresent(key)
     operator fun <Key : Any, Value : Any> Cache<Key, Value>.set(key: Key, value: Value) = this.put(key, value)
 
-    fun MutableComponent.appendSafe(other: Component): MutableComponent? = (this as? SafeMutableComponentAccessor)?.`skyocean$appendSafe`(other)
-    fun MutableComponent.mutableSiblings(): MutableList<Component>? = (this as? SafeMutableComponentAccessor)?.`skyocean$mutableSiblings`()
+    fun MutableComponent.appendSafe(other: Component): MutableComponent? = this.`skyocean$appendSafe`(other)
+    fun MutableComponent.mutableSiblings(): MutableList<Component>? = this.`skyocean$mutableSiblings`()
     var MutableComponent.textContents: ComponentContents
         get() = this.contents
         set(value) {
@@ -254,7 +254,8 @@ object Utils {
     fun TooltipBuilder.copyFrom(itemStack: ItemStack) = lines().addAll(itemStack.getLore())
     fun MutableComponent.wrap(wrap: String) = this.wrap(wrap, wrap)
 
-    context(_: ItemStack) fun ItemBuilder.skyOceanIndicator() = when (Config.modifyIndicator) {
+    context(_: ItemStack)
+    fun ItemBuilder.skyOceanIndicator() = when (Config.modifyIndicator) {
         SkyOceanModifyIndicator.PREFIX -> this.namePrefix(ChatUtils.ICON_SPACE_COMPONENT)
         SkyOceanModifyIndicator.SUFFIX -> this.nameSuffix(ChatUtils.SPACE_ICON_COMPONENT)
         SkyOceanModifyIndicator.LORE -> this.alterTooltip {
@@ -276,7 +277,8 @@ object Utils {
         }
     }
 
-    context(_: ItemStack) inline fun ItemBuilder.alterTooltip(crossinline init: TooltipBuilder.() -> Unit) {
+    context(_: ItemStack)
+    inline fun ItemBuilder.alterTooltip(crossinline init: TooltipBuilder.() -> Unit) {
         this.tooltip {
             lines().addAll(this@alterTooltip.build().getLore())
             init()
@@ -298,7 +300,7 @@ object Utils {
         tooltip { lines().addAll(merger.destination) }
     }
 
-    fun TooltipBuilder.addAll(iterable: Collection<Component>) = lines().addAll(iterable)
+    fun TooltipBuilder.addAll(iterable: Iterable<Component>) = lines().addAll(iterable)
     fun ListMerger<Component>.space() = add(CommonComponents.EMPTY)
     fun ListMerger<Component>.add(init: MutableComponent.() -> Unit) = add(Text.of(init))
     fun ListMerger<Component>.add(text: String, init: MutableComponent.() -> Unit = {}) = add(Text.of(text, init))
@@ -310,22 +312,35 @@ object Utils {
     fun jsonObject(init: context(JsonObject) () -> Unit) = JsonObject().apply(init)
     fun jsonArray(init: context(JsonArray) () -> Unit) = JsonArray().apply(init)
 
-    context(parent: JsonObject) fun putString(property: String, value: String) = parent.addProperty(property, value)
-    context(parent: JsonObject) fun putNumber(property: String, value: Number) = parent.addProperty(property, value)
-    context(parent: JsonObject) fun putBoolean(property: String, value: Boolean) = parent.addProperty(property, value)
-    context(parent: JsonObject) fun putChar(property: String, value: Char) = parent.addProperty(property, value)
-    context(parent: JsonObject) fun putElement(property: String, value: JsonElement) = parent.add(property, value)
+    context(parent: JsonObject)
+    fun putString(property: String, value: String) = parent.addProperty(property, value)
+    context(parent: JsonObject)
+    fun putNumber(property: String, value: Number) = parent.addProperty(property, value)
+    context(parent: JsonObject)
+    fun putBoolean(property: String, value: Boolean) = parent.addProperty(property, value)
+    context(parent: JsonObject)
+    fun putChar(property: String, value: Char) = parent.addProperty(property, value)
+    context(parent: JsonObject)
+    fun putElement(property: String, value: JsonElement) = parent.add(property, value)
 
-    context(parent: JsonArray) fun putString(value: String) = parent.add(value)
-    context(parent: JsonArray) fun putNumber(value: Number) = parent.add(value)
-    context(parent: JsonArray) fun putBoolean(value: Boolean) = parent.add(value)
-    context(parent: JsonArray) fun putChar(value: Char) = parent.add(value)
+    context(parent: JsonArray)
+    fun putString(value: String) = parent.add(value)
+    context(parent: JsonArray)
+    fun putNumber(value: Number) = parent.add(value)
+    context(parent: JsonArray)
+    fun putBoolean(value: Boolean) = parent.add(value)
+    context(parent: JsonArray)
+    fun putChar(value: Char) = parent.add(value)
 
-    context(parent: JsonArray) fun putArray(init: context(JsonArray) () -> Unit) = parent.add(JsonArray().apply(init))
-    context(parent: JsonObject) fun putArray(property: String, init: context(JsonArray) () -> Unit) = parent.add(property, JsonArray().apply(init))
+    context(parent: JsonArray)
+    fun putArray(init: context(JsonArray) () -> Unit) = parent.add(JsonArray().apply(init))
+    context(parent: JsonObject)
+    fun putArray(property: String, init: context(JsonArray) () -> Unit) = parent.add(property, JsonArray().apply(init))
 
-    context(parent: JsonArray) fun putObject(init: context(JsonObject) () -> Unit) = parent.add(JsonObject().apply(init))
-    context(parent: JsonObject) fun putObject(property: String, init: context(JsonObject) () -> Unit) = parent.add(property, JsonObject().apply(init))
+    context(parent: JsonArray)
+    fun putObject(init: context(JsonObject) () -> Unit) = parent.add(JsonObject().apply(init))
+    context(parent: JsonObject)
+    fun putObject(property: String, init: context(JsonObject) () -> Unit) = parent.add(property, JsonObject().apply(init))
 
     fun List<Slot>.container() = this.filterNot { it.container is Inventory }
     fun List<Slot>.containerItems() = this.filterNot { it.container is Inventory }.map { it.item }
@@ -354,12 +369,12 @@ object Utils {
         return value ?: default()
     }
 
-    fun <T> TagKey<T>.listEntries() = ClientTags.getOrCreateLocalTag(this).map { this.registry().get(it) }.unwrap()
-    fun <T> ResourceKey<out Registry<T>>.list(): List<T> = this.lookup().listElements().map { it.value() }.toList()
-    fun <T> ResourceKey<T>.get(): Holder<T>? = SkyOcean.registryLookup.get(this).getOrNull()
-    fun <T> ResourceKey<out Registry<T>>.lookup(): HolderLookup.RegistryLookup<T> = SkyOcean.registryLookup.lookupOrThrow(this)
-    fun <T> ResourceKey<out Registry<T>>.get(value: T): Holder<T> = this.lookup().filterElements { it == value }.listElements().findFirst().orElseThrow()
-    fun <T> ResourceKey<out Registry<T>>.get(value: Identifier): Holder<T> = runCatching {
+    fun <T : Any> TagKey<T>.listEntries() = ClientTags.getOrCreateLocalTag(this).map { this.registry().get(it) }.unwrap()
+    fun <T : Any> ResourceKey<out Registry<T>>.list(): List<T> = this.lookup().listElements().map { it.value() }.toList()
+    fun <T : Any> ResourceKey<T>.get(): Holder<T>? = SkyOcean.registryLookup.get(this).getOrNull()
+    fun <T : Any> ResourceKey<out Registry<T>>.lookup(): HolderLookup.RegistryLookup<T> = SkyOcean.registryLookup.lookupOrThrow(this)
+    fun <T : Any> ResourceKey<out Registry<T>>.get(value: T): Holder<T> = this.lookup().filterElements { it == value }.listElements().findFirst().orElseThrow()
+    fun <T : Any> ResourceKey<out Registry<T>>.get(value: Identifier): Holder<T> = runCatching {
         this.lookup().listElements().filter {
             it.unwrapKey().get().identifier == value
         }.findFirst().orElseThrow()
@@ -368,6 +383,10 @@ object Utils {
     }.getOrThrow()
 
     fun <T> DataResult<T>.resultOrError() = error().map { it.message() }.orElse(this.result().get().toString())
+
+    fun LivingEntity.derpyMaxHp(): Float = serverMaxHealth.let {
+        if (MayorPerks.DOUBLE_MOBS_HP.active) it / 2 else it
+    }
 
     context(logger: MeowddingLogger)
     fun <T> Result<T>.debug(message: String): Result<T> = apply {
@@ -384,7 +403,7 @@ object Utils {
 
     fun Component.asDisplay(): Display = Displays.text(this)
     fun Iterable<Item>.filterNotAir() = this.filterNot { item -> item == Items.AIR }
-    fun <T> Iterable<Holder<T>>.unwrap() = this.map { it.value() }
+    fun <T : Any> Iterable<Holder<T>>.unwrap() = this.map { it.value() }
 
     fun LevelableTreeNode.totalPowder() = powderForInterval(1 exclusiveInclusive maxLevel)
     fun LevelableTreeNode.powderForInterval(intRange: IntRange) = intRange.sumOf { costForLevel(it).second }
@@ -398,9 +417,17 @@ object Utils {
 
     fun nextUp(amount: Int, divider: Int) = if (amount % divider == 0) amount else amount - (amount % divider) + divider
 
-    fun <T : Enum<T>> T.next(): T {
-        val constants = if (this.javaClass.isEnum) this.javaClass.enumConstants else this.javaClass.superclass.enumConstants
-        return constants[(this.ordinal + 1) % constants.size].unsafeCast()
+    inline fun <reified E : Enum<E>> E.nextCycling(offset: Int = 1): E = enumValues<E>().let { it[(ordinal + offset) % it.size] }
+    inline fun <reified E : Enum<E>> E.next(offset: Int = 1): E? = enumValues<E>().getOrNull(ordinal + offset)
+    inline fun <reified E : Enum<E>> E.previous(offset: Int = 1): E? = enumValues<E>().getOrNull(ordinal - offset)
+
+    fun componentList(init: TooltipBuilder.() -> Unit) = TooltipBuilder().apply(init).lines()
+
+    fun ClientboundLevelParticlesPacket.hasMaxSpeed(speed: Float): Boolean {
+        //? if >= 26.3
+        return this.xMaxSpeed == speed && this.yMaxSpeed == speed && this.zMaxSpeed == speed
+        //? else
+         //return this.maxSpeed == speed
     }
 }
 
@@ -411,17 +438,21 @@ enum class SkyOceanModifyIndicator : Translatable {
     NOTHING,
     ;
 
-    override fun getTranslationKey() = "skyocean.config.main.modify_indicator.${name.lowercase()}"
+    override fun getTranslationKey() = "${Config.baseTranslation}.modify_indicator.${name.lowercase()}"
 }
 
 @AutoCollect("LateInitModules")
 @Target(AnnotationTarget.CLASS)
 @Retention(AnnotationRetention.SOURCE)
-annotation class LateInitModule
+internal annotation class LateInitModule
+
+fun interface LateInitLoader {
+    fun load()
+}
 
 @AutoCollect("PreInitModules")
 @Target(AnnotationTarget.CLASS)
 @Retention(AnnotationRetention.SOURCE)
-annotation class PreInitModule
+internal annotation class PreInitModule
 
 

@@ -6,6 +6,8 @@ import me.owdding.lib.displays.centerIn
 import me.owdding.lib.extensions.toReadableString
 import me.owdding.lib.extensions.toReadableTime
 import me.owdding.skyocean.config.features.misc.MiscConfig
+import me.owdding.skyocean.utils.RemoteStrings
+import me.owdding.lib.utils.strings.StringGroup.Companion.resolve
 import me.owdding.skyocean.utils.chat.ChatUtils
 import tech.thatgravyboat.skyblockapi.api.events.base.Subscription
 import tech.thatgravyboat.skyblockapi.api.events.render.RenderHudEvent
@@ -28,12 +30,15 @@ object QueueEstimate {
     private val history = mutableListOf<Pair<Instant, Int>>()
     private var estimate: Instant? = null
     private var lastTitle: String? = null
-    private val regex = Regex("You are #(?<position>\\d+) in the queue!")
+
+    private val group = RemoteStrings.resolve()
+    private val regex by group.regex("You are #(?<position>\\d+) in the queue!")
 
     @Subscription
-    fun onTick(event: TickEvent) {
+    private fun onTick(event: TickEvent) {
         if (!MiscConfig.queueEstimation) return
-        val title = McClient.self.gui.subtitle?.stripped ?: run {
+        val title = McClient.self.gui.hud.subtitle?.stripped
+        if (title == null) {
             lastTitle = null
             history.clear()
             estimate = null
@@ -53,7 +58,7 @@ object QueueEstimate {
     }
 
     @Subscription
-    fun onRender(event: RenderHudEvent) {
+    private fun onRender(event: RenderHudEvent) {
         if (!MiscConfig.queueEstimation) return
         if (history.isEmpty()) return
         val title = Text.of {
@@ -89,7 +94,7 @@ object QueueEstimate {
             }
         }
 
-        display.centerIn(McClient.window.guiScaledWidth, McClient.window.guiScaledHeight / 3).render(event.graphics)
+        display.centerIn(McClient.window.guiScaledWidth, McClient.window.guiScaledHeight / 3).extract(event.graphics)
     }
 
     private fun predict(): Instant? {

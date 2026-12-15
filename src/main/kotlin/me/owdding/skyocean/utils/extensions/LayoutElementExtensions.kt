@@ -1,7 +1,7 @@
 package me.owdding.skyocean.utils.extensions
 
+import com.mojang.blaze3d.platform.InputConstants
 import com.teamresourceful.resourcefullib.common.color.Color
-import com.teamresourceful.resourcefullib.common.utils.TriState
 import earth.terrarium.olympus.client.components.Widgets
 import earth.terrarium.olympus.client.components.base.renderer.WidgetRenderer
 import earth.terrarium.olympus.client.components.buttons.Button
@@ -14,7 +14,6 @@ import earth.terrarium.olympus.client.components.renderers.ColorableWidget
 import earth.terrarium.olympus.client.components.renderers.WidgetRenderers
 import earth.terrarium.olympus.client.components.string.TextWidget
 import earth.terrarium.olympus.client.constants.MinecraftColors
-import earth.terrarium.olympus.client.ui.OverlayAlignment
 import earth.terrarium.olympus.client.ui.UIConstants
 import earth.terrarium.olympus.client.ui.UIIcons
 import earth.terrarium.olympus.client.ui.context.ContextMenu
@@ -24,7 +23,6 @@ import me.owdding.lib.builder.LayoutFactory
 import me.owdding.lib.displays.Displays
 import me.owdding.lib.displays.asWidget
 import me.owdding.lib.layouts.PaddedWidget
-import me.owdding.skyocean.SkyOcean
 import me.owdding.skyocean.SkyOcean.id
 import me.owdding.skyocean.accessors.ClearableLayout
 import me.owdding.skyocean.features.item.custom.ui.standard.PADDING
@@ -39,8 +37,8 @@ import net.minecraft.client.gui.screens.Screen
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.MutableComponent
 import net.minecraft.resources.Identifier
+import net.minecraft.util.TriState
 import org.jetbrains.annotations.Contract
-import org.lwjgl.glfw.GLFW
 import tech.thatgravyboat.skyblockapi.helpers.McClient
 import tech.thatgravyboat.skyblockapi.helpers.McFont
 import tech.thatgravyboat.skyblockapi.utils.text.Text
@@ -88,7 +86,7 @@ fun AbstractWidget.asScrollable(
     alwaysShowScrollBar: Boolean = false,
 ): LayoutWidget<FrameLayout> {
     val scrollable = Widgets.frame { frame ->
-        frame.withScrollableY(TriState.of(alwaysShowScrollBar.takeIf { it }))
+        frame.withScrollableY(alwaysShowScrollBar.takeIf { it }?.let { TriState.TRUE } ?: TriState.DEFAULT)
             .withSize(width, this.height.coerceAtMost(height))
             .withAutoFocus(false)
             .withContents { contents ->
@@ -157,7 +155,7 @@ fun LayoutElement.withTexturedBackground(location: Identifier, width: Int = this
 
 
 fun LayoutElement.withTexturedBackground(location: String, width: Int = this.width, height: Int = this.height): LayoutElement = withTexturedBackground(
-    SkyOcean.id(location), width, height,
+    id(location), width, height,
 )
 
 fun Layout.asLayoutWidget(init: LayoutWidget<Layout>.() -> Unit = {}) = LayoutWidget(this).apply {
@@ -384,8 +382,8 @@ fun createButton(
     builder: Button.() -> Unit = {},
 ): Button = Widgets.button().apply {
     click?.let { withCallback(click) }
-    rightClick?.let { withCallback(GLFW.GLFW_MOUSE_BUTTON_RIGHT, rightClick) }
-    leftClick?.let { withCallback(GLFW.GLFW_MOUSE_BUTTON_LEFT, leftClick) }
+    rightClick?.let { withCallback(InputConstants.MOUSE_BUTTON_RIGHT, rightClick) }
+    leftClick?.let { withCallback(InputConstants.MOUSE_BUTTON_LEFT, leftClick) }
     if (icon != null || text != null) {
         withRenderer(
             WidgetRenderers.layered(
@@ -407,6 +405,11 @@ fun createButton(
     withTexture(texture)
     withSize(width, height)
 }.apply(builder)
+
+fun createInfo(hover: Component, color: Int): TextWidget = Widgets.text(Text.of("\uD83D\uDEC8", color)).apply {
+    withTooltip(hover)
+    withSize(12)
+}
 
 fun setScreen(provider: () -> Screen?): () -> Unit = { McClient.setScreenAsync(provider) }
 
@@ -439,7 +442,7 @@ fun <T> createMultiselectDropdown(
         ContextMenu.open {
             it.withAutoCloseOff()
             it.withBounds(entryWidth, 150)
-            it.withAlignment(OverlayAlignment.BOTTOM_LEFT, state)
+            it.withAlignment(null, state)
             it.withCloseCallback { state.isOpened = false }
             backgroundTexture?.let(it::withTexture)
 

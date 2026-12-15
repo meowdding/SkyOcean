@@ -2,32 +2,84 @@ package me.owdding.skyocean.config.features.fishing
 
 import com.teamresourceful.resourcefulconfigkt.api.ObjectKt
 import me.owdding.skyocean.utils.transparency
+import tech.thatgravyboat.skyblockapi.api.profile.party.PartyAPI
+import tech.thatgravyboat.skyblockapi.helpers.McClient
 
 object HotspotFeaturesConfig : ObjectKt() {
+    override val baseTranslation: String = "skyocean.config.fishing.hotspot"
 
     var warning by boolean(false) {
-        this.translation = "skyocean.config.fishing.hotspot.warning"
+        translation = "warning"
     }
 
     init {
         separator {
-            this.title = "skyocean.config.fishing.hotspot.highlight"
+            title = "highlight"
         }
     }
 
     var circleSurface by boolean(true) {
-        this.translation = "skyocean.config.fishing.hotspot.circle_surface"
+        translation = "circle_surface"
     }
 
     var circleOutline by boolean(true) {
-        this.translation = "skyocean.config.fishing.hotspot.circle_outline"
+        translation = "circle_outline"
+    }
+
+    var circleColumn by boolean(false) {
+        translation = "circle_column"
+    }
+
+    var circleMatchesPlayerY by boolean(false) {
+        translation = "circle_matches_player_y"
+    }
+
+    var hideParticles by boolean(true) {
+        translation = "hide_particles"
     }
 
     var surfaceTransparency by transparency(50) {
-        this.translation = "skyocean.config.fishing.hotspot.surface_transparency"
+        translation = "surface_transparency"
     }
 
     var outlineTransparency by transparency(100) {
-        this.translation = "skyocean.config.fishing.hotspot.outline_transparency"
+        translation = "outline_transparency"
+    }
+
+    var columnTransparency by transparency(25) {
+        translation = "column_transparency"
+    }
+
+    init {
+        separator {
+            title = "announcements"
+        }
+    }
+
+    var announce by enum(AnnouncementType.OFF) {
+        translation = "announcements.announce"
+    }
+
+    var chatType by enum(ChatType.PARTY_ONLY) {
+        translation = "announcements.chat_type"
+    }
+
+    enum class AnnouncementType {
+        OFF,
+        MANUAL,
+        AUTOMATIC,
+        ;
+    }
+
+    enum class ChatType(val announce: (String) -> Unit) {
+        PARTY_ONLY(
+            { chat ->
+                if (PartyAPI.inParty) {
+                    McClient.sendCommand("pc $chat")
+                }
+            },
+        ),
+        CURRENT({ McClient.connection?.sendChat(it) }),
+        ;
     }
 }

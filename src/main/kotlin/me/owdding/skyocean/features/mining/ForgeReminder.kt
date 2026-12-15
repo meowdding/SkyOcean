@@ -13,6 +13,7 @@ import tech.thatgravyboat.skyblockapi.api.events.base.Subscription
 import tech.thatgravyboat.skyblockapi.api.events.profile.ProfileChangeEvent
 import tech.thatgravyboat.skyblockapi.api.profile.items.forge.ForgeAPI
 import tech.thatgravyboat.skyblockapi.utils.extentions.cleanName
+import tech.thatgravyboat.skyblockapi.utils.extentions.currentInstant
 import tech.thatgravyboat.skyblockapi.utils.text.Text
 import tech.thatgravyboat.skyblockapi.utils.text.TextBuilder.append
 import tech.thatgravyboat.skyblockapi.utils.text.TextColor
@@ -20,7 +21,6 @@ import tech.thatgravyboat.skyblockapi.utils.text.TextStyle.color
 import tech.thatgravyboat.skyblockapi.utils.text.TextStyle.command
 import tech.thatgravyboat.skyblockapi.utils.text.TextStyle.hover
 import tech.thatgravyboat.skyblockapi.utils.text.TextStyle.underlined
-import tech.thatgravyboat.skyblockapi.utils.time.currentInstant
 import kotlin.time.Duration.Companion.minutes
 
 @Module
@@ -58,7 +58,7 @@ object ForgeReminder {
             if (!MiningConfig.forgeReminder) return@CooldownHelper
             val now = currentInstant()
             val forgeSlots = ForgeAPI.getForgeSlots().values.filter { it.expiryTime <= now }.nullIfEmpty() ?: return@CooldownHelper
-            val items = forgeSlots.groupBy { it.id }.values.joinToComponent(", ") {
+            val items = forgeSlots.groupBy { it.skyBlockId }.values.joinToComponent(", ") {
                 Text.of {
                     append("${it.size}x ") { color = TextColor.GRAY }
                     append(it.first().skyBlockId.toItem().cleanName)
@@ -73,17 +73,18 @@ object ForgeReminder {
 
             Text.join(
                 Text.translatable("skyocean.config.mining.forge_reminder"),
-                ChatUtils.SEPERATOR_COMPONENT,
+                ChatUtils.SEPARATOR_COMPONENT,
                 items,
                 action,
             ) {
                 color = OceanColors.BASE_TEXT
             }.sendWithPrefix("SKYOCEAN_FORGE_REMINDER")
         },
+        busyOption = MiningConfig::forgeReminderBusy,
     )
 
     @Subscription(ProfileChangeEvent::class)
-    fun onProfileSwitch() {
+    private fun onProfileSwitch() {
         helper.reset()
     }
 

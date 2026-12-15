@@ -9,6 +9,8 @@ import me.owdding.skyocean.utils.chat.ChatUtils.sendWithPrefix
 import me.owdding.skyocean.utils.tags.BlockTagKey
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
+import net.minecraft.core.component.DataComponents
+import net.minecraft.network.chat.CommonComponents
 import net.minecraft.network.chat.MutableComponent
 import net.minecraft.network.chat.contents.TranslatableContents
 import net.minecraft.world.entity.player.Inventory
@@ -41,7 +43,7 @@ object ChestTracker {
 
     @Subscription
     @OnlyIn(SkyBlockIsland.PRIVATE_ISLAND)
-    fun onBlockInteract(event: RightClickBlockEvent) {
+    private fun onBlockInteract(event: RightClickBlockEvent) {
         val blockState = McLevel[event.pos]
         if (blockState !in BlockTagKey.CHESTS) return
         val chestType = blockState.getValue(BlockStateProperties.CHEST_TYPE)
@@ -97,7 +99,7 @@ object ChestTracker {
 
     @Subscription(ContainerCloseEvent::class)
     @OnlyIn(SkyBlockIsland.PRIVATE_ISLAND)
-    fun onClose() {
+    private fun onClose() {
         val container = container ?: return
         val first = first ?: return
         val second = second
@@ -110,7 +112,11 @@ object ChestTracker {
             } else if (second != null) {
                 IslandChestStorage.addItem(slot.item, slot.savableIndex, second, first)
             } else {
-                SkyOcean.warn("Failed to save item ${slot.item.item.name.stripped} at position ($first, $second)")
+                SkyOcean.warn(
+                    "Failed to save item ${
+                        slot.item.item.components().getOrDefault(DataComponents.ITEM_NAME, CommonComponents.EMPTY).stripped
+                    } at position ($first, $second)",
+                )
             }
         }
         IslandChestStorage.save()
@@ -119,7 +125,7 @@ object ChestTracker {
     }
 
     @Subscription
-    fun onCommand(event: RegisterSkyOceanCommandEvent) {
+    private fun onCommand(event: RegisterSkyOceanCommandEvent) {
         event.registerWithCallback("reset islandchests") {
             IslandChestStorage.clear()
             Text.of("Successfully cleared all island chests!").sendWithPrefix()

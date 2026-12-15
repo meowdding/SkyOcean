@@ -4,6 +4,7 @@ import com.google.common.cache.Cache
 import com.google.common.cache.CacheBuilder
 import me.owdding.lib.utils.MeowddingLogger
 import me.owdding.lib.utils.MeowddingLogger.Companion.featureLogger
+import me.owdding.lib.utils.mod.data.MeowddingStorageData
 import me.owdding.skyocean.SkyOcean
 import me.owdding.skyocean.accessors.customize.ItemStackAccessor
 import me.owdding.skyocean.config.features.misc.MiscConfig
@@ -16,24 +17,22 @@ import me.owdding.skyocean.features.item.custom.data.IdAndTimeKey
 import me.owdding.skyocean.features.item.custom.data.IdKey
 import me.owdding.skyocean.features.item.custom.data.ItemKey
 import me.owdding.skyocean.features.item.custom.data.UuidKey
+import me.owdding.skyocean.utils.LateInitLoader
 import me.owdding.skyocean.utils.LateInitModule
 import me.owdding.skyocean.utils.codecs.CodecHelpers
-import me.owdding.skyocean.utils.storage.DataStorage
 import net.minecraft.world.item.ItemStack
 import tech.thatgravyboat.skyblockapi.api.datatype.DataTypes
 import tech.thatgravyboat.skyblockapi.api.remote.api.SkyBlockId
 import tech.thatgravyboat.skyblockapi.api.remote.api.SkyBlockId.Companion.getSkyBlockId
 import tech.thatgravyboat.skyblockapi.utils.extentions.get
 import tech.thatgravyboat.skyblockapi.utils.extentions.getTag
-import java.util.*
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.toJavaDuration
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
-import kotlin.uuid.toJavaUuid
+import kotlin.uuid.toKotlinUuid
 
 @LateInitModule
-object CustomItems : MeowddingLogger by SkyOcean.featureLogger() {
+object CustomItems : MeowddingLogger by SkyOcean.featureLogger(), LateInitLoader {
 
     private val map: MutableMap<ItemKey, CustomItemData> = mutableMapOf()
     val staticMap: MutableMap<ItemKey, CustomItemData> = mutableMapOf()
@@ -45,15 +44,16 @@ object CustomItems : MeowddingLogger by SkyOcean.featureLogger() {
         .weakKeys()
         .build()
 
-    private val storage: DataStorage<MutableList<CustomItemData>> by lazy {
-        DataStorage(
-            { mutableListOf() },
+    private val storage: MeowddingStorageData<MutableList<CustomItemData>> by lazy {
+        SkyOcean.storage(
             "custom_items",
-            CodecHelpers.mutableList(),
+            defaultData = { mutableListOf() },
+            differentAlphaData = false,
+            codec = CodecHelpers.mutableList(),
         )
     }
 
-    init {
+    override fun load() {
         map.putAll(storage.get().associateBy { it.key })
     }
 
@@ -79,14 +79,13 @@ object CustomItems : MeowddingLogger by SkyOcean.featureLogger() {
         data
     }
 
-    @OptIn(ExperimentalUuidApi::class)
     fun ItemStack.createKey(): ItemKey? = when {
-        this.getTag("skyocean:customization_item") != null -> UuidKey(Uuid.fromLongs(0, 0).toJavaUuid())
+        this.getTag("skyocean:customization_item") != null -> UuidKey(Uuid.fromLongs(0, 0))
         this.getTag("skyocean:static_item") != null -> UuidKey(
-            this.getTag("skyocean:static_item")!!.asString().map { UUID.fromString(it) }.orElseGet { UUID.randomUUID() },
+            this.getTag("skyocean:static_item")!!.asString().map { Uuid.parse(it) }.orElseGet { Uuid.random() },
         )
 
-        this[DataTypes.UUID] != null -> UuidKey(this[DataTypes.UUID]!!)
+        this[DataTypes.UUID] != null -> UuidKey(this[DataTypes.UUID]!!.toKotlinUuid())
         this[DataTypes.TIMESTAMP] != null && this.getSkyBlockId() != null -> IdAndTimeKey(
             this.getSkyBlockId()!!,
             this[DataTypes.TIMESTAMP]!!.toEpochMilliseconds(),

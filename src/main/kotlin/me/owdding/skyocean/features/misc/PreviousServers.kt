@@ -6,9 +6,9 @@ import me.owdding.skyocean.config.features.misc.MiscConfig
 import me.owdding.skyocean.utils.chat.ChatUtils.sendWithPrefix
 import tech.thatgravyboat.skyblockapi.api.events.base.Subscription
 import tech.thatgravyboat.skyblockapi.api.events.hypixel.ServerChangeEvent
+import tech.thatgravyboat.skyblockapi.utils.extentions.currentInstant
+import tech.thatgravyboat.skyblockapi.utils.extentions.since
 import tech.thatgravyboat.skyblockapi.utils.text.Text
-import tech.thatgravyboat.skyblockapi.utils.time.currentInstant
-import tech.thatgravyboat.skyblockapi.utils.time.since
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
@@ -18,7 +18,7 @@ object PreviousServers {
     private val lastServers: MutableList<Server> = mutableListOf()
 
     @Subscription
-    fun onServerChange(event: ServerChangeEvent) {
+    private fun onServerChange(event: ServerChangeEvent) {
         if (!MiscConfig.previousServer) return
 
         // Update time of the last server because we still want to alert about being in it,

@@ -7,11 +7,13 @@ import me.owdding.skyocean.features.misc.`fun`.animal.AnimalModifier.Companion.c
 import me.owdding.skyocean.features.misc.`fun`.animal.RegisterAnimalModifier
 import me.owdding.skyocean.utils.Utils.list
 import me.owdding.skyocean.utils.Utils.lookup
+import net.minecraft.client.renderer.block.BlockModelResolver
 import net.minecraft.client.renderer.entity.state.AvatarRenderState
 import net.minecraft.client.renderer.entity.state.CatRenderState
 import net.minecraft.core.registries.Registries
 import net.minecraft.resources.ResourceKey
 import net.minecraft.world.entity.EntityType
+import net.minecraft.world.entity.EntityTypes
 import net.minecraft.world.entity.animal.feline.Cat
 import net.minecraft.world.entity.animal.feline.CatVariant
 import net.minecraft.world.entity.animal.feline.CatVariants
@@ -19,25 +21,28 @@ import kotlin.jvm.optionals.getOrNull
 
 @RegisterAnimalModifier
 object CatModifier : AnimalModifier<Cat, CatRenderState> {
-    override val type: EntityType<Cat> = EntityType.CAT
+    override val type: EntityType<Cat> = EntityTypes.CAT
 
-    private val catVariants: List<CatVariant> = Registries.CAT_VARIANT.list().sortedBy { it.assetInfo.id.toString() }
+    private val catVariants: List<CatVariant> = Registries.CAT_VARIANT.list().sortedBy {
+        it.babyAssetInfo().id.toString()
+    }
 
     var catVariant = PlayerAnimalConfig.createEntry("cat_variant") { id, type ->
         enum(id, Variant.DEFAULT) {
-            this.translation = createTranslationKey("cat", "${type}_variant")
-            condition = isSelected(EntityType.CAT)
+            this.translation = createTranslationKey("cat", "${type}_variant", excludeBase = true)
+            condition = isSelected(EntityTypes.CAT)
         }
     }
 
     fun getCatVariant(state: AvatarRenderState): CatVariant = catVariant.select(state).catVariant ?: getRandom(state, catVariants)
 
     override fun apply(
+        resolver: BlockModelResolver,
         avatarState: AvatarRenderState,
         state: CatRenderState,
         partialTicks: Float,
     ) {
-        state.texture = getCatVariant(avatarState).assetInfo().texturePath()
+        state.texture = getCatVariant(avatarState).assetInfo(state.isBaby).texturePath()
         state.collarColor = getCollarColor(avatarState)
         state.isSitting = state.isCrouching
     }

@@ -1,6 +1,6 @@
 package me.owdding.skyocean.features.misc.`fun`.animal.modifiers
 
-import earth.terrarium.olympus.client.utils.Translatable
+import com.teamresourceful.resourcefulconfig.api.types.info.Translatable
 import me.owdding.skyocean.config.features.misc.`fun`.PlayerAnimalConfig
 import me.owdding.skyocean.features.misc.`fun`.animal.AnimalModifier
 import me.owdding.skyocean.features.misc.`fun`.animal.AnimalModifier.Companion.createTranslationKey
@@ -10,12 +10,14 @@ import me.owdding.skyocean.features.misc.`fun`.animal.modifiers.WolfModifier.Sta
 import me.owdding.skyocean.features.misc.`fun`.animal.modifiers.WolfModifier.State.WILD
 import me.owdding.skyocean.utils.Utils.list
 import me.owdding.skyocean.utils.Utils.lookup
+import net.minecraft.client.renderer.block.BlockModelResolver
 import net.minecraft.client.renderer.entity.state.AvatarRenderState
 import net.minecraft.client.renderer.entity.state.WolfRenderState
 import net.minecraft.core.ClientAsset
 import net.minecraft.core.registries.Registries
 import net.minecraft.resources.ResourceKey
 import net.minecraft.world.entity.EntityType
+import net.minecraft.world.entity.EntityTypes
 import net.minecraft.world.entity.animal.wolf.Wolf
 import net.minecraft.world.entity.animal.wolf.WolfVariant
 import net.minecraft.world.entity.animal.wolf.WolfVariants
@@ -23,49 +25,56 @@ import kotlin.jvm.optionals.getOrNull
 
 @RegisterAnimalModifier
 object WolfModifier : AnimalModifier<Wolf, WolfRenderState> {
-    override val type: EntityType<Wolf> = EntityType.WOLF
+    override val type: EntityType<Wolf> = EntityTypes.WOLF
 
-    private val wolfVariants: List<WolfVariant> = Registries.WOLF_VARIANT.list().sortedBy { it.assetInfo.tame.toString() }
+    private val wolfVariants: List<WolfVariant> = Registries.WOLF_VARIANT.list().sortedBy { it.babyInfo.tame.toString() }
     private val states = listOf(TAME, WILD, ANGRY)
 
     var wolfVariant = PlayerAnimalConfig.createEntry("wolf_variant") { id, type ->
         enum(id, Variant.RANDOM) {
-            this.translation = createTranslationKey("wolf", "${type}_variant")
-            condition = isSelected(EntityType.WOLF)
+            this.translation = createTranslationKey("wolf", "${type}_variant", excludeBase = true)
+            condition = isSelected(EntityTypes.WOLF)
         }
     }
 
     var wolfState = PlayerAnimalConfig.createEntry("wolf_state") { id, type ->
         enum(id, State.RANDOM) {
-            this.translation = createTranslationKey("wolf", "${type}_state")
-            condition = isSelected(EntityType.WOLF)
+            this.translation = createTranslationKey("wolf", "${type}_state", excludeBase = true)
+            condition = isSelected(EntityTypes.WOLF)
         }
     }
 
     override fun apply(
+        resolver: BlockModelResolver,
         avatarState: AvatarRenderState,
         state: WolfRenderState,
         partialTicks: Float,
     ) {
         state.collarColor = getCollarColor(avatarState)
         val variant = wolfVariant.select(avatarState).wolfVariant ?: getRandom(avatarState, wolfVariants)
-        state.texture = wolfState.select(avatarState).select(avatarState, variant).texturePath()
+        state.texture = wolfState.select(avatarState).select(avatarState, variant, state).texturePath()
         state.isSitting = avatarState.isCrouching
     }
 
-    enum class State(val selector: ((WolfVariant) -> ClientAsset.ResourceTexture)) : Translatable {
-        RANDOM({ it.assetInfo.tame }),
+    @Suppress("NOTHING_TO_INLINE")
+    inline fun WolfVariant.info(state: WolfRenderState): WolfVariant.AssetInfo {
+        return if (state.isBaby) babyInfo else adultInfo
+    }
 
-        TAME({ it.assetInfo.tame }),
-        WILD({ it.assetInfo.wild }),
-        ANGRY({ it.assetInfo.angry }),
+    enum class State(val selector: ((WolfVariant, WolfRenderState) -> ClientAsset.ResourceTexture)) : Translatable {
+        RANDOM({ info, state -> info.info(state).tame }),
+
+        TAME({ info, state -> info.info(state).tame }),
+        WILD({ info, state -> info.info(state).wild }),
+        ANGRY({ info, state -> info.info(state).angry }),
         ;
 
-        fun select(state: AvatarRenderState, wolfVariant: WolfVariant) = if (this == RANDOM) {
+
+        fun select(state: AvatarRenderState, wolfVariant: WolfVariant, wolfState: WolfRenderState) = if (this == RANDOM) {
             getRandom(state, states)
         } else {
             this
-        }.selector(wolfVariant)
+        }.selector(wolfVariant, wolfState)
 
         override fun getTranslationKey(): String = createTranslationKey("wolf", "state", name)
     }

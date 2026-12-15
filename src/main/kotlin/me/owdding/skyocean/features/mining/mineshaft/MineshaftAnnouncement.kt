@@ -8,11 +8,27 @@ import me.owdding.skyocean.utils.chat.OceanColors
 import tech.thatgravyboat.skyblockapi.api.area.mining.mineshaft.CorpseType
 import tech.thatgravyboat.skyblockapi.api.area.mining.mineshaft.MineshaftAPI
 import tech.thatgravyboat.skyblockapi.api.area.mining.mineshaft.MineshaftType
-import tech.thatgravyboat.skyblockapi.api.area.mining.mineshaft.MineshaftType.*
+import tech.thatgravyboat.skyblockapi.api.area.mining.mineshaft.MineshaftType.AMBER
+import tech.thatgravyboat.skyblockapi.api.area.mining.mineshaft.MineshaftType.AMETHYST
+import tech.thatgravyboat.skyblockapi.api.area.mining.mineshaft.MineshaftType.AQUAMARINE
+import tech.thatgravyboat.skyblockapi.api.area.mining.mineshaft.MineshaftType.CITRINE
+import tech.thatgravyboat.skyblockapi.api.area.mining.mineshaft.MineshaftType.JADE
+import tech.thatgravyboat.skyblockapi.api.area.mining.mineshaft.MineshaftType.JASPER
+import tech.thatgravyboat.skyblockapi.api.area.mining.mineshaft.MineshaftType.ONYX
+import tech.thatgravyboat.skyblockapi.api.area.mining.mineshaft.MineshaftType.OPAL
+import tech.thatgravyboat.skyblockapi.api.area.mining.mineshaft.MineshaftType.PERIDOT
+import tech.thatgravyboat.skyblockapi.api.area.mining.mineshaft.MineshaftType.RUBY
+import tech.thatgravyboat.skyblockapi.api.area.mining.mineshaft.MineshaftType.SAPPHIRE
+import tech.thatgravyboat.skyblockapi.api.area.mining.mineshaft.MineshaftType.TITANIUM
+import tech.thatgravyboat.skyblockapi.api.area.mining.mineshaft.MineshaftType.TOPAZ
+import tech.thatgravyboat.skyblockapi.api.area.mining.mineshaft.MineshaftType.TUNGSTEN
+import tech.thatgravyboat.skyblockapi.api.area.mining.mineshaft.MineshaftType.UMBER
+import tech.thatgravyboat.skyblockapi.api.area.mining.mineshaft.MineshaftType.VANGUARD
 import tech.thatgravyboat.skyblockapi.api.events.base.Subscription
 import tech.thatgravyboat.skyblockapi.api.events.base.predicates.OnlyIn
 import tech.thatgravyboat.skyblockapi.api.events.chat.ChatReceivedEvent
 import tech.thatgravyboat.skyblockapi.api.events.hypixel.ServerChangeEvent
+import tech.thatgravyboat.skyblockapi.api.events.location.mineshaft.CorpseEvent
 import tech.thatgravyboat.skyblockapi.api.events.location.mineshaft.CorpseSpawnEvent
 import tech.thatgravyboat.skyblockapi.api.events.location.mineshaft.MineshaftEnteredEvent
 import tech.thatgravyboat.skyblockapi.api.events.location.mineshaft.MineshaftFoundEvent
@@ -64,18 +80,18 @@ object MineshaftAnnouncement {
     )
 
     @Subscription
-    fun onShaftFind(event: MineshaftFoundEvent) {
+    private fun onShaftFind(event: MineshaftFoundEvent) {
         lastFound = System.currentTimeMillis()
     }
 
     @Subscription
-    fun onShaftEnter(event: MineshaftEnteredEvent) {
+    private fun onShaftEnter(event: MineshaftEnteredEvent) {
         foundShaftType = true
         McClient.runNextTick { trySend() }
     }
 
     @Subscription
-    fun onCorpseSpawn(event: CorpseSpawnEvent) {
+    private fun onCorpseSpawn(event: CorpseEvent.Spawn) {
         foundCorpse = true
         McClient.runNextTick { trySend() }
     }
@@ -88,11 +104,11 @@ object MineshaftAnnouncement {
 
         val text = Text.join(
             "Mineshaft Entered",
-            ChatUtils.SEPERATOR_COMPONENT,
+            ChatUtils.SEPARATOR_COMPONENT,
             Text.of(MineshaftAPI.mineshaftType?.toFormattedName() ?: "Unknown Type", MineshaftAPI.mineshaftType.color()),
             " ",
             MineshaftAPI.mineshaftVariant?.toFormattedName() ?: "Unknown Variant",
-            ChatUtils.SEPERATOR_COMPONENT,
+            ChatUtils.SEPARATOR_COMPONENT,
             MineshaftAPI.corpses.groupBy { it.type }.toSortedMap(CorpseType::compareTo).map { (type, corpses) ->
                 Text.join(
                     Text.of(corpses.size.toString()),
@@ -126,7 +142,7 @@ object MineshaftAnnouncement {
 
     @Subscription
     @OnlyIn(SkyBlockIsland.MINESHAFT)
-    fun onChatMessage(event: ChatReceivedEvent.Pre) {
+    private fun onChatMessage(event: ChatReceivedEvent.Pre) {
         if (hasSend && sentPartyMessage?.let { event.text.endsWith(it) } == true) {
             sentPartyMessage = null
             event.cancel()
@@ -134,7 +150,7 @@ object MineshaftAnnouncement {
     }
 
     @Subscription
-    fun onWorldSwitch(event: ServerChangeEvent) = reset()
+    private fun onWorldSwitch(event: ServerChangeEvent) = reset()
 
     private fun reset() {
         if (lastFound != 0L && !hasSend) {

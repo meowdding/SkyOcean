@@ -2,6 +2,8 @@ package me.owdding.skyocean.features.mining.mineshaft
 
 import me.owdding.ktmodules.Module
 import me.owdding.skyocean.config.features.mining.MineshaftConfig
+import me.owdding.skyocean.utils.RemoteStrings
+import me.owdding.lib.utils.strings.StringGroup.Companion.resolve
 import me.owdding.skyocean.utils.chat.ChatUtils
 import me.owdding.skyocean.utils.chat.ChatUtils.sendWithPrefix
 import me.owdding.skyocean.utils.chat.OceanColors
@@ -21,13 +23,14 @@ import tech.thatgravyboat.skyblockapi.utils.text.TextStyle.hover
 @Module
 object PityMessage {
 
-    private val regex = " Glacite Mineshafts: (?<current>[\\d,]+)/(?<max>[\\d,]+)".toRegex()
+    private val group = RemoteStrings.resolve()
+    private val regex by group.regex(" Glacite Mineshafts: (?<current>[\\d,]+)/(?<max>[\\d,]+)")
     private var lastPity = -1
     private var maxPity = 2000
 
     @Subscription
     @OnlyWidget(TabWidget.PITY)
-    fun onWidget(event: TabWidgetChangeEvent) {
+    private fun onWidget(event: TabWidgetChangeEvent) {
         if (!MineshaftConfig.mineshaftFoundPity) return
         regex.anyMatch(event.new, "current", "max") { (current, max) ->
             lastPity = current.toIntValue()
@@ -36,12 +39,12 @@ object PityMessage {
     }
 
     @Subscription
-    fun onMineshaftFound(event: MineshaftFoundEvent) {
+    private fun onMineshaftFound(event: MineshaftFoundEvent) {
         if (!MineshaftConfig.mineshaftFoundPity || lastPity == -1) return
         McClient.runNextTick {
             Text.join(
                 "Mineshaft Pity",
-                ChatUtils.SEPERATOR_COMPONENT,
+                ChatUtils.SEPARATOR_COMPONENT,
                 "You found a mineshaft after ",
                 Text.of(lastPity.toString(), OceanColors.HIGHLIGHT),
                 Text.of("/", OceanColors.SEPARATOR),

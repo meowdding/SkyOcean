@@ -2,13 +2,16 @@ package me.owdding.skyocean.features.mining
 
 import me.owdding.ktmodules.Module
 import me.owdding.skyocean.config.features.mining.MiningConfig
+import me.owdding.skyocean.utils.RemoteStrings
+import me.owdding.lib.utils.strings.StringGroup.Companion.resolve
 import me.owdding.skyocean.utils.Utils.plus
-import net.minecraft.client.renderer.LightTexture
-import net.minecraft.client.renderer.block.ModelBlockRenderer
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart
 import net.minecraft.client.renderer.rendertype.RenderTypes
 import net.minecraft.client.renderer.texture.OverlayTexture
 import net.minecraft.client.renderer.texture.TextureAtlas
 import net.minecraft.core.BlockPos
+import net.minecraft.util.LightCoordsUtil
+import net.minecraft.util.RandomSource
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.StairBlock
 import org.joml.Vector3d
@@ -32,25 +35,27 @@ object PuzzlerSolver {
         '▼' to Vector3d(0.0, 0.0, -1.0),
     )
 
-    private val regex = Regex("\\[NPC] Puzzler: [▲◀▶▼]+")
+    private val group = RemoteStrings.resolve()
+    private val regex by group.regex("\\[NPC] Puzzler: [▲◀▶▼]+")
 
     private val location: BlockPos = BlockPos(181, 195, 135)
     private var solution: BlockPos? = null
 
     @Subscription(event = [ServerChangeEvent::class])
-    fun reset() {
+    private fun reset() {
         solution = null
     }
 
     @Subscription
     @OnlyIn(SkyBlockIsland.DWARVEN_MINES)
-    fun onRenderWorld(event: RenderWorldEvent.AfterTranslucent) {
+    private fun onRenderWorld(event: RenderWorldEvent.CollectSubmits) {
         if (!MiningConfig.puzzlerSolver) return
         val solution = solution ?: return
+        val level = McLevel.self ?: return
         event.atCamera {
             translate(solution.x.toFloat(), solution.y.toFloat(), solution.z.toFloat())
 
-            val worldBlock = McLevel.self.getBlockState(solution)
+            val worldBlock = level.getBlockState(solution)
 
             val state = if (worldBlock.block is StairBlock) {
                 Blocks.WARPED_STAIRS.withPropertiesOf(worldBlock)
@@ -58,23 +63,25 @@ object PuzzlerSolver {
                 Blocks.WARPED_PLANKS.defaultBlockState()
             }
 
-            ModelBlockRenderer.renderModel(
-                event.poseStack.last(),
-                // RenderTypes instead of RenderType but how
-                event.buffer.getBuffer(RenderTypes.entityCutoutNoCullZOffset(TextureAtlas.LOCATION_BLOCKS)),
-                McClient.self.blockRenderer.getBlockModel(state),
-                1f,
-                1f,
-                1f,
-                LightTexture.FULL_BRIGHT,
+
+            val list = mutableListOf<BlockStateModelPart>()
+            McClient.self.modelManager.blockStateModelSet.get(state).collectParts(RandomSource.create(-1), list)
+            @Suppress("DEPRECATION") // There's currently no replacement for TextureAtlas.LOCATION_BLOCKS
+            event.submitNodeCollector.submitBlockModel(
+                event.poseStack,
+                RenderTypes.entityCutoutZOffset(TextureAtlas.LOCATION_BLOCKS),
+                list,
+                IntArray(0),
+                LightCoordsUtil.FULL_BRIGHT,
                 OverlayTexture.NO_OVERLAY,
+                1,
             )
         }
     }
 
     @Subscription(receiveCancelled = true)
     @OnlyIn(SkyBlockIsland.DWARVEN_MINES)
-    fun onChat(event: ChatReceivedEvent.Pre) {
+    private fun onChat(event: ChatReceivedEvent.Pre) {
         if (!event.text.startsWith("[NPC] Puzzler: ")) return
         if (!regex.matches(event.text)) return reset()
 

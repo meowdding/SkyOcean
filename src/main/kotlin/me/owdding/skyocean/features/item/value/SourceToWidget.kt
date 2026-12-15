@@ -6,6 +6,8 @@ import me.owdding.lib.builder.LayoutBuilder
 import me.owdding.lib.builder.LayoutFactory
 import me.owdding.lib.extensions.shorten
 import me.owdding.lib.layouts.ClickToExpandWidget
+import me.owdding.skyocean.utils.RemoteStrings
+import me.owdding.lib.utils.strings.StringGroup.Companion.resolve
 import me.owdding.skyocean.utils.Utils.not
 import me.owdding.skyocean.utils.chat.OceanColors.BETTER_GOLD
 import net.minecraft.client.gui.layouts.Layout
@@ -26,12 +28,12 @@ import tech.thatgravyboat.skyblockapi.api.item.calculator.ItemValueSource.ITEM_S
 import tech.thatgravyboat.skyblockapi.api.item.calculator.ItemValueSource.NECRON_SCROLLS
 import tech.thatgravyboat.skyblockapi.api.item.calculator.ItemWithLimitEntry
 import tech.thatgravyboat.skyblockapi.api.item.calculator.ReforgeEntry
-import tech.thatgravyboat.skyblockapi.api.remote.RepoItemsAPI
 import tech.thatgravyboat.skyblockapi.api.remote.api.SkyBlockId
 import tech.thatgravyboat.skyblockapi.api.remote.hypixel.itemdata.CoinCost
 import tech.thatgravyboat.skyblockapi.api.remote.hypixel.itemdata.EssenceCost
 import tech.thatgravyboat.skyblockapi.api.remote.hypixel.itemdata.ItemCost
 import tech.thatgravyboat.skyblockapi.api.remote.hypixel.pricing.BazaarAPI
+import tech.thatgravyboat.skyblockapi.api.repo.apis.SkyBlockItemsRepo
 import tech.thatgravyboat.skyblockapi.utils.extentions.toFormattedString
 import tech.thatgravyboat.skyblockapi.utils.extentions.toTitleCase
 import tech.thatgravyboat.skyblockapi.utils.text.Text
@@ -41,7 +43,8 @@ import tech.thatgravyboat.skyblockapi.utils.text.TextStyle.color
 
 object SourceToWidget {
 
-    private val regex = Regex("(.*)_([^_]+)")
+    private val group = RemoteStrings.resolve()
+    private val regex by group.regex("(.*)_([^_]+)")
     private fun text(string: String, init: MutableComponent.() -> Unit = {}) = text(Text.of(string, init))
     private fun text(init: MutableComponent.() -> Unit) = text(Text.of(init))
     private fun text(text: Component): TextWidget = Widgets.text(text)
@@ -50,6 +53,7 @@ object SourceToWidget {
     private fun LayoutBuilder.text(text: Component) = SourceToWidget.text(text).add()
 
     fun CalculationEntry.asWidget(callback: () -> Unit): LayoutElement {
+        @Suppress("REDUNDANT_ELSE_IN_WHEN") // in case another entry is added that's not known to the current implementation
         return when (this) {
             is ItemEntry -> {
                 var id = this.itemId
@@ -87,7 +91,7 @@ object SourceToWidget {
                 LayoutFactory.vertical {
                     text {
                         color = TextColor.DARK_GRAY
-                        append(RepoItemsAPI.getItemName(this@asWidget.reforge))
+                        append(SkyBlockItemsRepo.getItemStackOrDefault(this@asWidget.reforge).hoverName)
                         append(": ")
                         append(this@asWidget.price.toFormattedString()) {
                             this.color = BETTER_GOLD
@@ -120,7 +124,7 @@ object SourceToWidget {
                         is EssenceCost -> text {
                             this.color = TextColor.DARK_GRAY
                             append("${cost.amount.toFormattedString()}x ")
-                            append(RepoItemsAPI.getItem(cost.essenceType.bazaarId ?: "").hoverName)
+                            append(SkyBlockItemsRepo.getItemStackOrDefault(cost.essenceType.bazaarId ?: "").hoverName)
                             append(": ")
                             append(BazaarAPI.getProduct(cost.essenceType.bazaarId)?.sellPrice?.times(cost.amount)?.shorten() ?: "0") {
                                 this.color = BETTER_GOLD
@@ -129,7 +133,7 @@ object SourceToWidget {
 
                         is ItemCost -> text {
                             color = TextColor.DARK_GRAY
-                            append(RepoItemsAPI.getItem(cost.itemId).hoverName)
+                            append(SkyBlockItemsRepo.getItemStackOrDefault(cost.itemId).hoverName)
                             append(": ")
                             append(price.shorten()) {
                                 this.color = BETTER_GOLD

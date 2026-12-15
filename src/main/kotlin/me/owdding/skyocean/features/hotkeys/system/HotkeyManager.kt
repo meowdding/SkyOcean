@@ -7,6 +7,7 @@ import me.owdding.ktcodecs.GenerateCodec
 import me.owdding.ktcodecs.IncludedCodec
 import me.owdding.ktcodecs.NamedCodec
 import me.owdding.ktmodules.Module
+import me.owdding.skyocean.SkyOcean
 import me.owdding.skyocean.config.features.hotkey.HotkeyConfig
 import me.owdding.skyocean.events.RegisterSkyOceanCommandEvent
 import me.owdding.skyocean.features.hotkeys.ConditionalHotkeyScreen
@@ -14,10 +15,8 @@ import me.owdding.skyocean.features.hotkeys.IgnoreHotkeyInputs
 import me.owdding.skyocean.generated.SkyOceanCodecs
 import me.owdding.skyocean.utils.codecs.CodecHelpers
 import me.owdding.skyocean.utils.debugToggle
-import me.owdding.skyocean.utils.storage.DataStorage
 import net.minecraft.client.input.KeyEvent
-import net.minecraft.util.Util
-import org.lwjgl.glfw.GLFW
+import net.minecraft.client.input.MouseButtonInfo
 import tech.thatgravyboat.skyblockapi.api.events.base.Subscription
 import tech.thatgravyboat.skyblockapi.api.events.render.RenderHudEvent
 import tech.thatgravyboat.skyblockapi.api.events.time.TickEvent
@@ -25,14 +24,14 @@ import tech.thatgravyboat.skyblockapi.helpers.McClient
 import tech.thatgravyboat.skyblockapi.helpers.McFont
 import tech.thatgravyboat.skyblockapi.helpers.McScreen
 import tech.thatgravyboat.skyblockapi.platform.drawString
-import java.util.*
 import java.util.function.Function
+import kotlin.uuid.Uuid
 
 @Module
 object HotkeyManager {
 
     val defaultCategory = HotkeyCategory(
-        Util.NIL_UUID,
+        Uuid.NIL,
         "Uncategorized",
     )
     val categories: MutableSet<HotkeyCategory> get() = storage.get().categories
@@ -49,10 +48,11 @@ object HotkeyManager {
         @NamedCodec("hotkey_set") val hotkeys: HashSet<Hotkey>,
     )
 
-    private val storage: DataStorage<StoredData> = DataStorage(
-        { StoredData(mutableSetOf(), HashSet()) },
+    private val storage = SkyOcean.storage(
         "hotkeys",
-        Codec.withAlternative(
+        defaultData = { StoredData(mutableSetOf(), HashSet()) },
+        differentAlphaData = false,
+        codec = Codec.withAlternative(
             SkyOceanCodecs.HotkeyDataCodec.codec(),
             hotkeySet.xmap({ StoredData(mutableSetOf(), it) }, { it.hotkeys }),
         ),
@@ -96,12 +96,12 @@ object HotkeyManager {
         buffer = EvictingQueue.create(tree.maxDepth())
 
         this.storage.edit {
-            hotkeys.remove(hotkey)
+            hotkeys.removeIf { it === hotkey }
         }
     }
 
     @Subscription(TickEvent::class)
-    fun tick() {
+    private fun tick() {
         if (buffer.isEmpty()) return
         if (lastUpdated + MAX_INPUT_DELAY > System.currentTimeMillis()) return
         invokeValid()
@@ -111,7 +111,7 @@ object HotkeyManager {
     fun invokeValid() {
         for (keys in getOptions()) {
             val hotkeys = tree.get(keys) ?: continue
-            val hotkey = hotkeys.find { it.isActive() } ?: continue
+            val hotkey = hotkeys.find { it.isActive() && it.keybind.keys.isNotEmpty() } ?: continue
             hotkey.invoke()
             break
         }
@@ -126,20 +126,22 @@ object HotkeyManager {
         }
     }
 
-    @JvmStatic
-    fun handle(action: Int, event: KeyEvent): Boolean {
+
+    fun handleKey(key: Lazy<InputConstants.Key>, action: Int): Boolean {
         if (HotkeyConfig.disabled) return false
         if (McScreen.self is IgnoreHotkeyInputs) return false
-        val key by lazy { InputConstants.getKey(event) }
-        if (action == GLFW.GLFW_RELEASE) {
+        val key by key
+        if (action == 0) {
             this.pressedKeys.remove(key)
         }
-        if (action != GLFW.GLFW_PRESS) return false
+        if (action != 1) return false
         lastUpdated = System.currentTimeMillis()
         buffer.add(key)
         pressedKeys.add(key)
 
         val hotkey = this.unorderedKeybinds.find {
+            if (it.keybind.keys.isEmpty()) return@find false
+
             val extraKeys = it.keybind.settings.allowExtraKeys || pressedKeys.all { key ->
                 key in it.keybind.keys
             }
@@ -154,6 +156,16 @@ object HotkeyManager {
         return true
     }
 
+    @JvmStatic
+    fun handle(event: MouseButtonInfo, action: Int): Boolean {
+        return handleKey(lazy { InputConstants.Type.MOUSE.getOrCreate(event.button()) }, action)
+    }
+
+    @JvmStatic
+    fun handle(event: KeyEvent, action: Int): Boolean {
+        return !McClient.options.keyDebugModifier.isDown && handleKey(lazy { InputConstants.getKey(event) }, action)
+    }
+
     fun clearBuffers() {
         this.buffer.clear()
         this.pressedKeys.clear()
@@ -163,14 +175,17 @@ object HotkeyManager {
     fun releaseAll() = clearBuffers()
 
     @Subscription
-    fun registerCommand(event: RegisterSkyOceanCommandEvent) {
+    private fun registerCommand(event: RegisterSkyOceanCommandEvent) {
         event.registerWithCallback("keybinds") {
+            McClient.setScreenAsync { ConditionalHotkeyScreen }
+        }
+        event.registerWithCallback("hotkeys") {
             McClient.setScreenAsync { ConditionalHotkeyScreen }
         }
     }
 
     @Subscription
-    fun renderDebug(event: RenderHudEvent) {
+    private fun renderDebug(event: RenderHudEvent) {
         if (!debug) return
         val graphics = event.graphics
         var width = 10
@@ -198,7 +213,7 @@ object HotkeyManager {
     }
 
     fun createCategory(name: String, madeBy: String): HotkeyCategory {
-        val category = HotkeyCategory(UUID.randomUUID(), name, madeBy)
+        val category = HotkeyCategory(Uuid.random(), name, madeBy)
         this.storage.edit {
             categories.add(category)
         }
@@ -207,8 +222,9 @@ object HotkeyManager {
 
     fun deleteCategory(category: HotkeyCategory) {
         this.storage.edit {
-            hotkeys.removeAll { it.group == category.identifier }
-            categories.removeIf { it.identifier == category.identifier }
+            val deletedHotkeys = hotkeys.removeAll { it.group == category.identifier }
+            val deletedCategory = categories.removeIf { it.identifier == category.identifier }
+            deletedHotkeys || deletedCategory
         }
     }
 

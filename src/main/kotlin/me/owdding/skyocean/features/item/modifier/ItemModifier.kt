@@ -46,7 +46,7 @@ import tech.thatgravyboat.skyblockapi.utils.text.Text
 import tech.thatgravyboat.skyblockapi.utils.text.TextColor
 import tech.thatgravyboat.skyblockapi.utils.text.TextProperties.stripped
 import tech.thatgravyboat.skyblockapi.utils.text.TextStyle.color
-import java.util.*
+import java.util.WeakHashMap
 
 abstract class AbstractItemModifier {
 
@@ -83,6 +83,8 @@ abstract class AbstractItemModifier {
     open fun itemCountOverride(itemStack: ItemStack): Component? = null
     open fun itemOverride(itemStack: ItemStack): Item? = null
     open fun backgroundItem(itemStack: ItemStack): ItemStack? = null
+    open fun backgroundColor(itemStack: ItemStack): Int? = null
+    open fun clickAction(itemStack: ItemStack): ((Int) -> Unit?)? = null
     open fun getExtraComponents(itemStack: ItemStack): DataComponentPatch? = null
     open fun modifyTooltip(item: ItemStack, list: MutableList<Component>, previousResult: Result?): Result = Result.unmodified
     open fun appendComponents(item: ItemStack, list: MutableList<ClientTooltipComponent>): Result = Result.unmodified
@@ -131,6 +133,8 @@ abstract class AbstractItemModifier {
         while (canRead()) copy()
     }
 
+    open fun modified(itemStack: ItemStack, visualItem: ItemStack?) {}
+
     /**
      * @param modified Indicates whether there was any modification made
      * @param propagateFurther If true, lower priority modifiers will get a chance to modify as well, if false, no other modifier will be called.
@@ -157,23 +161,23 @@ object ItemModifiers {
 
     val McPlayer.equipment get() = listOf(helmet, chestplate, leggings, boots)
 
-    @Subscription
+    @Subscription(priority = Subscription.LOW)
     @MustBeContainer
     private fun InventoryChangeEvent.onContainerChange() {
         tryModify(item, AbstractItemModifier.ModifierSource.INVENTORY)
     }
 
-    @Subscription
+    @Subscription(priority = Subscription.LOW)
     private fun PlayerInventoryChangeEvent.onInventoryChange() {
-        tryModify(item, slot.toSource(36))
+        tryModify(item, slotIndex.toSource(36))
     }
 
-    @Subscription
+    @Subscription(priority = Subscription.LOW)
     private fun PlayerHotbarChangeEvent.onHotbarChange() {
         tryModify(item, AbstractItemModifier.ModifierSource.HOTBAR)
     }
 
-    @Subscription
+    @Subscription(priority = Subscription.LOW)
     private fun PlayerEquipmentChangeEvent.onHotbarChange() {
         tryModify(item, AbstractItemModifier.ModifierSource.EQUIPMENT)
     }
@@ -186,7 +190,7 @@ object ItemModifiers {
         AbstractItemModifier.ModifierSource.PLAYER_INVENTORY
     }
 
-    @Subscription
+    @Subscription(priority = Subscription.LOW)
     private fun ScreenInitializedEvent.event() {
         if (this.screen.isInventory()) {
             McPlayer.equipment.forEach { stack ->
@@ -227,14 +231,15 @@ object ItemModifiers {
         val usedModifiers = mutableListOf<AbstractItemModifier>()
         context(map, itemStack) {
             for (modifier in modifiers) {
-                val state = State.of(false)
+                val state: State<Boolean> = State.of(false)
                 context(state) {
                     modifier.extract(DataMarker.ITEM, AbstractItemModifier::itemOverride)
                     modifier.extract(DataMarker.BACKGROUND_ITEM, AbstractItemModifier::backgroundItem)
+                    modifier.extract(DataMarker.BACKGROUND_COLOR, AbstractItemModifier::backgroundColor)
+                    modifier.extract(DataMarker.CLICK_ACTION, AbstractItemModifier::clickAction)
                     modifier.extract(DataMarker.ITEM_COUNT, AbstractItemModifier::itemCountOverride)
-                    modifier.getExtraComponents(itemStack)?.entrySet()?.forEach { (key, value) ->
-                        if (value.isEmpty) return@forEach
-                        set(DataMarker.ComponentDataMarker(key), value.get())
+                    modifier.getExtraComponents(itemStack)?.split()?.added?.forEach {
+                        set(DataMarker.ComponentDataMarker(it.type), it.value)
                     }
                 }
                 if (state.get()) {
@@ -248,6 +253,8 @@ object ItemModifiers {
                 when (key) {
                     DataMarker.ITEM -> item = value.unsafeCast()
                     DataMarker.BACKGROUND_ITEM -> backgroundItem = value.unsafeCast()
+                    DataMarker.BACKGROUND_COLOR -> backgroundColor = value.unsafeCast()
+                    DataMarker.CLICK_ACTION -> onClick(value.unsafeCast())
                     DataMarker.ITEM_COUNT -> customSlotComponent = value.unsafeCast()
                     is DataMarker.ComponentDataMarker -> set(key.component, value.unsafeCast())
                     else -> {}
@@ -255,10 +262,13 @@ object ItemModifiers {
             }
         }
         modifiedItems[itemStack.getVisualItem() ?: itemStack] = usedModifiers
+        usedModifiers.forEach {
+            it.modified(itemStack, itemStack.getVisualItem())
+        }
     }
 
-    private context(map: MutableMap<DataMarker<*>, Any>, state: State<Boolean>, itemStack: ItemStack)
-    fun <T : Any> AbstractItemModifier.extract(
+    context(map: MutableMap<DataMarker<*>, Any>, state: State<Boolean>, itemStack: ItemStack)
+    private fun <T : Any> AbstractItemModifier.extract(
         dataMarker: DataMarker<T>,
         mapper: AbstractItemModifier.(ItemStack) -> T?,
     ) {
@@ -279,6 +289,8 @@ object ItemModifiers {
         companion object {
             val ITEM = DefaultDataMarker<Item>()
             val BACKGROUND_ITEM = DefaultDataMarker<ItemStack>()
+            val BACKGROUND_COLOR = DefaultDataMarker<Int>()
+            val CLICK_ACTION = DefaultDataMarker<((Int) -> Unit?)>()
             val ITEM_COUNT = DefaultDataMarker<Component>()
         }
 
@@ -286,7 +298,7 @@ object ItemModifiers {
         data class ComponentDataMarker<T : Any>(val component: DataComponentType<T>) : DataMarker<T>
     }
 
-    @Subscription
+    @Subscription(priority = Subscription.LOW)
     private fun ItemTooltipEvent.onLore() = tooltip.takeUnless { it.isEmpty() }?.let {
         val loreModifiers = modifiers.filter {
             it.isEnabled && it.appliesTo(item) && McScreen.self?.let { screen -> it.appliesToScreen(screen) } == true
@@ -302,7 +314,7 @@ object ItemModifiers {
 
         val standardModifiers = this@ItemModifiers.modifiedItems.getOrDefault(item, emptyList())
         if (usedLoreModifiers.isEmpty() && standardModifiers.isEmpty()) {
-            return null
+            return@let null
         }
 
         when (Config.modifyIndicator) {
@@ -367,4 +379,4 @@ object ItemModifiers {
 @AutoCollect("ItemModifiers")
 @Retention(AnnotationRetention.RUNTIME)
 @Target(AnnotationTarget.CLASS)
-annotation class ItemModifier
+internal annotation class ItemModifier

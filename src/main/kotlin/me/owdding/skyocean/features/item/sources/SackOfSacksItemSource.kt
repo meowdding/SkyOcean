@@ -1,15 +1,15 @@
 package me.owdding.skyocean.features.item.sources
 
-import me.owdding.skyocean.data.profile.SackOfSacksItemStorage
 import me.owdding.skyocean.features.item.sources.system.ItemContext
 import me.owdding.skyocean.features.item.sources.system.SimpleTrackedItem
 import net.minecraft.network.chat.Component
+import tech.thatgravyboat.skyblockapi.api.profile.items.sacks.SacksAPI
 import tech.thatgravyboat.skyblockapi.helpers.McClient
 import tech.thatgravyboat.skyblockapi.utils.text.TextColor
 import tech.thatgravyboat.skyblockapi.utils.text.TextStyle.color
 
 object SackOfSacksItemSource : ItemSource {
-    override fun getAll(): List<SimpleTrackedItem> = SackOfSacksItemStorage.items.map { SimpleTrackedItem(it, SackOfSacksItemContext) }
+    override fun getAll(): List<SimpleTrackedItem> = SacksAPI.ownedSacks.map { SimpleTrackedItem(it, SackOfSacksItemContext) }
 
     override val type: ItemSources = ItemSources.SACK_OF_SACKS
 }

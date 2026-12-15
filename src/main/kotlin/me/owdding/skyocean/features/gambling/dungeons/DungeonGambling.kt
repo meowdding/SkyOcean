@@ -6,6 +6,8 @@ import me.owdding.lib.utils.type.EnumArgumentType
 import me.owdding.skyocean.config.features.gambling.GamblingConfig
 import me.owdding.skyocean.events.RegisterSkyOceanCommandEvent
 import me.owdding.skyocean.features.gambling.dungeons.chest.DungeonChestType
+import me.owdding.skyocean.utils.RemoteStrings
+import me.owdding.lib.utils.strings.StringGroup.Companion.resolve
 import me.owdding.skyocean.utils.Utils.containerItems
 import me.owdding.skyocean.utils.Utils.getArgument
 import net.minecraft.client.gui.screens.inventory.ContainerScreen
@@ -15,7 +17,12 @@ import tech.thatgravyboat.skyblockapi.api.area.dungeon.DungeonFloor
 import tech.thatgravyboat.skyblockapi.api.events.base.CancellableSkyBlockEvent
 import tech.thatgravyboat.skyblockapi.api.events.base.Subscription
 import tech.thatgravyboat.skyblockapi.api.events.render.RenderScreenBackgroundEvent
-import tech.thatgravyboat.skyblockapi.api.events.screen.*
+import tech.thatgravyboat.skyblockapi.api.events.screen.ContainerCloseEvent
+import tech.thatgravyboat.skyblockapi.api.events.screen.InventoryChangeEvent
+import tech.thatgravyboat.skyblockapi.api.events.screen.ScreenKeyPressedEvent
+import tech.thatgravyboat.skyblockapi.api.events.screen.ScreenKeyReleasedEvent
+import tech.thatgravyboat.skyblockapi.api.events.screen.ScreenMouseClickEvent
+import tech.thatgravyboat.skyblockapi.api.events.screen.ScreenMouseReleasedEvent
 import tech.thatgravyboat.skyblockapi.api.item.calculator.getItemValue
 import tech.thatgravyboat.skyblockapi.api.remote.api.SkyBlockId.Companion.getSkyBlockId
 import tech.thatgravyboat.skyblockapi.helpers.McClient
@@ -26,13 +33,13 @@ import tech.thatgravyboat.skyblockapi.utils.text.TextProperties.stripped
 
 @Module
 object DungeonGambling {
-
-    private val regex = "(?<type>Obsidian|Bedrock)(?: Chest)?".toRegex()
+    private val group = RemoteStrings.resolve()
+    private val regex by group.regex("(?<type>Obsidian|Bedrock)(?: Chest)?")
 
     val allowedDungeonGamblingChests = listOf(DungeonChestType.OBSIDIAN, DungeonChestType.BEDROCK)
 
     private var rendering = false
-    private var menu = -1
+    private var menu: Int? = null
 
     private fun cancelIfRendering(event: CancellableSkyBlockEvent) {
         if (!rendering) return
@@ -40,7 +47,7 @@ object DungeonGambling {
     }
 
     @Subscription
-    fun onScreenChange(event: InventoryChangeEvent) {
+    private fun onScreenChange(event: InventoryChangeEvent) {
         if (!GamblingConfig.dungeonsGambling) return
         val floor = when (event.item) {
             in Items.BARRIER -> DungeonAPI.dungeonFloor ?: return
@@ -71,40 +78,38 @@ object DungeonGambling {
     }
 
     @Subscription
-    fun onScreenRender(event: RenderScreenBackgroundEvent) {
+    private fun onScreenRender(event: RenderScreenBackgroundEvent) {
         val menu = (event.screen as? ContainerScreen)?.menu
-        rendering = menu?.containerId == this.menu && DungeonGamblingRenderer.render(event.graphics)
+        rendering = menu != null && menu.containerId == this.menu && DungeonGamblingRenderer.extract(event.graphics)
         if (rendering) event.cancel()
     }
 
     @Subscription(ContainerCloseEvent::class)
-    fun onScreenClose() {
+    private fun onScreenClose() {
         DungeonGamblingRenderer.cancel()
         rendering = false
-        menu = -1
+        menu = null
     }
 
     @Subscription
-    fun onScreenMouseClicked(event: ScreenMouseClickEvent) = cancelIfRendering(event)
+    private fun onScreenMouseClicked(event: ScreenMouseClickEvent) = cancelIfRendering(event)
 
     @Subscription
-    fun onScreenMouseReleased(event: ScreenMouseReleasedEvent) = cancelIfRendering(event)
+    private fun onScreenMouseReleased(event: ScreenMouseReleasedEvent) = cancelIfRendering(event)
 
     @Subscription
-    fun onScreenKeyReleased(event: ScreenKeyReleasedEvent) = cancelIfRendering(event)
+    private fun onScreenKeyReleased(event: ScreenKeyReleasedEvent) = cancelIfRendering(event)
 
     @Subscription
-    fun onScreenKeyPressed(event: ScreenKeyPressedEvent) {
+    private fun onScreenKeyPressed(event: ScreenKeyPressedEvent) {
         cancelIfRendering(event)
         if (event.key == InputConstants.KEY_ESCAPE && rendering) {
-            DungeonGamblingRenderer.cancel()
-            rendering = false
-            menu = -1
+            onScreenClose()
         }
     }
 
     @Subscription
-    fun onCommand(event: RegisterSkyOceanCommandEvent) {
+    private fun onCommand(event: RegisterSkyOceanCommandEvent) {
         event.registerDev("gambling dungeons") {
             then("floor", EnumArgumentType(DungeonFloor::class)) {
                 then("chest", EnumArgumentType(DungeonChestType::class)) {

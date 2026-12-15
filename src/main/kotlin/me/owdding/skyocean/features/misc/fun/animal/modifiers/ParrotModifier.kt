@@ -5,24 +5,27 @@ import me.owdding.skyocean.config.features.misc.`fun`.PlayerAnimalConfig
 import me.owdding.skyocean.features.misc.`fun`.animal.AnimalModifier
 import me.owdding.skyocean.features.misc.`fun`.animal.AnimalModifier.Companion.createTranslationKey
 import me.owdding.skyocean.features.misc.`fun`.animal.RegisterAnimalModifier
+import net.minecraft.client.renderer.block.BlockModelResolver
 import net.minecraft.client.renderer.entity.state.AvatarRenderState
 import net.minecraft.client.renderer.entity.state.ParrotRenderState
 import net.minecraft.world.entity.EntityType
+import net.minecraft.world.entity.EntityTypes
 import net.minecraft.world.entity.animal.parrot.Parrot
 
 @RegisterAnimalModifier
 object ParrotModifier : AnimalModifier<Parrot, ParrotRenderState> {
-    override val type: EntityType<Parrot> = EntityType.PARROT
+    override val type: EntityType<Parrot> = EntityTypes.PARROT
     private val parrotVariants = Parrot.Variant.entries
 
     var parrotVariant = PlayerAnimalConfig.createEntry("parrot_variant") { id, type ->
         enum(id, Variant.RANDOM) {
-            this.translation = createTranslationKey("parrot", "${type}_variant")
-            condition = isSelected(EntityType.PARROT)
+            this.translation = createTranslationKey("parrot", "${type}_variant", excludeBase = true)
+            condition = isSelected(EntityTypes.PARROT)
         }
     }
 
     override fun apply(
+        resolver: BlockModelResolver,
         avatarState: AvatarRenderState,
         state: ParrotRenderState,
         partialTicks: Float,

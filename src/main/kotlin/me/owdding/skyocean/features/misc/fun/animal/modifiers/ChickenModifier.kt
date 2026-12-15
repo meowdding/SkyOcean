@@ -7,11 +7,13 @@ import me.owdding.skyocean.features.misc.`fun`.animal.AnimalModifier.Companion.c
 import me.owdding.skyocean.features.misc.`fun`.animal.RegisterAnimalModifier
 import me.owdding.skyocean.utils.Utils.list
 import me.owdding.skyocean.utils.Utils.lookup
+import net.minecraft.client.renderer.block.BlockModelResolver
 import net.minecraft.client.renderer.entity.state.AvatarRenderState
 import net.minecraft.client.renderer.entity.state.ChickenRenderState
 import net.minecraft.core.registries.Registries
 import net.minecraft.resources.ResourceKey
 import net.minecraft.world.entity.EntityType
+import net.minecraft.world.entity.EntityTypes
 import net.minecraft.world.entity.animal.chicken.Chicken
 import net.minecraft.world.entity.animal.chicken.ChickenVariant
 import net.minecraft.world.entity.animal.chicken.ChickenVariants
@@ -19,19 +21,20 @@ import kotlin.jvm.optionals.getOrNull
 
 @RegisterAnimalModifier
 object ChickenModifier : AnimalModifier<Chicken, ChickenRenderState> {
-    override val type: EntityType<Chicken> = EntityType.CHICKEN
+    override val type: EntityType<Chicken> = EntityTypes.CHICKEN
     val variants = Registries.CHICKEN_VARIANT.list()
 
     var chickenVariant = PlayerAnimalConfig.createEntry("chicken_variant") { id, type ->
         enum(id, Variant.RANDOM) {
-            this.translation = createTranslationKey("chicken", "${type}_variant")
-            condition = isSelected(EntityType.CHICKEN)
+            this.translation = createTranslationKey("chicken", "${type}_variant", excludeBase = true)
+            condition = isSelected(EntityTypes.CHICKEN)
         }
     }
 
     fun getChickenVariant(state: AvatarRenderState): ChickenVariant = chickenVariant.select(state).variant ?: getRandom(state, variants)
 
     override fun apply(
+        resolver: BlockModelResolver,
         avatarState: AvatarRenderState,
         state: ChickenRenderState,
         partialTicks: Float,

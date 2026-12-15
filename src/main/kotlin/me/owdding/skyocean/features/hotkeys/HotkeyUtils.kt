@@ -12,10 +12,10 @@ import tech.thatgravyboat.skyblockapi.utils.json.Json.toDataOrThrow
 import tech.thatgravyboat.skyblockapi.utils.json.Json.toJsonOrThrow
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
-import java.util.*
 import java.util.zip.GZIPInputStream
 import java.util.zip.GZIPOutputStream
-import kotlin.text.decodeToString
+import kotlin.io.encoding.Base64
+import kotlin.uuid.Uuid
 
 object HotkeyUtils {
     const val DATA_PREFIX = "<skyocean:keybinds>"
@@ -46,7 +46,7 @@ object HotkeyUtils {
     ) = v1HotkeyData(category, hotkeys)
 
     fun writeData(category: HotkeyCategory): Result<String> = runCatching {
-        val newUuid = UUID.randomUUID()
+        val newUuid = Uuid.random()
         val newCategory = category.copy(identifier = newUuid)
         val hotkeys = category.getHotkeysInCategory().map {
             it.copy(group = newUuid)
@@ -61,12 +61,12 @@ object HotkeyUtils {
             }
         }
 
-        DATA_PREFIX + Base64.getEncoder().encodeToString(byteArray.toByteArray())
+        DATA_PREFIX + Base64.encode(byteArray.toByteArray())
     }
 
     fun readData(data: String): Result<HotkeyData<*>> = runCatching {
         val data = data.removePrefix(DATA_PREFIX)
-        val (version, rawData) = GZIPInputStream(ByteArrayInputStream(Base64.getDecoder().decode(data))).use {
+        val (version, rawData) = GZIPInputStream(ByteArrayInputStream(Base64.decode(data))).use {
             it.read() to it.readAllBytes().decodeToString().readJson<JsonObject>()
         }
 

@@ -1,6 +1,7 @@
 package me.owdding.skyocean.features.inventory.buttons
 
 import me.owdding.ktmodules.Module
+import me.owdding.skyocean.compat.CatharsisSupport
 import me.owdding.skyocean.config.features.inventory.Buttons
 import me.owdding.skyocean.config.features.inventory.InventoryConfig
 import me.owdding.skyocean.events.RegisterSkyOceanCommandEvent
@@ -8,7 +9,7 @@ import me.owdding.skyocean.utils.Utils.unaryPlus
 import me.owdding.skyocean.utils.chat.ChatUtils.sendWithPrefix
 import me.owdding.skyocean.utils.chat.OceanColors
 import net.fabricmc.fabric.api.client.screen.v1.Screens
-import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
 import tech.thatgravyboat.skyblockapi.api.events.base.Subscription
@@ -26,7 +27,7 @@ import tech.thatgravyboat.skyblockapi.utils.text.Text
 @Module
 object InvButtons {
     @Subscription
-    fun onScreen(event: ScreenInitializedEvent) {
+    private fun onScreen(event: ScreenInitializedEvent) {
         if (!shouldShowButtons(event.screen)) return
         val screen = event.screen as AbstractContainerScreen<*>
 
@@ -62,38 +63,44 @@ object InvButtons {
         }
     }
 
-    fun onScreenBackgroundAfter(screen: AbstractContainerScreen<*>, graphics: GuiGraphics) {
+    fun onScreenBackgroundAfter(screen: AbstractContainerScreen<*>, graphics: GuiGraphicsExtractor) {
         if (!shouldShowButtons(screen)) return
-        Screens.getButtons(screen).forEach {
-            if (it is InvButton && !it.highlight) {
-                it.renderItem(graphics)
+        Screens.getWidgets(screen).forEach {
+            if (it is InvButton) {
+                if (!it.highlight && InventoryConfig.renderBehindBackgroundIfInactive) {
+                    it.renderItem(graphics)
+                }
             }
         }
     }
 
     @Subscription
-    fun onScreenBackground(event: RenderScreenBackgroundEvent) {
+    private fun onScreenBackground(event: RenderScreenBackgroundEvent) {
         if (!shouldShowButtons(event.screen)) return
-        Screens.getButtons(event.screen).forEach {
-            if (it is InvButton && !it.highlight) {
-                it.renderButtons(event.graphics, 0, 0, 0F)
+        Screens.getWidgets(event.screen).forEach {
+            if (it is InvButton) {
+                if (!it.highlight && InventoryConfig.renderBehindBackgroundIfInactive) {
+                    it.renderButtons(event.graphics, 0, 0, 0F)
+                }
             }
         }
     }
 
     @Subscription
-    fun onScreenForeground(event: RenderScreenForegroundEvent) {
+    private fun onScreenForeground(event: RenderScreenForegroundEvent) {
         if (!shouldShowButtons(event.screen)) return
-        Screens.getButtons(event.screen).forEach {
-            if (it is InvButton && it.highlight) {
-                it.renderButtons(event.graphics, 0, 0, 0F)
-                it.renderItem(event.graphics)
+        Screens.getWidgets(event.screen).forEach {
+            if (it is InvButton) {
+                if (it.highlight || !InventoryConfig.renderBehindBackgroundIfInactive) {
+                    it.renderButtons(event.graphics, 0, 0, 0F)
+                    it.renderItem(event.graphics)
+                }
             }
         }
     }
 
     @Subscription
-    fun onCommand(event: RegisterSkyOceanCommandEvent) {
+    private fun onCommand(event: RegisterSkyOceanCommandEvent) {
         event.registerWithCallback("buttons") {
             if (InventoryConfig.inventoryButtons) {
                 McClient.setScreenAsync { ButtonConfigScreen(null) }
@@ -104,6 +111,8 @@ object InvButtons {
     }
 
     private fun shouldShowButtons(screen: Screen): Boolean {
+        if (CatharsisSupport.isModElementHidden("skyocean:inventory_buttons")) return false
+
         return screen is AbstractContainerScreen<*> && InventoryConfig.inventoryButtons && (LocationAPI.isOnSkyBlock || screen is ButtonConfigScreen)
     }
 

@@ -1,22 +1,28 @@
 package me.owdding.skyocean.utils.rendering
 
-//? < 1.21.11
-/*import com.mojang.blaze3d.systems.RenderSystem*/
 import com.mojang.blaze3d.vertex.DefaultVertexFormat
 import com.mojang.blaze3d.vertex.PoseStack
-import com.mojang.blaze3d.vertex.Tesselator
-import com.mojang.blaze3d.vertex.VertexFormat
-import earth.terrarium.olympus.client.pipelines.renderer.PipelineRenderer
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology
+import com.mojang.renderpearl.api.pipeline.RenderPipeline
+import earth.terrarium.olympus.client.pipelines.renderer.PipelineSubmit
+import earth.terrarium.olympus.client.pipelines.uniforms.RenderPipelineUniforms
 import me.owdding.lib.rendering.MeowddingPipState
 import me.owdding.skyocean.SkyOcean
 import net.minecraft.client.gui.navigation.ScreenRectangle
 import net.minecraft.client.gui.render.TextureSetup
 import net.minecraft.client.gui.render.pip.PictureInPictureRenderer
-import net.minecraft.client.renderer.MultiBufferSource
+import net.minecraft.client.renderer.DynamicGpuDataStorage
+import net.minecraft.client.renderer.SubmitNodeCollector
+import net.minecraft.client.renderer.texture.AbstractTexture
 import org.joml.Matrix3x2f
 import org.joml.Vector2i
 import tech.thatgravyboat.skyblockapi.helpers.McClient
-import java.util.function.Function
+import java.util.function.Supplier
+
+//? 26.2 {
+/*import com.mojang.blaze3d.vertex.BufferBuilder
+import com.mojang.blaze3d.vertex.ByteBufferBuilder
+*///? }
 
 val MONO_TEXTURE = SkyOcean.id("textures/gui/inventory/mono.png")
 val POLY_TEXTURE = SkyOcean.id("textures/gui/inventory/poly.png")
@@ -34,8 +40,7 @@ data class MonoInventoryPipState(
 ) : MeowddingPipState<MonoInventoryPipState>() {
     override val shrinkToScissor: Boolean = false
 
-    override fun getFactory(): Function<MultiBufferSource.BufferSource, PictureInPictureRenderer<MonoInventoryPipState>> =
-        Function { buffer -> MonoInventoryPipRenderer(buffer) }
+    override fun getFactory(): Supplier<PictureInPictureRenderer<MonoInventoryPipState>> = Supplier { MonoInventoryPipRenderer() }
 }
 
 data class PolyInventoryPipState(
@@ -50,41 +55,77 @@ data class PolyInventoryPipState(
 ) : MeowddingPipState<PolyInventoryPipState>() {
     override val shrinkToScissor: Boolean = false
 
-    override fun getFactory(): Function<MultiBufferSource.BufferSource, PictureInPictureRenderer<PolyInventoryPipState>> =
-        Function { buffer -> PolyInventoryPipRenderer(buffer) }
+    override fun getFactory(): Supplier<PictureInPictureRenderer<PolyInventoryPipState>> = Supplier { PolyInventoryPipRenderer() }
 }
 
-class MonoInventoryPipRenderer(source: MultiBufferSource.BufferSource) : PictureInPictureRenderer<MonoInventoryPipState>(source) {
+private fun <Uniform : RenderPipelineUniforms> submit(
+    pipeline: RenderPipeline,
+    width: Float,
+    height: Float,
+    uniformStorage: Supplier<DynamicGpuDataStorage<Uniform>>,
+    uniform: Uniform,
+    texture: AbstractTexture,
+    color: Int,
+    submitNodeCollector: SubmitNodeCollector,
+) {
+    //? 26.2 {
+    /*ByteBufferBuilder.exactlySized(DefaultVertexFormat.POSITION_TEX_COLOR.vertexSize * 4).use {
+    val bufferBuilder = BufferBuilder(it, PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR)
+    *///? }
+
+    //? if >= 26.3 {
+
+    PipelineSubmit.builder(pipeline)
+        .vertices(DefaultVertexFormat.POSITION_TEX_COLOR, PrimitiveTopology.QUADS) { bufferBuilder ->
+
+            //? }
+
+            bufferBuilder.addVertex(0f, 0f, 0f).setUv(0f, 0f).setColor(color)
+            bufferBuilder.addVertex(0f, height, 0f).setUv(0f, 1f).setColor(color)
+            bufferBuilder.addVertex(width, height, 0f).setUv(1f, 1f).setColor(color)
+            bufferBuilder.addVertex(width, 0f, 0f).setUv(1f, 0f).setColor(color)
+
+            //? 26.3
+        }
+        //? < 26.3
+        //PipelineSubmit.builder(pipeline, bufferBuilder.buildOrThrow())
+        .uniform(uniformStorage, uniform)
+        .textures(TextureSetup.singleTexture(texture.textureView, texture.sampler)).color(color)
+        //~ if >= 26.3 'draw(' -> 'submit(submitNodeCollector'
+        .submit(submitNodeCollector)
+
+    //? = 26.2
+    //}
+
+}
+
+class MonoInventoryPipRenderer : PictureInPictureRenderer<MonoInventoryPipState>() {
     private var lastState: MonoInventoryPipState? = null
 
     override fun getRenderStateClass() = MonoInventoryPipState::class.java
 
     override fun textureIsReadyToBlit(state: MonoInventoryPipState): Boolean = lastState != null && lastState == state
 
-    override fun renderToTexture(state: MonoInventoryPipState, stack: PoseStack) {
+    override fun renderToTexture(state: MonoInventoryPipState, stack: PoseStack, submitNodeCollector: SubmitNodeCollector) {
         val bounds = state.bounds ?: return
 
         val scale = McClient.window.guiScale.toFloat()
         val scaledWidth = bounds.width * scale
         val scaledHeight = bounds.height * scale
 
-        val buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR)
-        buffer.addVertex(0f, 0f, 0f).setUv(0f, 0f).setColor(state.color)
-        buffer.addVertex(0f, scaledHeight, 0f).setUv(0f, 1f).setColor(state.color)
-        buffer.addVertex(scaledWidth, scaledHeight, 0f).setUv(1f, 1f).setColor(state.color)
-        buffer.addVertex(scaledWidth, 0f, 0f).setUv(1f, 0f).setColor(state.color)
 
         val texture = McClient.self.textureManager.getTexture(MONO_TEXTURE)
-        //? if < 1.21.11
-        /*RenderSystem.setShaderTexture(0, texture.textureView)*/
 
-
-        PipelineRenderer.builder(InventoryRenderer.MONO_INVENTORY_BACKGROUND, buffer.buildOrThrow())
-            .uniform(MonoInventoryUniform.STORAGE, MonoInventoryUniform(state.size, if (state.vertical) 1 else 0))
-            //? if > 1.21.10
-            .textures(TextureSetup.singleTexture(texture.textureView, texture.sampler))
-            .color(state.color)
-            .draw()
+        submit(
+            InventoryRenderer.MONO_INVENTORY_BACKGROUND,
+            scaledWidth,
+            scaledHeight,
+            MonoInventoryUniform.STORAGE,
+            MonoInventoryUniform(state.size, if (state.vertical) 1 else 0),
+            texture,
+            state.color,
+            submitNodeCollector,
+        )
 
         this.lastState = state
     }
@@ -93,36 +134,32 @@ class MonoInventoryPipRenderer(source: MultiBufferSource.BufferSource) : Picture
 
 }
 
-class PolyInventoryPipRenderer(source: MultiBufferSource.BufferSource) : PictureInPictureRenderer<PolyInventoryPipState>(source) {
+class PolyInventoryPipRenderer : PictureInPictureRenderer<PolyInventoryPipState>() {
     private var lastState: PolyInventoryPipState? = null
 
     override fun getRenderStateClass() = PolyInventoryPipState::class.java
 
     override fun textureIsReadyToBlit(state: PolyInventoryPipState): Boolean = lastState != null && lastState == state
 
-    override fun renderToTexture(state: PolyInventoryPipState, stack: PoseStack) {
+    override fun renderToTexture(state: PolyInventoryPipState, stack: PoseStack, submitNodeCollector: SubmitNodeCollector) {
         val bounds = state.bounds ?: return
 
         val scale = McClient.window.guiScale.toFloat()
         val scaledWidth = bounds.width * scale
         val scaledHeight = bounds.height * scale
 
-        val buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR)
-        buffer.addVertex(0f, 0f, 0f).setUv(0f, 0f).setColor(state.color)
-        buffer.addVertex(0f, scaledHeight, 0f).setUv(0f, 1f).setColor(state.color)
-        buffer.addVertex(scaledWidth, scaledHeight, 0f).setUv(1f, 1f).setColor(state.color)
-        buffer.addVertex(scaledWidth, 0f, 0f).setUv(1f, 0f).setColor(state.color)
-
         val texture = McClient.self.textureManager.getTexture(POLY_TEXTURE)
-        //? if < 1.21.11
-        /*RenderSystem.setShaderTexture(0, texture.textureView)*/
 
-        PipelineRenderer.builder(InventoryRenderer.INVENTORY_BACKGROUND, buffer.buildOrThrow())
-            .uniform(PolyInventoryUniform.STORAGE, PolyInventoryUniform(state.size))
-            //? if > 1.21.10
-            .textures(TextureSetup.singleTexture(texture.textureView, texture.sampler))
-            .color(state.color)
-            .draw()
+        submit(
+            InventoryRenderer.INVENTORY_BACKGROUND,
+            scaledWidth,
+            scaledHeight,
+            PolyInventoryUniform.STORAGE,
+            PolyInventoryUniform(state.size),
+            texture,
+            state.color,
+            submitNodeCollector,
+        )
 
         this.lastState = state
     }

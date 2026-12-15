@@ -1,29 +1,24 @@
 package me.owdding.skyocean.features.recipe
 
-import me.owdding.lib.events.FinishRepoLoadingEvent
 import me.owdding.lib.utils.MeowddingLogger
 import me.owdding.lib.utils.MeowddingLogger.Companion.featureLogger
 import me.owdding.skyocean.SkyOcean
 import me.owdding.skyocean.generated.CodecUtils
 import me.owdding.skyocean.generated.SkyOceanCodecs
+import me.owdding.skyocean.utils.LateInitLoader
 import me.owdding.skyocean.utils.LateInitModule
 import me.owdding.skyocean.utils.Utils
-import me.owdding.skyocean.utils.extensions.addAll
-import me.owdding.skyocean.utils.extensions.runCatching
 import tech.thatgravyboat.repolib.api.RepoAPI
 import tech.thatgravyboat.skyblockapi.api.data.SkyBlockRarity
-import tech.thatgravyboat.skyblockapi.api.events.base.Subscription
-import tech.thatgravyboat.skyblockapi.api.events.misc.RepoStatusEvent
 import tech.thatgravyboat.skyblockapi.api.remote.api.SkyBlockId
 import tech.thatgravyboat.skyblockapi.api.remote.api.SkyBlockItemId
-import tech.thatgravyboat.skyblockapi.helpers.McClient
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 import me.owdding.skyocean.features.recipe.RepoApiRecipe as RepoApiRecipeWrapper
 import tech.thatgravyboat.repolib.api.recipes.Recipe as RepoApiRecipe
 
 @LateInitModule
-object SimpleRecipeApi : MeowddingLogger by SkyOcean.featureLogger() {
+object SimpleRecipeApi : MeowddingLogger by SkyOcean.featureLogger(), LateInitLoader {
 
     internal val supportedTypes = arrayOf(
         RepoApiRecipe.Type.FORGE to RecipeType.FORGE,
@@ -37,28 +32,24 @@ object SimpleRecipeApi : MeowddingLogger by SkyOcean.featureLogger() {
     internal val idToRecipes: MutableMap<SkyBlockId, List<Recipe>> = ConcurrentHashMap()
     internal val illegalShopRecipes = CopyOnWriteArrayList<SkyBlockItemId>()
 
-    @Subscription(FinishRepoLoadingEvent::class, RepoStatusEvent::class)
-    fun onRepoLoad() {
+    override fun load() {
         recipes.clear()
         idToRecipes.clear()
         illegalIngredients.clear()
         illegalShopRecipes.clear()
 
         runCatching("Loading illegal ingredients from remote repo") {
-            illegalIngredients.addAll(Utils.loadRemoteRepoData("skyocean/illegal_ingredients", CodecUtils::list))
+            illegalIngredients.addAll(Utils.loadRemoteRepoData("skyocean/illegal_ingredients", CodecUtils.list()))
             debug("Loaded ${illegalIngredients.size} illegal ingredients")
         }
         runCatching("Loading illegal shop recipes from remote repo") {
-            illegalShopRecipes.addAll(Utils.loadRemoteRepoData("skyocean/illegal_shop_recipes", CodecUtils::list))
+            illegalShopRecipes.addAll(Utils.loadRemoteRepoData("skyocean/illegal_shop_recipes", CodecUtils.list()))
             debug("Loaded ${illegalShopRecipes.size} illegal shop recipes")
         }
 
-        supportedTypes.forEach { (recipe, type) ->
+        supportedTypes.forEach { (recipe, _) ->
             recipes += RepoAPI.recipes().getRecipes(recipe).map { recipe ->
-                RepoApiRecipeWrapper(
-                    recipe,
-                    type,
-                )
+                RepoApiRecipeWrapper(recipe)
             }
         }
         recipes.removeIf {
@@ -79,16 +70,6 @@ object SimpleRecipeApi : MeowddingLogger by SkyOcean.featureLogger() {
         }
 
         rebuildRecipes()
-
-        McClient.runNextTick {
-            val amount = recipes.flatMap {
-                buildList {
-                    add(it.output)
-                    addAll(it.inputs)
-                }.filterIsInstance<ItemLikeIngredient>()
-            }.distinct().onEach { it.itemName }.count() // calls itemName to construct the itemstacks
-            debug("Preloaded $amount items")
-        }
     }
 
     fun rebuildRecipes() {

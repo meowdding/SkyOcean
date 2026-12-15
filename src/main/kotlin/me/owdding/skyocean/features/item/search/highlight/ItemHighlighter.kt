@@ -2,7 +2,6 @@ package me.owdding.skyocean.features.item.search.highlight
 
 import com.google.common.collect.Queues
 import com.teamresourceful.resourcefullib.common.color.Color
-import kotlinx.coroutines.*
 import me.owdding.ktmodules.Module
 import me.owdding.skyocean.config.features.misc.MiscConfig
 import me.owdding.skyocean.data.profile.ChestItem
@@ -12,13 +11,19 @@ import me.owdding.skyocean.events.ItemStackCreateEvent
 import me.owdding.skyocean.features.item.search.search.ItemFilter
 import me.owdding.skyocean.repo.SackData
 import me.owdding.skyocean.repo.SackData.sackRegex
+import me.owdding.skyocean.utils.RemoteStrings
+import me.owdding.lib.utils.strings.StringGroup.Companion.resolve
 import me.owdding.skyocean.utils.Utils.skyoceanReplace
 import me.owdding.skyocean.utils.rendering.RenderUtils.renderBox
 import net.minecraft.core.BlockPos
 import net.minecraft.util.ARGB
 import net.minecraft.world.item.ItemStack
 import tech.thatgravyboat.skyblockapi.api.events.base.Subscription
-import tech.thatgravyboat.skyblockapi.api.events.base.predicates.*
+import tech.thatgravyboat.skyblockapi.api.events.base.predicates.InventoryTitle
+import tech.thatgravyboat.skyblockapi.api.events.base.predicates.MustBeContainer
+import tech.thatgravyboat.skyblockapi.api.events.base.predicates.OnlyIn
+import tech.thatgravyboat.skyblockapi.api.events.base.predicates.OnlyNonGuest
+import tech.thatgravyboat.skyblockapi.api.events.base.predicates.OnlyOnSkyBlock
 import tech.thatgravyboat.skyblockapi.api.events.render.RenderWorldEvent
 import tech.thatgravyboat.skyblockapi.api.events.screen.ContainerCloseEvent
 import tech.thatgravyboat.skyblockapi.api.events.screen.InventoryChangeEvent
@@ -34,9 +39,15 @@ import tech.thatgravyboat.skyblockapi.impl.tagkey.ItemTag
 import tech.thatgravyboat.skyblockapi.utils.extentions.cleanName
 import tech.thatgravyboat.skyblockapi.utils.extentions.clearAnd
 import tech.thatgravyboat.skyblockapi.utils.extentions.getSkyBlockId
-import java.util.*
+import java.util.Collections
 import java.util.Queue
+import java.util.WeakHashMap
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 
 @Module
@@ -52,6 +63,10 @@ object ItemHighlighter {
 
     private val queue: Queue<ItemStack> = Queues.newConcurrentLinkedQueue()
     private var scheduled = AtomicBoolean(false)
+
+    private val group = RemoteStrings.resolve()
+    private val enderchest by group.regex("Ender Chest Page (\\d)")
+    private val backpack by group.regex("Backpack Slot (\\d+)")
 
     private fun scheduleAdd(item: ItemStack) {
         queue.add(item)
@@ -91,6 +106,7 @@ object ItemHighlighter {
     fun addChests(chests: Collection<BlockPos>) = McClient.self.executeIfPossible {
         this.chests.addAll(chests)
     }
+
     fun addChest(chest: BlockPos) = McClient.self.executeIfPossible {
         this.chests.add(chest)
     }
@@ -133,7 +149,7 @@ object ItemHighlighter {
     @Subscription
     @OnlyOnSkyBlock
     @OptIn(ItemSearchComponent::class)
-    fun onItem(event: ItemStackCreateEvent) {
+    private fun onItem(event: ItemStackCreateEvent) {
         val filter = currentSearch ?: return
         if (filter.test(event.itemStack)) {
             event.itemStack.highlight()
@@ -143,7 +159,7 @@ object ItemHighlighter {
     /** Low priority so that [me.owdding.skyocean.features.misc.ChestTracker.onClose] gets called first */
     @OnlyOnSkyBlock
     @Subscription(ContainerCloseEvent::class, priority = Subscription.LOW)
-    fun onContainerClose() {
+    private fun onContainerClose() {
         if (!hasHighlightInCurrentInventory) return
         hasHighlightInCurrentInventory = false
         if (SkyBlockIsland.PRIVATE_ISLAND.inIsland() && !LocationAPI.isGuest) recalculateChests()
@@ -153,7 +169,7 @@ object ItemHighlighter {
     @OnlyNonGuest
     @MustBeContainer
     @OnlyIn(PRIVATE_ISLAND)
-    fun onInventoryChange(event: InventoryChangeEvent) {
+    private fun onInventoryChange(event: InventoryChangeEvent) {
         val filter = currentSearch ?: return
         if (filter.test(event.item)) {
             hasHighlightInCurrentInventory = true
@@ -165,7 +181,7 @@ object ItemHighlighter {
     @OnlyOnSkyBlock
     @MustBeContainer
     @InventoryTitle("Sack of Sacks")
-    fun onSackScreen(event: InventoryChangeEvent) {
+    private fun onSackScreen(event: InventoryChangeEvent) {
         val filter = currentSearch ?: return
         if (event.isInBottomRow) return
         if (event.isSkyBlockFiller) return
@@ -173,7 +189,7 @@ object ItemHighlighter {
         val id = event.item.getSkyBlockId()?.replace(sackRegex, "") ?: return
         val sack = SackData.getByNormalizedId(id) ?: return
 
-        if (sack.containingItems.any { filter.test(it) }) {
+        if (sack.containingItems.any { filter.test(it.create()) }) {
             event.item.highlight()
         }
     }
@@ -194,14 +210,11 @@ object ItemHighlighter {
         }
     }
 
-    private val enderchest = Regex("Ender Chest Page (\\d)")
-    private val backpack = Regex("Backpack Slot (\\d+)")
-
     @Subscription
     @OnlyOnSkyBlock
     @MustBeContainer
     @InventoryTitle("Storage")
-    fun onStorage(event: InventoryChangeEvent) {
+    private fun onStorage(event: InventoryChangeEvent) {
         val filter = currentSearch ?: return
         if (event.isInBottomRow) return
         val item = event.item
@@ -228,7 +241,7 @@ object ItemHighlighter {
     @Subscription
     @OnlyNonGuest
     @OnlyIn(PRIVATE_ISLAND)
-    private fun RenderWorldEvent.AfterTranslucent.renderWorld() {
+    private fun RenderWorldEvent.CollectSubmits.renderWorld() {
         atCamera {
             chests.forEach { block ->
                 renderBox(block, ARGB.color(125, Color.RAINBOW.value).toUInt())

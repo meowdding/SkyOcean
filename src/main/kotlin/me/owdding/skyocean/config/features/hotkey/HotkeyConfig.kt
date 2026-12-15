@@ -3,17 +3,17 @@ package me.owdding.skyocean.config.features.hotkey
 import com.teamresourceful.resourcefulconfigkt.api.CategoryKt
 import me.owdding.skyocean.features.hotkeys.ConditionalHotkeyScreen
 import tech.thatgravyboat.skyblockapi.helpers.McClient
-import tech.thatgravyboat.skyblockapi.helpers.McScreen
 
 object HotkeyConfig : CategoryKt("hotkeys") {
     override val name = Translated("skyocean.config.hotkeys")
+    override val baseTranslation: String = name.translation
 
     val enabled by boolean(true) {
-        this.translation = "skyocean.config.hotkeys.enabled"
+        translation = "enabled"
     }
 
     val sequenceInputDelay by long(250) {
-        this.translation = "skyocean.config.hotkeys.sequence_input_delay"
+        translation = "sequence_input_delay"
         slider = true
         // 1t <-> 2s
         range = 50L..2000L
@@ -21,11 +21,11 @@ object HotkeyConfig : CategoryKt("hotkeys") {
 
     init {
         button {
-            title = "skyocean.config.hotkeys.edit"
-            text = "Open"
-            description = "skyocean.config.hotkeys.edit.desc"
+            title = "edit"
+            description = "edit.desc"
+            text = "$baseTranslation.edit.text"
             onClick {
-                McClient.setScreen(McScreen.self?.let { ConditionalHotkeyScreen })
+                McClient.setScreen(ConditionalHotkeyScreen)
             }
         }
     }

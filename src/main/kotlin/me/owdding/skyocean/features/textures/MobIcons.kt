@@ -8,11 +8,11 @@ import me.owdding.skyocean.config.features.misc.MobIconsConfig
 import me.owdding.skyocean.generated.CodecUtils
 import me.owdding.skyocean.generated.SkyOceanCodecs
 import me.owdding.skyocean.utils.Utils.visitSiblings
-import net.fabricmc.fabric.api.resource.IdentifiableResourceReloadListener
-import net.fabricmc.fabric.api.resource.ResourceManagerHelper
+import net.fabricmc.fabric.api.resource.v1.ResourceLoader
 import net.minecraft.network.chat.MutableComponent
 import net.minecraft.resources.Identifier
 import net.minecraft.server.packs.PackType
+import net.minecraft.server.packs.resources.PreparableReloadListener
 import net.minecraft.server.packs.resources.ResourceManager
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener
 import net.minecraft.util.GsonHelper
@@ -44,14 +44,14 @@ object MobIcons {
     private val MOB_TYPES = Regex(KnownMobIcon.entries.joinToString("|") { it.icon })
 
     init {
-        ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(MobIconSettingsListener)
+        ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloadListener(MobIconSettingsListener.id, MobIconSettingsListener)
     }
 
     fun getSetting(icon: KnownMobIcon): MobIconSettings = settings[icon] ?: DEFAULT_SETTINGS
 
     @Subscription
     @OnlyOnSkyBlock
-    fun attachmentModifyEvent(event: EntityInfoLineEvent) {
+    private fun attachmentModifyEvent(event: EntityInfoLineEvent) {
         if (!MobIconsConfig.enabled) return
         val stripped = event.literalComponent
         if (!stripped.contains(MOB_TYPES)) return
@@ -80,7 +80,7 @@ object MobIcons {
     }
 }
 
-private object MobIconSettingsListener : SimplePreparableReloadListener<Map<KnownMobIcon, MobIconSettings>>(), IdentifiableResourceReloadListener {
+private object MobIconSettingsListener : SimplePreparableReloadListener<Map<KnownMobIcon, MobIconSettings>>(), PreparableReloadListener {
 
     private val CODEC = CodecUtils.map(SkyOceanCodecs.getCodec<KnownMobIcon>(), SkyOceanCodecs.getCodec<MobIconSettings>())
 
@@ -100,7 +100,7 @@ private object MobIconSettingsListener : SimplePreparableReloadListener<Map<Know
         MobIcons.settings = data
     }
 
-    override fun getFabricId(): Identifier = id("mob_icon_settings")
+    val id = id("mob_icon_settings")
 
 }
 
@@ -108,29 +108,31 @@ private object MobIconSettingsListener : SimplePreparableReloadListener<Map<Know
 data class MobIconSettings(val shouldColor: Boolean)
 
 enum class KnownMobIcon(val icon: String, short: String? = null) {
-    UNDEAD('༕', "UND"),
-    SKELETAL("🦴", "SKEL"),
-    ENDER('⊙', "END"),
-    ATHROPOD('Ж', "ATHR"),
-    HUMANOID('✰', "HUM"),
-    INFERNAL('♨', "INF"),
-    CUBIC('⚂', "CUB"),
-    FROZEN('☃', "FRO"),
-    SPOOKY('☽', "BOO"),
-    MYTHOLOGICAL('✿', "MYTH"),
-    WITHER('☠', "WITH"),
-    SUBTERRANEAN('⛏', "SUB"),
-    AQUATIC('⚓', "AQUA"),
-    PEST('ൠ'),
-    ANIMAL('☮', "ANI"),
-    MAGMATIC('♆', "MAGM"),
-    ELUSIVE('❃', "ELUS"),
-    CONSTRUCT('⚙', "CONST"),
-    ARCANE('♃', "ARC"),
-    SHIELDED('⛨', "SHIE"),
-    AIRBORNE('✈', "AIR"),
-    GLACIAL('❄', "GLAC"),
-    WOODLAND('⸙', "WOOD"),
+    UNDEAD('\uE084', "UND"),
+    SKELETAL('\uE081', "SKEL"),
+    ENDER('\uE078', "END"),
+    ATHROPOD('\uE074', "ATHR"),
+    HUMANOID('\uE07B', "HUM"),
+    INFERNAL('\uE07C', "INF"),
+    CUBIC('\uE076', "CUB"),
+    FROZEN('\uE079', "FRO"),
+    SPOOKY('\uE082', "BOO"),
+    MYTHOLOGICAL('\uE07E', "MYTH"),
+    WITHER('\uE085', "WITH"),
+    SUBTERRANEAN('\uE083', "SUB"),
+    AQUATIC('\uE072', "AQUA"),
+    PEST('\uE018'),
+    ANIMAL('\uE071', "ANI"),
+    MAGMATIC('\uE07D', "MAGM"),
+    ELUSIVE('\uE077', "ELUS"),
+    CONSTRUCT('\uE075', "CONST"),
+    ARCANE('\uE073', "ARC"),
+    SHIELDED('\uE080', "SHIE"),
+    AIRBORNE('\uE070', "AIR"),
+    GLACIAL('\uE07A', "GLAC"),
+    WOODLAND('\uE086', "WOOD"),
+    CRITTER('\ue087', "CRIT"),
+    TIMID('\ue088', "TIM"),
     ;
 
     var color: Int? = null

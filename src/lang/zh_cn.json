@@ -1,14 +1,15 @@
 {
-    "@meowdding:metadata": {
-      "allowMultiline": true,
-      "allowReferences": true,
-      "allowTags": true,
-      "objectAsKeys": true,
-      "prefix": "skyocean",
-      "@references": {
-        "transparency": "取值范围为0-100%，100%表示完全可见。"
-      }
-    },
+  "@meowdding:metadata": {
+    "allowMultiline": true,
+    "allowReferences": true,
+    "allowTags": true,
+    "objectAsKeys": true,
+    "@references": {
+      "transparency": "取值范围为0-100%，100%表示完全可见。"
+    }
+  },
+  "key.category.skyocean.main": "SkyOcean",
+  "skyocean": {
     "@value": "SkyOcean",
     "config": {
       "main": {
@@ -136,8 +137,10 @@
       "inventory": {
         "@value": "物品栏",
         "sack_value": {
-          "@value": "袋子物品价值",
-          "desc": "显示你所有袋子中物品的价值。",
+          "enabled": {
+            "@value": "袋子物品价值",
+            "desc": "显示你所有袋子中物品的价值。"
+          },
           "edit": "编辑袋子的价值",
           "price_source": {
             "@value": "价格来源",
@@ -231,7 +234,10 @@
         },
         "crafthelper": {
           "@value": "合成助手",
-          "desc": "让你看到目标物品配方的步骤以及你完成它的进度。",
+          "separator": {
+            "@value": "合成助手",
+            "desc": "让你看到目标物品配方的步骤以及你完成它的进度。"
+          },
           "enabled": {
             "@value": "启用合成助手",
             "desc": "合成助手的主开关。"
@@ -404,8 +410,8 @@
             "",
             "<dark_gray><bold>*</bold> Co-op Soulbound <bold>*</bold></dark_gray>",
             "<aqua><bold><obfuscated>a</obfuscated> DIVINE DRILL <obfuscated>a</obfuscated></bold></aqua>'><red>Off</red></hover>"
-            ]
-          },
+          ]
+        },
         "dungeon_quality": {
           "@value": "地牢品质",
           "desc": [
@@ -450,7 +456,7 @@
             "<green>This item is Undead ༕!<green>",
             "",
             "<gold><bold>LEGENDARY DUNGEON LEGGINGS</bold></gold>'>Off</red>"
-            ]
+          ]
         },
         "compact_level_bars": {
           "@value": "简化等级条",
@@ -487,7 +493,7 @@
             "<gold><strikethrough>                     <white>    </white></strikethrough> <yellow>2,288</yellow>/<yellow>2,760 XP</yellow></gold>",
             "",
             "<yellow>Click to view tasks!</yellow>'>Off</hover></red>"
-            ]
+          ]
         },
         "storage_preview": {
           "@value": "存储预览",
@@ -552,3 +558,4 @@
       "item_value": "物品价值"
     }
   }
+}

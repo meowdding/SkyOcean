@@ -2,13 +2,18 @@ package me.owdding.skyocean.features.item.custom.ui.standard.search
 
 import me.owdding.skyocean.features.item.custom.CustomItems
 import me.owdding.skyocean.features.item.custom.CustomItems.getKey
-import me.owdding.skyocean.features.item.custom.data.*
+import me.owdding.skyocean.features.item.custom.data.AnimatedSkyblockSkin
+import me.owdding.skyocean.features.item.custom.data.CustomItemData
+import me.owdding.skyocean.features.item.custom.data.CustomItemDataComponents
+import me.owdding.skyocean.features.item.custom.data.SkyblockModel
+import me.owdding.skyocean.features.item.custom.data.SkyblockSkin
+import me.owdding.skyocean.features.item.custom.data.StaticModel
 import me.owdding.skyocean.mixins.ModelManagerAccessor
 import me.owdding.skyocean.utils.Utils.applyCatching
 import me.owdding.skyocean.utils.Utils.itemBuilder
 import me.owdding.skyocean.utils.Utils.set
+import me.owdding.skyocean.utils.extensions.model
 import net.minecraft.core.component.DataComponents
-import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.Identifier
 import net.minecraft.world.item.ItemStack
@@ -17,10 +22,9 @@ import tech.thatgravyboat.skyblockapi.api.remote.api.SimpleItemAPI
 import tech.thatgravyboat.skyblockapi.api.remote.api.SkyBlockId
 import tech.thatgravyboat.skyblockapi.helpers.McClient
 import tech.thatgravyboat.skyblockapi.utils.extentions.compoundTag
-import tech.thatgravyboat.skyblockapi.utils.extentions.getItemModel
 import tech.thatgravyboat.skyblockapi.utils.text.Text
 import tech.thatgravyboat.skyblockapi.utils.text.TextProperties.stripped
-import java.util.*
+import kotlin.uuid.Uuid
 
 object ItemSearchEntries {
     val ENTRIES by lazy {
@@ -29,7 +33,7 @@ object ItemSearchEntries {
                 .bakedItemModels()
                 .keys
                 .map { ItemModelSearchEntry(it) },
-            SimpleItemAPI.getAllIds().map { SkyBlockModelEntry(it) },
+            SimpleItemAPI.getAllIds().distinctBy { it.skyblockId }.map { SkyBlockModelEntry(it) },
         ).flatten().sortedBy { it.name.stripped }
     }
 }
@@ -81,11 +85,11 @@ data class SkyBlockModelEntry(
         this[CustomItemDataComponents.SKIN] = skin
     }
 
-    val uuidString = UUID.randomUUID().toString()
+    val uuidString = Uuid.random().toString()
 
     override fun resolve(parent: ItemStack): ItemStack = itemBuilder(parent) {
         val item = model.toItem()
-        set(DataComponents.ITEM_MODEL, BuiltInRegistries.ITEM.getKey(item.getItemModel()))
+        set(DataComponents.ITEM_MODEL, item.model())
         set(
             DataComponents.CUSTOM_DATA,
             CustomData.of(
