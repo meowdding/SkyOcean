@@ -30,7 +30,7 @@
   "depends": {
     "fabricloader": ">=0.16.10",
     "minecraft": "${minecraft_range}",
-    "fabric-api": "*",
+    "fabric-api": ">=${fabric_api}",
     "fabric-language-kotlin": ">=${fabric_lang_kotlin}",
     "resourcefullib": ">=${rlib}",
     "olympus": ">=${olympus}",

@@ -160,6 +160,7 @@ tasks.processResources {
         "version" to version,
         "minecraft_range" to range,
         "fabric_lang_kotlin" to versionedCatalog.versions["fabric.language.kotlin"],
+        "fabric_api" to versionedCatalog.versions["fabric.api"],
         "sbapi" to versionedCatalog.versions["skyblockapi"],
         "rlib" to versionedCatalog.versions["resourceful.lib"],
         "olympus" to versionedCatalog.versions["olympus"],
