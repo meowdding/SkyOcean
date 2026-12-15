@@ -14,6 +14,7 @@ import me.owdding.skyocean.utils.Utils.lookup
 import net.minecraft.commands.arguments.blocks.BlockStateParser
 import net.minecraft.core.BlockPos
 import net.minecraft.core.ClientAsset
+import net.minecraft.core.registries.Registries
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.ComponentContents
 import net.minecraft.network.chat.ComponentSerialization
@@ -122,9 +123,6 @@ object CodecHelpers {
             DataResult.success(BlockStateParser.serialize(it))
         },
     )
-
-    val CUSTOM_COMPONENT_CODEC: Codec<Component> = Codec.recursive("SkyOceanComponentCodec") { self ->
-        val componentMatcher = createContentCodec()
 
     @IncludedCodec(named = "customComponentCodec")
     val CUSTOM_COMPONENT_CODEC: Codec<Component> = TextCodecs.CUSTOM_COMPONENT_CODEC

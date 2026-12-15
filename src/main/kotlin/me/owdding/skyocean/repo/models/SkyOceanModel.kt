@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.serialization.MapCodec
 import me.owdding.ktcodecs.GenerateCodec
 import me.owdding.skyocean.generated.SkyOceanCodecs
-import net.minecraft.client.renderer.MultiBufferSource
+import net.minecraft.client.renderer.SubmitNodeCollector
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.state.BlockState
 import org.joml.Quaternionf
@@ -33,33 +33,33 @@ interface SkyOceanModel {
     val codec: MapCodec<out SkyOceanModel>
 
     val transform: ModelTransform get() = DEFAULT
-    fun render(poseStack: PoseStack, bufferSource: MultiBufferSource, packedLight: Int, packedOverlay: Int) {
+    fun extract(poseStack: PoseStack, submitNodeCollector: SubmitNodeCollector, packedLight: Int, packedOverlay: Int) {
         val (offset, pivot, leftRotation, scale, rightRotation) = transform
         poseStack.pushPop {
             rotateAround(leftRotation, pivot.x(), pivot.y(), pivot.z())
             scale(scale.x(), scale.y(), scale.z())
             rotateAround(rightRotation, pivot.x(), pivot.y(), pivot.z())
             translate(offset.x(), offset.y(), offset.z())
-            emit(poseStack, bufferSource, packedLight, packedOverlay)
+            emit(poseStack, submitNodeCollector, packedLight, packedOverlay)
         }
     }
 
     fun tick()
 
-    fun emit(poseStack: PoseStack, bufferSource: MultiBufferSource, packedLight: Int, packedOverlay: Int)
+    fun emit(poseStack: PoseStack, submitNodeCollector: SubmitNodeCollector, packedLight: Int, packedOverlay: Int)
 }
 
 @GenerateCodec
 data class CompositeModel(
     val models: List<SkyOceanModel>,
-    override val transform: ModelTransform = ModelTransform.DEFAULT
+    override val transform: ModelTransform = ModelTransform.DEFAULT,
 ) : SkyOceanModel {
     override val codec: MapCodec<CompositeModel> = SkyOceanCodecs.getMapCodec()
 
     override fun tick() = models.forEach(SkyOceanModel::tick)
-    override fun emit(poseStack: PoseStack, bufferSource: MultiBufferSource, packedLight: Int, packedOverlay: Int) {
+    override fun emit(poseStack: PoseStack, submitNodeCollector: SubmitNodeCollector, packedLight: Int, packedOverlay: Int) {
         models.forEach {
-            it.render(poseStack, bufferSource, packedLight, packedOverlay)
+            it.extract(poseStack, submitNodeCollector, packedLight, packedOverlay)
         }
     }
 }
@@ -80,23 +80,23 @@ data class AlternatingModel(
     override val transform: ModelTransform get() = select().transform
     override fun emit(
         poseStack: PoseStack,
-        bufferSource: MultiBufferSource,
+        submitNodeCollector: SubmitNodeCollector,
         packedLight: Int,
         packedOverlay: Int,
     ) {
-        select().emit(poseStack, bufferSource, packedLight, packedOverlay)
+        select().emit(poseStack, submitNodeCollector, packedLight, packedOverlay)
     }
 }
 
 sealed interface SkyOceanBlockModel : SkyOceanModel {
     val state: BlockState
 
-    override fun emit(poseStack: PoseStack, bufferSource: MultiBufferSource, packedLight: Int, packedOverlay: Int) {
+    override fun emit(poseStack: PoseStack, submitNodeCollector: SubmitNodeCollector, packedLight: Int, packedOverlay: Int) {
         poseStack.scaled(y = -1, z = -1) {
             McClient.self.blockRenderer.renderSingleBlock(
                 state,
                 poseStack,
-                bufferSource,
+                submitNodeCollector,
                 packedLight,
                 packedOverlay,
             )

@@ -7,7 +7,6 @@ import earth.terrarium.olympus.client.constants.MinecraftColors
 import me.owdding.ktmodules.Module
 import me.owdding.lib.builder.DisplayFactory
 import me.owdding.lib.displays.Alignment
-import me.owdding.lib.platform.screens.MeowddingScreen
 import me.owdding.lib.utils.suggestions.IterableSuggestionProvider
 import me.owdding.skyocean.SkyOcean
 import me.owdding.skyocean.events.RegisterSkyOceanCommandEvent
@@ -17,8 +16,9 @@ import me.owdding.skyocean.repo.mutation.MutationBlueprint
 import me.owdding.skyocean.repo.mutation.MutationData
 import me.owdding.skyocean.repo.mutation.MutationEntry
 import me.owdding.skyocean.utils.rendering.GuiBlockRenderState
-import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.navigation.ScreenRectangle
+import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.phys.Vec3
@@ -26,11 +26,12 @@ import org.joml.Vector3i
 import tech.thatgravyboat.skyblockapi.api.events.base.Subscription
 import tech.thatgravyboat.skyblockapi.api.events.misc.RegisterCommandsEvent.Companion.argument
 import tech.thatgravyboat.skyblockapi.helpers.McClient
+import tech.thatgravyboat.skyblockapi.utils.text.CommonText
 import tech.thatgravyboat.skyblockapi.utils.text.TextColor
 import tech.thatgravyboat.skyblockapi.utils.text.TextStyle.color
 import kotlin.math.abs
 
-class MutationViewerScreen(val entry: MutationEntry, val blueprint: MutationBlueprint) : MeowddingScreen() {
+class MutationViewerScreen(val entry: MutationEntry, val blueprint: MutationBlueprint) : Screen(CommonText.EMPTY) {
     private var yAngle: Double = 65.0
     private var xAngle: Double = 22.5
     private var scale: Float = 6f
@@ -41,7 +42,7 @@ class MutationViewerScreen(val entry: MutationEntry, val blueprint: MutationBlue
         for (x in min.x()..max.x()) {
             for (z in min.z()..max.z()) {
                 val pos = Vector3i(x, min.y(), z)
-                val block = Blocks.WHITE_CONCRETE.defaultBlockState().takeIf { (abs(x) + abs(z)) % 2 == 0 } ?: Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState()
+                val block = Blocks.CONCRETE.white.defaultBlockState().takeIf { (abs(x) + abs(z)) % 2 == 0 } ?: Blocks.CONCRETE.lightGray.defaultBlockState()
                 put(pos, SkyOceanBlockModel.single(block))
             }
         }
@@ -81,9 +82,9 @@ class MutationViewerScreen(val entry: MutationEntry, val blueprint: MutationBlue
         super.init()
     }
 
-    override fun render(graphics: GuiGraphics, mouseX: Int, mouseY: Int, f: Float) {
+    override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, f: Float) {
         val bounds = ScreenRectangle(0, 0, width, height).transformMaxBounds(graphics.pose())
-        graphics.guiRenderState.submitPicturesInPictureState(
+        graphics.guiRenderState.addPicturesInPictureState(
             GuiBlockRenderState(
                 floor + blueprint.map,
                 Vec3(xAngle, yAngle, 0.0),
@@ -102,10 +103,10 @@ class MutationViewerScreen(val entry: MutationEntry, val blueprint: MutationBlue
                 color = entry.rarity.color
             }
         }.apply {
-            this.render(graphics, this@MutationViewerScreen.width / 2 - this.getWidth() / 2, 20)
+            this.extract(graphics, this@MutationViewerScreen.width / 2 - this.getWidth() / 2, 20)
         }
 
-        super.render(graphics, mouseX, mouseY, f)
+        super.extractRenderState(graphics, mouseX, mouseY, f)
     }
 
     @Module

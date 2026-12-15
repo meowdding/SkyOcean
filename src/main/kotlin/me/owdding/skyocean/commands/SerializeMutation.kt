@@ -44,7 +44,7 @@ object SerializeMutation {
             }
 
             var size = 0
-            while (McLevel[corner.offset(size + 1, 0, 0)].block == Blocks.LIME_CONCRETE) size++
+            while (McLevel[corner.offset(size + 1, 0, 0)].block == Blocks.CONCRETE.lime) size++
             Text.of("Detected size ${size}x${size}x${size}").sendWithPrefix()
 
             var minX = size
