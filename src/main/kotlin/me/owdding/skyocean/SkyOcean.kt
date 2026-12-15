@@ -50,6 +50,8 @@ object SkyOcean : MeowddingMod("skyocean") {
 
     private var meowddingRepo: Boolean = false
     private var apiRepo: Boolean = false
+    private var alreadyRepoInit: Boolean = false
+
 
     //~ if >= 26.3 'createLookup' -> 'createWorldLookup'
     val registryLookup: HolderLookup.Provider by lazy { VanillaRegistries.createWorldLookup() }
@@ -104,11 +106,12 @@ object SkyOcean : MeowddingMod("skyocean") {
     fun onRepoReady() {
         if (!apiRepo || !meowddingRepo) return
         SkyOceanLateInitModules.collected.forEach {
-            SkyBlockAPI.eventBus.register(it)
+            if (!alreadyRepoInit) SkyBlockAPI.eventBus.register(it)
             if (it is LateInitLoader) {
                 it.load()
             }
         }
+        alreadyRepoInit = true
     }
 
     fun sendUpdateMessage(link: String, current: String, new: String) {
