@@ -3,6 +3,7 @@ package me.owdding.skyocean.api
 import com.teamresourceful.resourcefullib.common.color.Color
 import earth.terrarium.olympus.client.constants.MinecraftColors
 import me.owdding.ktmodules.Module
+import me.owdding.lib.extensions.ceil
 import me.owdding.skyocean.events.RegisterSkyOceanCommandEvent
 import me.owdding.skyocean.events.fishing.FishCatchEvent
 import me.owdding.skyocean.events.fishing.HotspotEvent
@@ -37,6 +38,7 @@ import tech.thatgravyboat.skyblockapi.utils.text.Text
 import tech.thatgravyboat.skyblockapi.utils.text.Text.asComponent
 import tech.thatgravyboat.skyblockapi.utils.text.TextStyle.color
 import kotlin.math.abs
+import kotlin.math.floor
 import kotlin.math.pow
 import kotlin.math.sqrt
 import kotlin.time.Instant
@@ -130,6 +132,8 @@ object HotspotAPI {
         counts[radius] = (counts[radius] ?: 0) + 1
         match.first.radius = counts.maxByOrNull { it.value }?.key
 
+        calcDepth(match.first)
+
         // particles canceled
         if (HotspotFeatures.shouldHideParticles()) event.cancel()
     }
@@ -159,6 +163,57 @@ object HotspotAPI {
     }
 
     private fun Vec3.toVec2d(): Vector2d = Vector2d(this.x, this.z)
+
+    private fun BlockPos.isFluid(): Boolean = !McLevel[this].fluidState.isEmpty
+
+    fun calcDepth(hotspotData: HotspotData) {
+        if (hotspotData.depth != null) return
+
+        val pos: Vector3f = hotspotData.pos ?: return
+        val r: Double = hotspotData.radius ?: return
+
+        val centerX = pos.x
+        val centerY = pos.y
+        val centerZ = pos.z
+
+        val blockPosInHotspot: MutableSet<BlockPos> = mutableSetOf()
+
+        val minX = floor(centerX - r).toInt()
+        val minZ = floor(centerZ - r).toInt()
+        val maxX = centerX.toInt()
+        val maxZ = centerZ.toInt()
+
+        for (x in minX..maxX) {
+            for (z in minZ..maxZ) {
+                val distX = centerX - x
+                val distZ = centerZ - z
+
+                if (distX * distX + distZ * distZ <= (r * r) + 1) {
+                    val symX = (centerX - (x - centerX)).toInt()
+                    val symZ = (centerZ - (z - centerZ)).toInt()
+
+                    val y = centerY.ceil()
+
+                    blockPosInHotspot.add(BlockPos(x, y, z))
+                    blockPosInHotspot.add(BlockPos(x, y, symZ))
+                    blockPosInHotspot.add(BlockPos(symX, y, z))
+                    blockPosInHotspot.add(BlockPos(symX, y, symZ))
+                }
+            }
+        }
+
+        var depth = 1
+
+        // in theory the height check could fail early if hypixel ever starts using negative y coordinates but i dont think this matters for now
+        while (depth <= centerY.ceil() && blockPosInHotspot.isNotEmpty()) {
+            blockPosInHotspot.removeAll { pos -> !pos.below(depth).isFluid() }
+            if (blockPosInHotspot.isEmpty()) {
+                hotspotData.depth = depth - 1
+                break
+            }
+            depth++
+        }
+    }
 }
 
 data class HotspotData(
@@ -166,6 +221,7 @@ data class HotspotData(
     val type: HotspotType,
     var pos: Vector3f? = null,
     var radius: Double? = null,
+    var depth: Int? = null,
     var fishedIn: Boolean = false,
     val prompt: HotspotPromptData = HotspotPromptData(),
 ) {
