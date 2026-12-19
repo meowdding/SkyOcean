@@ -5,6 +5,11 @@ accessible field net/minecraft/client/renderer/entity/EntityRenderDispatcher ren
 accessible field net/minecraft/client/gui/Gui subtitle Lnet/minecraft/network/chat/Component;
 accessible field net/minecraft/client/gui/Hud subtitle Lnet/minecraft/network/chat/Component;
 accessible field net/minecraft/client/gui/screens/inventory/AbstractContainerScreen imageWidth I
+accessible field net/minecraft/client/renderer/blockentity/BlockEntityRenderDispatcher renderers Ljava/util/Map;
+accessible field net/minecraft/client/renderer/blockentity/SkullBlockRenderer playerSkinRenderCache Lnet/minecraft/client/renderer/PlayerSkinRenderCache;
+accessible field net/minecraft/client/renderer/blockentity/SkullBlockRenderer modelByType Ljava/util/function/Function;
+accessible field net/minecraft/client/KeyMapping clickCount I
+
 
 # 1.21.9
 accessible class net/minecraft/client/gui/font/glyphs/BakedSheetGlyph$GlyphInstance
