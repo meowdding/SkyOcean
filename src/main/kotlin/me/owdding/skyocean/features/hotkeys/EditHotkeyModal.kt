@@ -61,6 +61,7 @@ import kotlin.math.min
 
 private const val PADDING = 5
 private const val HEADER_HEIGHT = PADDING * 2
+private const val NARROW_WIDTH = 300
 
 class EditHotkeyModal(
     val parent: Screen?,
@@ -198,7 +199,7 @@ class EditHotkeyModal(
 
     fun enabledColumn(buttonWidth: Int): Layout = LayoutFactory.vertical {
         vertical {
-            createText("Enabled", CatppuccinColors.Mocha.text).withPadding(1).add(bottomLeft)
+            createText("Enabled", CatppuccinColors.Mocha.text).withPadding(top = 1, bottom = 2).add(bottomLeft)
             createToggleButton(
                 enabled,
                 width = buttonWidth,
@@ -257,12 +258,24 @@ class EditHotkeyModal(
 
         return LayoutFactory.vertical(PADDING) {
             topContentSection(conditionLayout).add(middleCenter)
-            LayoutFactory.frame(conditionLayout.width - PADDING * 2) {
-                enabledColumn(conditionLayout.width / 3 - PADDING * 3).add(middleLeft)
-                allowExtraKeysColumn(conditionLayout.width / 3 - PADDING * 3).add(middleCenter)
-                orderSensitiveColumn(conditionLayout.width / 3 - PADDING * 3).add(middleRight)
-            }.add(middleCenter)
+            if (minWidth < NARROW_WIDTH) {
+                LayoutFactory.frame(conditionLayout.width - PADDING * 2) {
+                    LayoutFactory.vertical(PADDING) {
+                        enabledColumn(conditionLayout.width / 2 - PADDING * 2).add()
+                        allowExtraKeysColumn(conditionLayout.width / 2 - PADDING * 2).add()
+                    }.add(topLeft)
 
+                    LayoutFactory.vertical(PADDING) {
+                        orderSensitiveColumn(conditionLayout.width / 2 - PADDING * 2).add()
+                    }.add(topRight)
+                }.add(middleCenter)
+            } else {
+                LayoutFactory.frame(conditionLayout.width - PADDING * 2) {
+                    enabledColumn(conditionLayout.width / 3 - PADDING * 3).add(middleLeft)
+                    allowExtraKeysColumn(conditionLayout.width / 3 - PADDING * 3).add(middleCenter)
+                    orderSensitiveColumn(conditionLayout.width / 3 - PADDING * 3).add(middleRight)
+                }.add(middleCenter)
+            }
             createText("Condition", CatppuccinColors.Mocha.text).withPadding(PADDING, bottom = 0).add()
             conditionLayout.withPadding(left = PADDING, right = PADDING).add(middleCenter)
             createText("Action", CatppuccinColors.Mocha.text).withPadding(PADDING, bottom = 0).add()
