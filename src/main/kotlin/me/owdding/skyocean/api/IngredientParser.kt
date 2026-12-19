@@ -23,7 +23,7 @@ object IngredientParser {
     private val currencies = mapOf<CurrencyType, CurrencyInformation>(
         CurrencyType.COIN to CurrencyInformation("Coins"),
         CurrencyType.BIT to CurrencyInformation("Bits"),
-        CurrencyType.COPPER to CurrencyInformation("Copper"),
+        CurrencyType.BRASS to CurrencyInformation("Brass"),
         // CurrencyType.FOSSIL_DUST to CurrencyInformation("Fossil Essence"),
         CurrencyType.BRONZE_MEDAL to CurrencyInformation("Bronze medal", CurrencyFormatting.ITEM_LIKE),
         CurrencyType.SILVER_MEDAL to CurrencyInformation("Silver medal", CurrencyFormatting.ITEM_LIKE),
