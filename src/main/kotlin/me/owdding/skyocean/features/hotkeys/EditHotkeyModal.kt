@@ -196,6 +196,58 @@ class EditHotkeyModal(
         }.add(topRight)
     }
 
+    fun enabledColumn(buttonWidth: Int): Layout = LayoutFactory.vertical {
+        vertical {
+            createText("Enabled", CatppuccinColors.Mocha.text).withPadding(1).add(bottomLeft)
+            createToggleButton(
+                enabled,
+                width = buttonWidth,
+                onClick = ::rebuildWidgets,
+            ).add()
+        }
+    }
+
+    fun allowExtraKeysColumn(buttonWidth: Int): Layout = LayoutFactory.vertical {
+        horizontal {
+            createText("Allow Extra Keys", CatppuccinColors.Mocha.text).withPadding(1).add(bottomLeft)
+            createInfo(
+                Text.of {
+                    append("Changes whether any extra keys that are unrelated to this keybind may be pressed.\n")
+                    append("If the keys are set to (a + b) pressing (a + c + b) does nothing if this setting is off.\n")
+                    append("Setting it to on however i till still find the match in (a + [ignored c] + b).")
+                },
+                CatppuccinColors.Mocha.text,
+            ).add()
+        }
+        createToggleButton(
+            allowExtraKeys,
+            trueText = "Yes",
+            falseText = "No",
+            width = buttonWidth,
+            onClick = ::rebuildWidgets,
+        ).add()
+    }
+
+    fun orderSensitiveColumn(buttonWidth: Int): Layout = LayoutFactory.vertical {
+        horizontal {
+            createText("Order Sensitive", CatppuccinColors.Mocha.text).withPadding(1).add(bottomLeft)
+            createInfo(
+                Text.of {
+                    append("Changes whether the order keybinds are pressed in is important.\n")
+                    append("If on pressing (a + b) is not the same as pressing (b + a).")
+                },
+                CatppuccinColors.Mocha.text,
+            ).add()
+        }
+        createToggleButton(
+            orderSensitive,
+            trueText = "Yes",
+            falseText = "No",
+            width = buttonWidth,
+            onClick = ::rebuildWidgets,
+        ).add()
+    }
+
     fun content(minWidth: Int): Layout {
         val widgetContext = WidgetContext(minWidth - PADDING * 2, rebuildCallback = ::rebuildWidgets)
         val conditionLayout = conditionLayout(widgetContext, minWidth)
@@ -206,57 +258,9 @@ class EditHotkeyModal(
         return LayoutFactory.vertical(PADDING) {
             topContentSection(conditionLayout).add(middleCenter)
             LayoutFactory.frame(conditionLayout.width - PADDING * 2) {
-                LayoutFactory.vertical {
-                    vertical {
-                        createText("Enabled", CatppuccinColors.Mocha.text).withPadding(1).add(bottomLeft)
-
-                        createToggleButton(
-                            enabled,
-                            width = conditionLayout.width / 3 - PADDING * 3,
-                            onClick = ::rebuildWidgets,
-                        ).add()
-                    }
-                }.add(middleLeft)
-                LayoutFactory.vertical {
-                    horizontal {
-                        createText("Allow Extra Keys", CatppuccinColors.Mocha.text).withPadding(1).add(bottomLeft)
-                        createInfo(
-                            Text.of {
-                                append("Changes whether any extra keys that are unrelated to this keybind may be pressed.\n")
-                                append("If the keys are set to (a + b) pressing (a + c + b) does nothing if this setting is off.\n")
-                                append("Setting it to on however i till still find the match in (a + [ignored c] + b).")
-                            },
-                            CatppuccinColors.Mocha.text,
-                        ).add()
-                    }
-                    createToggleButton(
-                        allowExtraKeys,
-                        trueText = "Yes",
-                        falseText = "No",
-                        width = conditionLayout.width / 3 - PADDING * 3,
-                        onClick = ::rebuildWidgets,
-                    ).add()
-                }.add(middleCenter)
-
-                LayoutFactory.vertical {
-                    horizontal {
-                        createText("Order Sensitive", CatppuccinColors.Mocha.text).withPadding(1).add(bottomLeft)
-                        createInfo(
-                            Text.of {
-                                append("Changes whether the order keybinds are pressed in is important.\n")
-                                append("If on pressing (a + b) is not the same as pressing (b + a).")
-                            },
-                            CatppuccinColors.Mocha.text,
-                        ).add()
-                    }
-                    createToggleButton(
-                        orderSensitive,
-                        trueText = "Yes",
-                        falseText = "No",
-                        width = conditionLayout.width / 3 - PADDING * 3,
-                        onClick = ::rebuildWidgets,
-                    ).add()
-                }.add(middleRight)
+                enabledColumn(conditionLayout.width / 3 - PADDING * 3).add(middleLeft)
+                allowExtraKeysColumn(conditionLayout.width / 3 - PADDING * 3).add(middleCenter)
+                orderSensitiveColumn(conditionLayout.width / 3 - PADDING * 3).add(middleRight)
             }.add(middleCenter)
 
             createText("Condition", CatppuccinColors.Mocha.text).withPadding(PADDING, bottom = 0).add()
