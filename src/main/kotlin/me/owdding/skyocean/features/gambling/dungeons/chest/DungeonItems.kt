@@ -32,7 +32,10 @@ object DungeonItems {
     private val items = Utils.loadRepoData<Map<DungeonFloor, Map<DungeonChestType, DungeonChestItems>>>("dungeon_chests") {
         Codec.unboundedMap(
             SkyOceanCodecs.getCodec<DungeonFloor>(),
-            CodecHelpers.map<DungeonChestType, DungeonChestItems>(),
+            Codec.unboundedMap(
+                SkyOceanCodecs.getCodec<DungeonChestType>(),
+                SkyOceanCodecs.getCodec<DungeonItem>().listOf().xmap(::DungeonChestItems, DungeonChestItems::items),
+            ),
         )
     }
 
