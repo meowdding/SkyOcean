@@ -81,6 +81,7 @@ class NBSPlayer(private val song: NoteBlockSong) {
             val pitch = getPitch(instrument)
 
             McClient.runNextTick {
+                //~ if >= 26.4 'soundEvent' -> 'Holder.direct(soundEvent)'
                 McClient.self.soundManager.play(SimpleSoundInstance.forUI(Holder.direct(soundEvent), pitch, volume))
             }
         }

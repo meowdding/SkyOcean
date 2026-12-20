@@ -121,6 +121,7 @@ class MonoInventoryPipRenderer : PictureInPictureRenderer<MonoInventoryPipState>
             scaledHeight,
             MonoInventoryUniform.STORAGE,
             MonoInventoryUniform(state.size, if (state.vertical) 1 else 0),
+            //~ if >= 26.4 'textureView' -> 'textureView()', 'sampler' -> 'sampler()'
             TextureSetup.singleTexture(texture.textureView(), texture.sampler()),
             state.color,
             submitNodeCollector,
@@ -155,6 +156,7 @@ class PolyInventoryPipRenderer : PictureInPictureRenderer<PolyInventoryPipState>
             scaledHeight,
             PolyInventoryUniform.STORAGE,
             PolyInventoryUniform(state.size),
+            //~ if >= 26.4 'textureView' -> 'textureView()', 'sampler' -> 'sampler()'
             TextureSetup.singleTexture(texture.textureView(), texture.sampler()),
             state.color,
             submitNodeCollector,

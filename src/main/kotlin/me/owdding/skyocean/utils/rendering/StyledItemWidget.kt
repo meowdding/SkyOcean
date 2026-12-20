@@ -11,11 +11,8 @@ import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.components.WidgetSprites
 import net.minecraft.client.gui.navigation.ScreenRectangle
 import net.minecraft.client.gui.render.pip.PictureInPictureRenderer
-import net.minecraft.client.gui.screens.inventory.InventoryScreen
-import net.minecraft.client.gui.screens.social.EntityPortraitWidget
 import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.client.renderer.SubmitNodeCollector
-import net.minecraft.client.renderer.entity.state.EntityRenderState
 import net.minecraft.client.renderer.item.TrackingItemStackRenderState
 import net.minecraft.client.renderer.texture.OverlayTexture
 import net.minecraft.core.component.DataComponents
@@ -36,6 +33,11 @@ import tech.thatgravyboat.skyblockapi.platform.showTooltip
 import tech.thatgravyboat.skyblockapi.utils.extentions.scissor
 import tech.thatgravyboat.skyblockapi.utils.text.Text
 import java.util.function.Supplier
+
+//? if >= 26.4
+import net.minecraft.client.gui.screens.social.EntityPortraitWidget
+//? else
+//import net.minecraft.client.gui.screens.inventory.InventoryScreen
 
 private const val BUTTON_SIZE = 5
 
@@ -105,7 +107,7 @@ class StyledItemWidget(val stack: ItemStack) : BaseWidget() {
 
     private var isButtonHovered = false
 
-    override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor) {
+    override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor/*, mouseX, mouseY, partialTick*/) {
         graphics.drawSprite(UIConstants.MODAL_INSET, x, y, width, height)
 
         if (this.stack.isEmpty) return

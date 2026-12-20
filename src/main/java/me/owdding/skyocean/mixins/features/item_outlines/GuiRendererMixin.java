@@ -21,7 +21,7 @@ import tech.thatgravyboat.skyblockapi.helpers.McClient;
 //? if >= 26.4
 import net.minecraft.client.gui.GuiPipeline;
 //? else
-//import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+//import com.mojang.blaze3d.pipeline.RenderPipeline;
 
 import java.util.Set;
 

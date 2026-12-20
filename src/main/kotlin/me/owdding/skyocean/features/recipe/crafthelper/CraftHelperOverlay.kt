@@ -61,14 +61,22 @@ object CraftHelperOverlay : SkyOceanOverlay() {
 
     override val enabled: Boolean get() = CraftHelperConfig.enableOverlay && state != null && LocationAPI.isOnSkyBlock
 
-    override fun extract(graphics: GuiGraphicsExtractor) {
+    override fun extract(graphics: GuiGraphicsExtractor/*, mouseX, mouseY, partialTicks*/) {
         if (padding != 0) {
             graphics.drawSprite(OceanTextures.overlayBackground, 0, 0, bounds.first, bounds.second)
         }
 
         graphics.translated(padding, padding) {
+            //? if >= 26.4
             graphics.extractWithoutMouse {
-                layout?.visitWidgets { it.extractRenderState(graphics) }
+                layout?.visitWidgets {
+                    it.extractRenderState(
+                        graphics,
+                        //? < 26.4
+                        //-1, -1, partialTicks
+                    )
+                }
+            //? if >= 26.4
             }
         }
     }

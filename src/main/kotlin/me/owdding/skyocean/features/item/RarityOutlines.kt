@@ -19,7 +19,6 @@ import me.owdding.skyocean.SkyOcean.id
 import me.owdding.skyocean.config.features.inventory.RarityOutlinesConfig
 import me.owdding.skyocean.utils.extensions.getRealRarity
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey
-import net.minecraft.client.gui.GuiPipeline
 import net.minecraft.client.renderer.BindGroupLayouts
 import net.minecraft.client.renderer.item.ItemStackRenderState
 import net.minecraft.client.renderer.pipeline.RenderPipelines
@@ -33,6 +32,9 @@ import tech.thatgravyboat.skyblockapi.api.datatype.getData
 import java.util.OptionalInt
 import java.util.function.BiFunction
 
+//? if >= 26.4
+import net.minecraft.client.gui.GuiPipeline
+
 /*
 Maybe add Leather color as outline color sometime
  */
@@ -45,6 +47,7 @@ object RarityOutlines {
     }
 
     @JvmStatic
+    //~ if >= 26.4 'RenderPipeline' -> 'GuiPipeline'
     fun createPipeline(item: GuiItemRenderState, base: GuiPipeline): GuiPipeline {
         if (!RarityOutlinesConfig.enabled) return base
         val rarity = item.itemStackRenderState().getData(RARITY) ?: return base

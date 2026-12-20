@@ -170,6 +170,8 @@ object SkyOcean : MeowddingMod("skyocean") {
     }
 
     override fun <T : Any> getCodec(type: KType): Codec<T> = SkyOceanCodecs.getCodec(type).unsafeCast()
+    //? if < 26.4
+    //@Deprecated("unused") override fun <T : Any> getCodec(clazz: Class<T>): Codec<T> = SkyOceanCodecs.getCodec(clazz).unsafeCast()
 
     fun minecraft(path: String): Identifier = Identifier.withDefaultNamespace(path)
     fun olympus(path: String): Identifier = Identifier.fromNamespaceAndPath("olympus", path)

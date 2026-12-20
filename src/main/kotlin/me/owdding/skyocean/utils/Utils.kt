@@ -11,8 +11,6 @@ import com.mojang.serialization.Codec
 import com.mojang.serialization.DataResult
 import com.teamresourceful.resourcefulconfig.api.types.info.Translatable
 import earth.terrarium.olympus.client.components.textbox.TextBox
-import it.unimi.dsi.fastutil.objects.ObjectSets
-import it.unimi.dsi.fastutil.objects.ReferenceSortedSets
 import me.owdding.ktmodules.AutoCollect
 import me.owdding.lib.displays.Display
 import me.owdding.lib.displays.Displays
@@ -273,7 +271,10 @@ object Utils {
     inline fun ItemStack.skyoceanReplace(addIndicator: Boolean = true, crossinline init: context(ItemStack) ItemBuilder.() -> Unit) {
         this.replaceVisually {
             copyFrom(this@skyoceanReplace)
-            set(DataComponents.TOOLTIP_DISPLAY, this@skyoceanReplace.get(DataComponents.TOOLTIP_DISPLAY)?.hiddenComponents()?.let { TooltipDisplay(false, false, it) })
+            set(DataComponents.TOOLTIP_DISPLAY, this@skyoceanReplace.get(DataComponents.TOOLTIP_DISPLAY)?.hiddenComponents()?.let {
+                //~ if >= 26.4 '(false, ' -> '(false, false, '
+                TooltipDisplay(false, false, it)
+            })
             init()
             if (addIndicator) skyOceanIndicator()
         }

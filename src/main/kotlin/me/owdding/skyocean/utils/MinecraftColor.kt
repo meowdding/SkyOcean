@@ -4,7 +4,6 @@ import com.teamresourceful.resourcefulconfig.api.types.info.Translatable
 import me.owdding.skyocean.utils.Utils.unsafeCast
 import net.minecraft.util.CommonColors
 import net.minecraft.world.item.DyeColor
-import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.block.ColorCollection
@@ -33,7 +32,10 @@ enum class MinecraftColor(val dye: DyeColor, private val getter: ColorCollection
     ;
 
     val paneItem = getColored(Items.STAINED_GLASS_PANE)
+    //? if >= 26.4
     val color: Int = getColored(CommonColors.TEXTURE_TINT_COLORS)
+    //? else
+    //val color: Int = dye.textureDiffuseColor
 
     fun <Type : Any> getColored(colorCollection: ColorCollection<Type>): Type {
         return getter.unsafeCast<ColorCollectionGetter<Type>>().apply(colorCollection)

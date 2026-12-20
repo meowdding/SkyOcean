@@ -121,8 +121,15 @@ stonecutter parameters {
     ) = PackageMover(from, to).callback()
 
     val minecraft = "net.minecraft"
+    val blaze3d = "com.mojang.blaze3d"
+    val renderpearl = "com.mojang.renderpearl.api"
 
     replacements {
+        string(current.version == "26.3") {
+            move("$blaze3d.pipeline.RenderPipeline", "$renderpearl.pipeline.RenderPipeline")
+            move("$blaze3d.vertex.VertexFormat", "$renderpearl.vertex.VertexFormat")
+        }
+
         string(current.parsed > "26.2") {
 
             rename("EnderMan", "Enderman", "$minecraft.world.entity.monster")
@@ -131,7 +138,7 @@ stonecutter parameters {
 
             move("me.owdding.lib.platform.screens.BaseParentWidget", "earth.terrarium.olympus.client.components.base.BaseParentWidget")
 
-            movePackage("com.mojang.blaze3d", "com.mojang.renderpearl.api") {
+            movePackage(blaze3d, renderpearl) {
                 moveRelative(
                     "GpuFormat",
                     "buffers.GpuBuffer",
@@ -140,11 +147,9 @@ stonecutter parameters {
                     "pipeline.BlendFunction",
                     "pipeline.ColorTargetState",
                     "pipeline.DepthStencilState",
-                    "pipeline.RenderPipeline",
                     "textures.FilterMode",
                     "textures.GpuTexture",
                     "textures.GpuTextureView",
-                    "vertex.VertexFormat",
                 )
                 move(
                     "systems.RenderPass" to "commands.RenderPass",
@@ -160,17 +165,18 @@ stonecutter parameters {
         }
 
         string(current.parsed > "26.3") {
-            replace("override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, f: Float)", "override fun extractRenderState(graphics: GuiGraphicsExtractor)")
-            replace("super.extractRenderState(graphics, mouseX, mouseY, f)", "super.extractRenderState(graphics)")
-            replace("override fun extract(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int)", "override fun extract(graphics: GuiGraphicsExtractor)")
-            replace("override fun extractBackground(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float)", "override fun extractBackground(graphics: GuiGraphicsExtractor)")
-            replace("super.extractBackground(graphics, mouseX, mouseY, partialTick)", "super.extractBackground(graphics)")
+            replace("override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float)", "override fun extractRenderState(graphics: GuiGraphicsExtractor/*, mouseX, mouseY, partialTick*/)")
+            replace("super.extractRenderState(graphics, mouseX, mouseY, partialTick)", "super.extractRenderState(graphics/*, mouseX, mouseY, partialTick*/)")
+            replace("override fun extract(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int)", "override fun extract(graphics: GuiGraphicsExtractor/*, mouseX, mouseY*/)")
+            replace("override fun extract(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTicks: Float)", "override fun extract(graphics: GuiGraphicsExtractor/*, mouseX, mouseY, partialTicks*/)")
+            replace("override fun extractBackground(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float)", "override fun extractBackground(graphics: GuiGraphicsExtractor/*, mouseX, mouseY, partialTick*/)")
+            replace("super.extractBackground(graphics, mouseX, mouseY, partialTick)", "super.extractBackground(graphics/*, mouseX, mouseY, partialTick*/)")
+            replace("override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float)", "override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor/*, mouseX, mouseY, partialTick*/)")
 
-
-            replace("override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float)", "override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor)")
+            replace("/*graphics.*/mouseX", "graphics.mouseX()")
+            replace("/*graphics.*/mouseY", "graphics.mouseY()")
 
             move("$minecraft.client.renderer.RenderPipelines", "$minecraft.client.renderer.pipeline.RenderPipelines")
-            move("com.mojang.renderpearl.api.pipeline.RenderPipeline", "com.mojang.blaze3d.pipeline.RenderPipeline")
         }
     }
 }

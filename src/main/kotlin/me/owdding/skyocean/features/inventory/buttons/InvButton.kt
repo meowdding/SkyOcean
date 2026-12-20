@@ -48,11 +48,12 @@ class InvButton(
         graphics.item(button.itemStack, itemX, itemY)
     }
 
-    override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor) {
+    override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor/*, mouseX, mouseY, partialTick*/) {
         this.isHovered = graphics.containsPointInScissor(graphics.mouseX(), graphics.mouseY()) && isMouseOver(graphics.mouseX().toDouble(), graphics.mouseX().toDouble())
         this.highlight = screen.title.stripped.trim().matches(button.regex) || (screen is ButtonConfigScreen && screen.selectedButtonIndex == this.index)
 
         val modifier = if (bottom) 4 else -4
+        //~ if >= 26.4 'isHoveredOrFocused' -> 'isHighlighted'
         if (this.isHighlighted || this.highlight) {
             this.setPosition(baseX, baseY + modifier)
             this.withShape { x, y, width, height -> x >= 0 && x < width && y >= 0 && y < height }

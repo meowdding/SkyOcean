@@ -39,8 +39,6 @@ import me.owdding.skyocean.utils.commands.SkyBlockIdArgument
 import me.owdding.skyocean.utils.commands.VirtualResourceArgument
 import me.owdding.skyocean.utils.extensions.copy
 import me.owdding.skyocean.utils.tags.ItemTagKey
-import net.minecraft.commands.arguments.IdentifierArgument
-import net.minecraft.commands.arguments.ResourceSelectorArgument
 import net.minecraft.core.registries.Registries
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.Identifier
@@ -58,6 +56,9 @@ import tech.thatgravyboat.skyblockapi.utils.text.Text
 import tech.thatgravyboat.skyblockapi.utils.text.TextBuilder.append
 import tech.thatgravyboat.skyblockapi.utils.text.TextColor
 import tech.thatgravyboat.skyblockapi.utils.text.TextStyle.color
+
+//~ if >= 26.4 'ResourceKeyArgument' -> 'ResourceSelectorArgument'
+import net.minecraft.commands.arguments.ResourceSelectorArgument
 
 @Module
 object CustomizeCommand {
@@ -200,8 +201,10 @@ object CustomizeCommand {
                     }
                 }
             }
+            //~ if >= 26.4 'ResourceKeyArgument' -> 'ResourceSelectorArgument.resourceSelector' {
             then("armor_trim material", ResourceSelectorArgument.resourceSelector(Registries.TRIM_MATERIAL)) {
                 thenCallback("pattern", ResourceSelectorArgument.resourceSelector(Registries.TRIM_PATTERN)) {
+                    //~ }
                     val item = mainHandItemOrNull() ?: return@thenCallback
                     val material = getArgument<ResourceKey<TrimMaterial>>("material")!!.get()
                     val pattern = getArgument<ResourceKey<TrimPattern>>("pattern")!!.get()

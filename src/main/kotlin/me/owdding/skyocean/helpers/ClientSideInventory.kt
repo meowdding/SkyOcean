@@ -35,8 +35,8 @@ abstract class ClientSideInventory(val titleComponent: String?, val rows: Int) :
         slots = items.asSlots().toMutableList()
     }
 
-    override fun extractRenderState(graphics: GuiGraphicsExtractor) {
-        super.extractRenderState(graphics)
+    override fun extractRenderState(graphics: GuiGraphicsExtractor/*, mouseX, mouseY, partialTick*/) {
+        super.extractRenderState(graphics/*, mouseX, mouseY, partialTick*/)
         if (titleComponent != null) {
             graphics.drawString(Text.of(titleComponent) { color = TextColor.DARK_GRAY }, this.x + 8, this.y + 6, -1, false)
         }
@@ -53,17 +53,21 @@ abstract class ClientSideInventory(val titleComponent: String?, val rows: Int) :
         }
     }
 
-    override fun extractBackground(guiGraphics: GuiGraphicsExtractor) {
-        super.extractBackground(guiGraphics)
+    override fun extractBackground(graphics: GuiGraphicsExtractor/*, mouseX, mouseY, partialTick*/) {
+        super.extractBackground(
+            graphics,
+            //? if < 26.4
+            //mouseX, mouseY, partialTick
+        )
 
         if (renderBackground) {
-            extractMenuBackground(guiGraphics)
+            extractMenuBackground(graphics)
         }
 
         val textureX = (this.width - backgroundWidth) / 2
         val textureY = (this.height - backgroundHeight) / 2
 
-        guiGraphics.drawTexture(
+        graphics.drawTexture(
             TEXTURE,
             textureX,
             textureY,
@@ -73,7 +77,7 @@ abstract class ClientSideInventory(val titleComponent: String?, val rows: Int) :
             u1 = backgroundWidth / 256f,
             v1 = (this.rows * 18f + 17f) / 256f,
         )
-        guiGraphics.drawTexture(
+        graphics.drawTexture(
             TEXTURE,
             x = textureX, y = textureY + this.rows * 18 + 17,
             width = backgroundWidth, height = 96,

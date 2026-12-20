@@ -32,7 +32,6 @@ import tech.thatgravyboat.skyblockapi.platform.translate
 import tech.thatgravyboat.skyblockapi.utils.extentions.currentInstant
 import tech.thatgravyboat.skyblockapi.utils.regex.component.match
 import tech.thatgravyboat.skyblockapi.utils.text.Text
-import tech.thatgravyboat.skyblockapi.utils.text.TextStyle.color
 import tech.thatgravyboat.skyblockapi.utils.text.TextStyle.hover
 import java.util.concurrent.ThreadLocalRandom
 import kotlin.random.Random
@@ -75,7 +74,7 @@ object MaMowOverlay : SkyOceanOverlay() {
     private val spawnTracker = TickTracker()
     private val soundsTracker = TickTracker()
 
-    override fun extract(graphics: GuiGraphicsExtractor) {
+    override fun extract(graphics: GuiGraphicsExtractor/*, mouseX, mouseY*/) {
         val now = currentInstant()
         val width = McClient.window.guiScaledWidth
         val height = McClient.window.guiScaledHeight

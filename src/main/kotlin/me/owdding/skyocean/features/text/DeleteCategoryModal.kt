@@ -114,8 +114,8 @@ class DeleteCategoryModal(
         FrameLayout.centerInRectangle(this.layout, this.rectangle)
     }
 
-    override fun extractBackground(graphics: GuiGraphicsExtractor) {
-        super.extractBackground(graphics)
+    override fun extractBackground(graphics: GuiGraphicsExtractor/*, mouseX, mouseY, partialTick*/) {
+        super.extractBackground(graphics/*, mouseX, mouseY, partialTick*/)
         this.extractTransparentBackground(graphics)
 
         graphics.blitSprite(

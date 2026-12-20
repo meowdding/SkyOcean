@@ -16,16 +16,20 @@ import me.owdding.skyocean.utils.Utils.resetCursor
 import me.owdding.skyocean.utils.Utils.unaryPlus
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.components.AbstractWidget
-import net.minecraft.client.gui.components.inventory.SlotWidget
 import net.minecraft.client.gui.navigation.ScreenPosition
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.gui.screens.inventory.InventoryScreen
 import net.minecraft.world.inventory.ContainerInput
-import net.minecraft.world.inventory.Slot
 import tech.thatgravyboat.skyblockapi.helpers.McClient
 import tech.thatgravyboat.skyblockapi.helpers.McPlayer
 import tech.thatgravyboat.skyblockapi.utils.extentions.left
 import tech.thatgravyboat.skyblockapi.utils.extentions.top
+
+
+//? if >= 26.4
+import net.minecraft.client.gui.components.inventory.SlotWidget
+//? else
+//import net.minecraft.world.inventory.Slot
 
 class ButtonConfigScreen(val previousScreen: Screen?) : InventoryScreen(McPlayer.self) {
 
@@ -47,7 +51,8 @@ class ButtonConfigScreen(val previousScreen: Screen?) : InventoryScreen(McPlayer
     val resetButton: Button = Widgets.button().withRenderer(WidgetRenderers.text(+"skyocean.inventory.buttons.reset"))
 
     override fun mouseScrolled(mouseX: Double, mouseY: Double, scrollX: Double, scrollY: Double): Boolean = false
-    //~ if >= 26.4 'Slot,' -> 'SlotWidget?'
+
+    //~ if >= 26.4 'Slot,' -> 'SlotWidget?,'
     override fun slotClicked(slot: SlotWidget?, slotId: Int, buttonNum: Int, containerInput: ContainerInput) {
         super.slotClicked(slot, slotId, buttonNum, containerInput)
     }

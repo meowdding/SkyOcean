@@ -20,7 +20,6 @@ import me.owdding.skyocean.utils.extensions.middleLeft
 import me.owdding.skyocean.utils.extensions.middleRight
 import me.owdding.skyocean.utils.extensions.withPadding
 import net.minecraft.client.gui.GuiGraphicsExtractor
-import net.minecraft.client.gui.GuiPipeline
 import net.minecraft.client.gui.components.AbstractWidget
 import net.minecraft.client.gui.layouts.FrameLayout
 import net.minecraft.client.gui.layouts.Layout
@@ -117,8 +116,8 @@ class DeleteCategoryModal(
     }
 
 
-    override fun extractBackground(graphics: GuiGraphicsExtractor) {
-        super.extractBackground(graphics)
+    override fun extractBackground(graphics: GuiGraphicsExtractor/*, mouseX, mouseY, partialTick*/) {
+        super.extractBackground(graphics/*, mouseX, mouseY, partialTick*/)
         this.extractTransparentBackground(graphics)
 
         graphics.blitSprite(
