@@ -67,6 +67,10 @@ object CraftHelperConfig : CategoryKt("crafthelper") {
         translation = "overlay_background"
     }
 
+    var countdown by boolean(false) {
+        translation = "skyocean.config.misc.crafthelper.countdown"
+    }
+
     init {
         separator("transformers")
     }
