@@ -52,7 +52,6 @@ object SkyOcean : MeowddingMod("skyocean") {
     private var apiRepo: Boolean = false
     private var alreadyRepoInit: Boolean = false
 
-
     //~ if >= 26.3 'createLookup' -> 'createWorldLookup'
     val registryLookup: HolderLookup.Provider by lazy { VanillaRegistries.createWorldLookup() }
     val DATAGEN_SELF by lazy { FabricLoader.getInstance().getModContainer("skyocean-datagen").getOrNull() }

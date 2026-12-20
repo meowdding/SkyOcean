@@ -28,6 +28,12 @@
             "value": "me.owdding.skyocean.compat.TextReplacementCompat::replacer",
             "adapter": "kotlin"
         }
+    ],
+    "me.owdding.chroma.codecs": [
+        {
+            "value": "me.owdding.skyocean.compat.ChromaCodecs",
+            "adapter": "kotlin"
+        }
     ]
   },
   "mixins": [
