@@ -1,5 +1,6 @@
 package me.owdding.skyocean.mixins;
 
+import com.llamalad7.mixinextras.sugar.Local;
 import me.owdding.skyocean.features.inventory.buttons.InvButtons;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -14,7 +15,7 @@ public class AbstractContainerScreenMixin {
         method = "extractContents",
         at = @At("TAIL")
     )
-    public void onBackgroundDrawEnd(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+    public void onBackgroundDrawEnd(CallbackInfo ci, @Local(argsOnly = true) GuiGraphicsExtractor graphics) {
         InvButtons.INSTANCE.onScreenBackgroundAfter((AbstractContainerScreen<?>) (Object) this, graphics);
     }
 }

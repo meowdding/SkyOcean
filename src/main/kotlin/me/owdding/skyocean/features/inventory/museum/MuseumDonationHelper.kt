@@ -299,7 +299,7 @@ object MuseumDonationHelper : RecipeView, AbstractItemModifier() {
                 val previous = componentModifier
 
                 componentModifier = { item, list, result ->
-                    previous.invoke(item, list, result)
+                    val _ = previous.invoke(item, list, result)
                     list.add(CommonComponents.EMPTY)
                     list.add(Text.of("Click to set as craft helper items!") { this.color = TextColor.GREEN })
                     Result.modified

@@ -1,10 +1,10 @@
 package me.owdding.skyocean.features.misc.`fun`
 
+import me.owdding.chroma.gradient.textShader
 import me.owdding.ktmodules.Module
 import me.owdding.lib.displays.Displays
 import me.owdding.lib.overlays.Position
 import me.owdding.lib.overlays.Rect
-import me.owdding.lib.rendering.text.textShader
 import me.owdding.skyocean.config.hidden.OverlayPositions
 import me.owdding.skyocean.features.misc.`fun`.animal.modifiers.CatModifier
 import me.owdding.skyocean.utils.RemoteStrings
@@ -75,7 +75,7 @@ object MaMowOverlay : SkyOceanOverlay() {
     private val spawnTracker = TickTracker()
     private val soundsTracker = TickTracker()
 
-    override fun extract(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int) {
+    override fun extract(graphics: GuiGraphicsExtractor) {
         val now = currentInstant()
         val width = McClient.window.guiScaledWidth
         val height = McClient.window.guiScaledHeight
@@ -132,7 +132,8 @@ object MaMowOverlay : SkyOceanOverlay() {
             val sound = cat.soundSet.let {
                 listOf(it.ambientSound, it.begForFoodSound, it.eatSound, it.purrSound, it.purreowSound, it.strayAmbientSound)
             }.random()
-            McClient.playSound(sound.value())
+            //~ if >= 26.4 'sound.' -> 'sound.get().'
+            McClient.playSound(sound.get().value())
         }
     }
 

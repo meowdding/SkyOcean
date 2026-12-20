@@ -7,8 +7,8 @@ import me.owdding.skyocean.utils.Utils.not
 import me.owdding.skyocean.utils.animation.EasingFunctions
 import me.owdding.skyocean.utils.chat.ComponentAnimator
 import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.gui.GuiPipeline
 import net.minecraft.client.gui.screens.Screen
-import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.resources.Identifier
 import net.minecraft.sounds.SoundEvents
 import tech.thatgravyboat.skyblockapi.api.SkyBlockAPI
@@ -96,7 +96,7 @@ class SlotMachineSpinner(
         }
     }
 
-    override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, f: Float) {
+    override fun extractRenderState(graphics: GuiGraphicsExtractor) {
         val elapsedTime = startTime.since()
         val scale = 1.5
 
@@ -134,7 +134,7 @@ class SlotMachineSpinner(
         val scaledSpriteHeight = scaledHeight * 3
 
         graphics.blitSprite(
-            RenderPipelines.GUI_TEXTURED,
+            GuiPipeline.TEXTURED,
             armTexture,
             scaledWidth, // spriteWidth
             scaledSpriteHeight, // spriteHeight
@@ -146,7 +146,7 @@ class SlotMachineSpinner(
             scaledHeight, // height
         )
 
-        super.extractRenderState(graphics, mouseX, mouseY, f)
+        super.extractRenderState(graphics)
     }
 
     private fun GuiGraphicsExtractor.renderSlot(index: Int, scale: Double, elapsedTime: Duration) {

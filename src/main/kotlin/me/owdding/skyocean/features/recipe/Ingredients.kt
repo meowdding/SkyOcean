@@ -111,7 +111,9 @@ data class SkyOceanItemIngredient(override val id: SkyBlockId, override val amou
 enum class CurrencyType(val displayName: Component) {
     COIN(Text.of("Coin") { this.color = TextColor.GOLD }),
     BIT(Text.of("Bit") { this.color = TextColor.AQUA }),
-    COPPER(Text.of("Copper") { this.color = TextColor.RED }),
+    BRASS(Text.of("Brass") { this.color = TextColor.RED }),
+    @Deprecated("Was replaced by brass")
+    COPPER(Text.of("Brass") { this.color = TextColor.RED }),
     FOSSIL_DUST(Text.of("Fossil Dust") { this.color = TextColor.WHITE }),
     BRONZE_MEDAL(Text.of("Bronze Medal") { this.color = TextColor.RED }),
     SILVER_MEDAL(Text.of("Silver Medal") { this.color = TextColor.WHITE }),
@@ -121,6 +123,14 @@ enum class CurrencyType(val displayName: Component) {
     PELT(Text.of("Pelt") { this.color = TextColor.MAGENTA }),
     GEM(Text.of("Gems") { this.color = TextColor.GREEN }),
     CHOCOLATE(Text.of("Chocolate") { this.color = TextColor.GOLD }),
+    ;
+
+    @Suppress("DEPRECATION")
+    fun normalize() = when (this) {
+        COPPER -> BRASS
+        else -> this
+    }
+
 }
 
 @GenerateCodec

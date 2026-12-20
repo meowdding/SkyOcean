@@ -29,9 +29,9 @@ object SlayerConfig : CategoryKt("slayer") {
 
     private fun TypeBuilder.applyRenderChestCondition() {
         //? if renderchest {
-        condition = { true }
+        //condition = { true }
         //?} else {
-        //condition = { false }
+        condition = { false }
         //?}
     }
 }

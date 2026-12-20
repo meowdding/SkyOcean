@@ -20,7 +20,8 @@ object IngredientParser {
         ITEM_LIKE,
     }
 
-    private val currencies = mapOf<CurrencyType, CurrencyInformation>(
+    @Suppress("DEPRECATION")
+    private val currencies = mapOf(
         CurrencyType.COIN to CurrencyInformation("Coins"),
         CurrencyType.BIT to CurrencyInformation("Bits"),
         CurrencyType.COPPER to CurrencyInformation("Copper"),

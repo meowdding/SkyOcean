@@ -25,7 +25,8 @@ object MarkdownChat : MeowddingLogger by SkyOcean.featureLogger() {
     fun tryModify(sequence: FormattedText): FormattedText {
         if (!enabled) return sequence
         try {
-            val string = sequence.string.stripColor()
+            //~ if >= 26.4 '.string.' -> '.getString(Int.MAX_VALUE).'
+            val string = sequence.getString(Int.MAX_VALUE).stripColor()
             val array = Array(string.length) { ZERO }
             findSections(array, 0, string, string.length - 1, 0)
 

@@ -105,14 +105,14 @@ class SelectAmountWidget(private val itemId: SkyBlockId, private val onSubmit: (
         updatePositions()
     }
 
-    override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
+    override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor) {
         updatePositions()
 
         val iconX = this.x
         val iconY = this.y + 20 + 2
         graphics.item(itemId.toItem(), iconX + 2, iconY + 2)
 
-        children.forEach { it.extractRenderState(graphics, mouseX, mouseY, a) }
+        children.forEach { it.extractRenderState(graphics) }
     }
 
     override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean {

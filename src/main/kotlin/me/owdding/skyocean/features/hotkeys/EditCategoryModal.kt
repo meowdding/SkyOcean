@@ -22,12 +22,13 @@ import me.owdding.skyocean.utils.extensions.middleLeft
 import me.owdding.skyocean.utils.extensions.middleRight
 import me.owdding.skyocean.utils.extensions.withPadding
 import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.gui.GuiPipeline
 import net.minecraft.client.gui.components.AbstractWidget
 import net.minecraft.client.gui.layouts.FrameLayout
 import net.minecraft.client.gui.layouts.Layout
 import net.minecraft.client.gui.screens.Screen
-import net.minecraft.client.renderer.RenderPipelines
 import tech.thatgravyboat.skyblockapi.helpers.McPlayer
+import tech.thatgravyboat.skyblockapi.platform.GUI_TEXTURED_PIPELINE
 import tech.thatgravyboat.skyblockapi.utils.text.Text
 import kotlin.math.max
 
@@ -137,12 +138,12 @@ class EditCategoryModal(
         FrameLayout.centerInRectangle(this.layout, this.rectangle)
     }
 
-    override fun extractBackground(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTick)
+    override fun extractBackground(graphics: GuiGraphicsExtractor) {
+        super.extractBackground(graphics)
         this.extractTransparentBackground(graphics)
 
         graphics.blitSprite(
-            RenderPipelines.GUI_TEXTURED,
+            GUI_TEXTURED_PIPELINE,
             id("hotkey/background"),
             this.layout.x, this.layout.y,
             this.layout.width, this.layout.height,

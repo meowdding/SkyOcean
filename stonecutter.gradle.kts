@@ -5,7 +5,7 @@ plugins {
     id("net.fabricmc.fabric-loom") apply false
 }
 
-stonecutter active "26.3"
+stonecutter active "26.4"
 
 stonecutter parameters {
 
@@ -157,6 +157,20 @@ stonecutter parameters {
             }
 
             rename("PipelineRenderer", "PipelineSubmit", "earth.terrarium.olympus.client.pipelines.renderer")
+        }
+
+        string(current.parsed > "26.3") {
+            replace("override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, f: Float)", "override fun extractRenderState(graphics: GuiGraphicsExtractor)")
+            replace("super.extractRenderState(graphics, mouseX, mouseY, f)", "super.extractRenderState(graphics)")
+            replace("override fun extract(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int)", "override fun extract(graphics: GuiGraphicsExtractor)")
+            replace("override fun extractBackground(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float)", "override fun extractBackground(graphics: GuiGraphicsExtractor)")
+            replace("super.extractBackground(graphics, mouseX, mouseY, partialTick)", "super.extractBackground(graphics)")
+
+
+            replace("override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float)", "override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor)")
+
+            move("$minecraft.client.renderer.RenderPipelines", "$minecraft.client.renderer.pipeline.RenderPipelines")
+            move("com.mojang.renderpearl.api.pipeline.RenderPipeline", "com.mojang.blaze3d.pipeline.RenderPipeline")
         }
     }
 }

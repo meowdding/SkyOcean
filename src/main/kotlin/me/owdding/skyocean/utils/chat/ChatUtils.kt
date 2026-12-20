@@ -3,10 +3,10 @@ package me.owdding.skyocean.utils.chat
 import com.mojang.serialization.MapCodec
 import com.teamresourceful.resourcefulconfig.api.client.ResourcefulConfigScreen
 import com.teamresourceful.resourcefulconfig.api.types.info.Translatable
+import me.owdding.chroma.gradient.TextShader
+import me.owdding.chroma.gradient.textShader
+import me.owdding.chroma.gradient.util.GradientShader
 import me.owdding.lib.events.RegisterTextShaderEvent
-import me.owdding.lib.rendering.text.TextShader
-import me.owdding.lib.rendering.text.builtin.GradientTextShader
-import me.owdding.lib.rendering.text.textShader
 import me.owdding.skyocean.SkyOcean.id
 import me.owdding.skyocean.config.CachedValue
 import me.owdding.skyocean.config.Config
@@ -162,7 +162,7 @@ object OceanColors {
     const val HIGHLIGHT = 0xcba6f7
 }
 
-enum class OceanGradients(val colors: List<Int>, private val shader: GradientTextShader = GradientTextShader(colors)) : TextShader by shader, Translatable {
+enum class OceanGradients(val colors: List<Int>, private val shader: GradientShader = GradientShader(colors)) : TextShader by shader, Translatable {
     DEFAULT(0x87CEEB, 0x7FFFD4),
     RAINBOW(0xFF0000, 0xFF7F00, 0xFFFF00, 0x00FF00, 0x0000FF, 0x4B0082, 0x8B00FF),
     BISEXUAL(0xD60270, 0x9B4F96, 0x0038A8),

@@ -102,12 +102,14 @@ class ItemValueScreen(val item: ItemStack) : SkyOceanScreen("Item Value") {
         height: Int,
         refreshCallback: (() -> Unit) -> Unit,
     ): LayoutElement {
-        return LayoutWidget(this).also { it.visible = true }.withStretchToContentSize().asScrollable(
+        //~ if >= 26.4 '.visible' -> '.isVisible'
+        return LayoutWidget(this).also { it.isVisible = true }.withStretchToContentSize().asScrollable(
             width, height,
             {
                 val callback: () -> Unit = {
                     this@asRefreshableScrollable.arrangeElements()
-                    val widget = LayoutWidget(this@asRefreshableScrollable).also { it.visible = true }.withStretchToContentSize()
+                    //~ if >= 26.4 '.visible' -> '.isVisible'
+                    val widget = LayoutWidget(this@asRefreshableScrollable).also { it.isVisible = true }.withStretchToContentSize()
                     this.withSize(width, height)
                         .withContents { contents ->
                             contents.setMinWidth(width - 10)

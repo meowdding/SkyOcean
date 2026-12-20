@@ -35,26 +35,26 @@ abstract class ClientSideInventory(val titleComponent: String?, val rows: Int) :
         slots = items.asSlots().toMutableList()
     }
 
-    override fun extractRenderState(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick)
+    override fun extractRenderState(graphics: GuiGraphicsExtractor) {
+        super.extractRenderState(graphics)
         if (titleComponent != null) {
-            guiGraphics.drawString(Text.of(titleComponent) { color = TextColor.DARK_GRAY }, this.x + 8, this.y + 6, -1, false)
+            graphics.drawString(Text.of(titleComponent) { color = TextColor.DARK_GRAY }, this.x + 8, this.y + 6, -1, false)
         }
         val offsetX = x + 8
         val offsetY = y + 18
-        guiGraphics.translated(offsetX, offsetY) {
+        graphics.translated(offsetX, offsetY) {
             slots.forEach {
-                extractSlot(guiGraphics, it, mouseX - offsetX, mouseY - offsetY)
+                extractSlot(graphics, it, graphics.mouseX() - offsetX, graphics.mouseY() - offsetY)
             }
 
             Slot.playerInventoryAsSlots(rows).forEach {
-                extractSlot(guiGraphics, it, mouseX - offsetX, mouseY - offsetY)
+                extractSlot(graphics, it, graphics.mouseX() - offsetX, graphics.mouseY() - offsetY)
             }
         }
     }
 
-    override fun extractBackground(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
-        super.extractBackground(guiGraphics, mouseX, mouseY, partialTick)
+    override fun extractBackground(guiGraphics: GuiGraphicsExtractor) {
+        super.extractBackground(guiGraphics)
 
         if (renderBackground) {
             extractMenuBackground(guiGraphics)

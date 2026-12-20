@@ -1,10 +1,9 @@
 package me.owdding.skyocean.utils.extensions
 
+import me.owdding.chroma.gradient.textShader
+import me.owdding.chroma.gradient.util.GradientDirection
 import me.owdding.lib.displays.Display
 import me.owdding.lib.displays.withTooltip
-import me.owdding.lib.rendering.text.builtin.GradientTextShader
-import me.owdding.lib.rendering.text.textShader
-import me.owdding.lib.utils.GradientDirection
 import me.owdding.skyocean.utils.Utils.text
 import me.owdding.skyocean.utils.chat.CatppuccinColors
 import me.owdding.skyocean.utils.chat.OceanColors

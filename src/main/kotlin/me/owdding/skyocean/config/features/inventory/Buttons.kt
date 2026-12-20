@@ -70,7 +70,7 @@ class ButtonConfig(
     }
     var command by string(commandName)
     var title by observable(string(titleName)) { _, new ->
-        runCatching {
+        val _ = runCatching {
             this.regex = Regex(new)
         }
     }

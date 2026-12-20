@@ -6,14 +6,15 @@ import me.owdding.skyocean.SkyOcean
 import me.owdding.skyocean.config.features.misc.`fun`.FunConfig
 import me.owdding.skyocean.utils.RemoteStrings
 import me.owdding.lib.utils.strings.StringGroup.Companion.resolve
-import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.client.resources.sounds.SimpleSoundInstance
+import net.minecraft.core.Holder
 import net.minecraft.resources.Identifier
 import net.minecraft.sounds.SoundEvent
 import tech.thatgravyboat.skyblockapi.api.events.base.Subscription
 import tech.thatgravyboat.skyblockapi.api.events.chat.ChatReceivedEvent
 import tech.thatgravyboat.skyblockapi.api.events.render.RenderHudEvent
 import tech.thatgravyboat.skyblockapi.helpers.McClient
+import tech.thatgravyboat.skyblockapi.platform.GUI_TEXTURED_PIPELINE
 import tech.thatgravyboat.skyblockapi.utils.extentions.currentInstant
 import tech.thatgravyboat.skyblockapi.utils.extentions.since
 import kotlin.time.Instant
@@ -42,7 +43,8 @@ object Timber {
 
         val soundId = sound ?: return
         val instance = SimpleSoundInstance.forUI(
-            SoundEvent.createVariableRangeEvent(soundId),
+            //~ if >= 26.4 '(SoundEvent.' -> 'Holder.direct(SoundEvent.'
+            Holder.direct(SoundEvent.createVariableRangeEvent(soundId)),
             1f,
             1f,
         )
@@ -63,7 +65,7 @@ object Timber {
             else -> 1.0f - (time - 400).coerceAtLeast(0) / 300f
         }
         if (opacity > 0.0f) {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, texture, 0, 0, graphics.guiWidth(), graphics.guiHeight(), opacity)
+            graphics.blitSprite(GUI_TEXTURED_PIPELINE, texture, 0, 0, graphics.guiWidth(), graphics.guiHeight(), opacity)
         }
     }
 }

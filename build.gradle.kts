@@ -58,7 +58,7 @@ tasks.withType<KotlinCompile>().configureEach {
     compilerOptions.allWarningsAsErrors = true
     compilerOptions.freeCompilerArgs.addAll(
         "-Xcontext-sensitive-resolution",
-        "-Xnullability-annotations=@org.jspecify.annotations:warn"
+        "-Xnullability-annotations=@org.jspecify.annotations:ignore"
     )
 }
 

@@ -70,7 +70,7 @@ data class ArmorTrim(
 
 object CustomItemDataComponents {
     val registry = mutableMapOf<Identifier, CustomItemComponent<*>>()
-    val COMPONENT_CODEC: Codec<CustomItemComponent<*>> = Identifier.CODEC.xmap({ registry[it] }, { it.id })
+    val COMPONENT_CODEC: Codec<CustomItemComponent<*>> = Identifier.CODEC.xmap({ registry[it] }, { it!!.id })
 
     @IncludedCodec(named = "custom_item_component_map")
     val COMPONENT_MAP_CODEC: Codec<MutableMap<CustomItemComponent<*>, Any>> = LenientDispatchedMapCodec(

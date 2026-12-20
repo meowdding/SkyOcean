@@ -1,6 +1,7 @@
 package me.owdding.skyocean.mixins;
 
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+//? if < 26.4 *it now uses a normal edit box* {
+/*import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import me.owdding.skyocean.features.text.TextReplacements;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -19,3 +20,4 @@ public class AbstractSignEditScreenMixin {
 
 
 }
+*///? }

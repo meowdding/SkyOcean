@@ -20,7 +20,7 @@ object SackNotification {
         if (!ChatConfig.enableSackNotification) return
 
         val amount = event.changedItems.filter { it.diff > 0 }.map {
-            SkyBlockItemsRepo.getItemStackOrDefault(it.item).hoverName.stripped to it.diff
+            SkyBlockItemsRepo.getItemStackOrDefault(it.id.skyblockId).hoverName.stripped to it.diff // todo check
         }.filter { it.first in ChatConfig.sackNotificationItems }
         if (amount.isEmpty()) return
 

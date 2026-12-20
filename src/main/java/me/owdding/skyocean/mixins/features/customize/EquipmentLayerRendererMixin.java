@@ -23,7 +23,8 @@ import org.spongepowered.asm.mixin.injection.At;
 public class EquipmentLayerRendererMixin {
 
     @WrapOperation(
-        method = "renderLayers(Lnet/minecraft/client/resources/model/EquipmentClientInfo$LayerType;Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lnet/minecraft/world/item/ItemStack;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/resources/Identifier;II)V",
+        //~ if >= 26.4 ')V' -> ')I'
+        method = "renderLayers(Lnet/minecraft/client/resources/model/EquipmentClientInfo$LayerType;Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lnet/minecraft/world/item/ItemStack;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/resources/Identifier;II)I",
         at = @At(
             value = "INVOKE",
             target = "Lnet/minecraft/world/item/ItemStack;get(Lnet/minecraft/core/component/DataComponentType;)Ljava/lang/Object;"
@@ -34,27 +35,41 @@ public class EquipmentLayerRendererMixin {
     }
 
     @WrapMethod(
-        method = "renderLayers(Lnet/minecraft/client/resources/model/EquipmentClientInfo$LayerType;Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lnet/minecraft/world/item/ItemStack;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/resources/Identifier;II)V"
+        //~ if >= 26.4 ')V' -> ')I'
+        method = "renderLayers(Lnet/minecraft/client/resources/model/EquipmentClientInfo$LayerType;Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lnet/minecraft/world/item/ItemStack;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/resources/Identifier;II)I"
     )
-    public void replaceArmorTrim(
-        EquipmentClientInfo.LayerType $$0,
-        ResourceKey<EquipmentAsset> asset,
-        Model<?> $$2,
-        Object $$3,
-        ItemStack stack,
-        PoseStack $$5,
-        SubmitNodeCollector $$6,
-        int $$7,
-        Identifier $$8,
-        int $$9,
-        int $$10,
-        Operation<Void> original
+    //~ if >= 26.4 'void' -> 'int'
+    public int replaceArmorTrim(
+        EquipmentClientInfo.LayerType layerType,
+        ResourceKey<EquipmentAsset> equipmentAssetId,
+        Model<?> model,
+        Object state,
+        ItemStack itemStack,
+        PoseStack poseStack,
+        SubmitNodeCollector submitNodeCollector,
+        int lightCoords,
+        Identifier playerTextureOverride,
+        int outlineColor,
+        int order,
+        //~ if >= 26.4 'Void' -> 'Integer'
+        Operation<Integer> original
     ) {
         var equippable = Optionull.map(
-            CustomItemsHelper.getData(stack, DataComponents.EQUIPPABLE),
+            CustomItemsHelper.getData(itemStack, DataComponents.EQUIPPABLE),
             it -> it.assetId().orElse(null)
         );
-        original.call($$0, equippable != null ? equippable : asset, $$2, $$3, stack, $$5, $$6, $$7, $$8, $$9, $$10);
+        //? if >= 26.4 >>+ 'return'
+        return original.call(layerType,
+            equippable != null ? equippable : equipmentAssetId,
+            model,
+            state,
+            itemStack,
+            poseStack,
+            submitNodeCollector,
+            lightCoords,
+            playerTextureOverride,
+            outlineColor,
+            order);
     }
 
 }

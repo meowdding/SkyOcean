@@ -3,10 +3,10 @@ package me.owdding.skyocean.commands
 import com.mojang.brigadier.arguments.BoolArgumentType
 import com.mojang.brigadier.arguments.IntegerArgumentType
 import com.mojang.brigadier.arguments.StringArgumentType
+import me.owdding.chroma.gradient.textShader
+import me.owdding.chroma.gradient.util.GradientShader
 import me.owdding.ktmodules.Module
-import me.owdding.lib.rendering.text.builtin.GradientTextShader
 import me.owdding.lib.rendering.text.serialization.TagComponentSerialization
-import me.owdding.lib.rendering.text.textShader
 import me.owdding.skyocean.events.RegisterSkyOceanCommandEvent
 import me.owdding.skyocean.features.item.custom.CustomItems
 import me.owdding.skyocean.features.item.custom.CustomItems.getKey
@@ -39,7 +39,8 @@ import me.owdding.skyocean.utils.commands.SkyBlockIdArgument
 import me.owdding.skyocean.utils.commands.VirtualResourceArgument
 import me.owdding.skyocean.utils.extensions.copy
 import me.owdding.skyocean.utils.tags.ItemTagKey
-import net.minecraft.commands.arguments.ResourceKeyArgument
+import net.minecraft.commands.arguments.IdentifierArgument
+import net.minecraft.commands.arguments.ResourceSelectorArgument
 import net.minecraft.core.registries.Registries
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.Identifier
@@ -199,8 +200,8 @@ object CustomizeCommand {
                     }
                 }
             }
-            then("armor_trim material", ResourceKeyArgument(Registries.TRIM_MATERIAL)) {
-                thenCallback("pattern", ResourceKeyArgument(Registries.TRIM_PATTERN)) {
+            then("armor_trim material", ResourceSelectorArgument.resourceSelector(Registries.TRIM_MATERIAL)) {
+                thenCallback("pattern", ResourceSelectorArgument.resourceSelector(Registries.TRIM_PATTERN)) {
                     val item = mainHandItemOrNull() ?: return@thenCallback
                     val material = getArgument<ResourceKey<TrimMaterial>>("material")!!.get()
                     val pattern = getArgument<ResourceKey<TrimPattern>>("pattern")!!.get()
@@ -339,7 +340,7 @@ object CustomizeCommand {
                             if (success) {
                                 text("Successfully set color ") {
                                     append("gradient") {
-                                        this.textShader = GradientTextShader(
+                                        this.textShader = GradientShader(
                                             colors.copy().apply {
                                                 addLast(first())
                                             },

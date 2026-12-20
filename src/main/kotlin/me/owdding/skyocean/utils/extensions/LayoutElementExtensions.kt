@@ -72,7 +72,8 @@ fun Layout.asScrollableWidget(
 ): LayoutWidget<FrameLayout> {
     this.arrangeElements()
     val widget = LayoutWidget(this).apply {
-        visible = true
+        //~ if >= 26.4 'visible' -> 'isVisible'
+        isVisible = true
         withAutoFocus(false)
     }.withStretchToContentSize()
 
@@ -103,7 +104,8 @@ fun AbstractWidget.asScrollable(
 fun Layout.asScrollable(width: Int, height: Int, init: LayoutWidget<FrameLayout>.() -> Unit = {}, alwaysShowScrollBar: Boolean = false): Layout {
     this.arrangeElements()
     val widget = LayoutWidget(this).apply {
-        visible = true
+        //~ if >= 26.4 'visible' -> 'isVisible'
+        isVisible = true
         withAutoFocus(false)
     }.withStretchToContentSize()
 
@@ -159,7 +161,8 @@ fun LayoutElement.withTexturedBackground(location: String, width: Int = this.wid
 )
 
 fun Layout.asLayoutWidget(init: LayoutWidget<Layout>.() -> Unit = {}) = LayoutWidget(this).apply {
-    visible = true
+    //~ if >= 26.4 'visible' -> 'isVisible'
+    isVisible = true
     withAutoFocus(false)
     init()
 }
