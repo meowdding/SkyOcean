@@ -93,6 +93,4 @@ fun Display.withTextFormattingInfo() = withTooltip {
         append(" ...>")
     }
     add("This also works for the generic gradient.")
-    space()
-    add("Note! To get a gradient that loops perfectly you\n must include the start color at the end again!", TextColor.YELLOW)
 }

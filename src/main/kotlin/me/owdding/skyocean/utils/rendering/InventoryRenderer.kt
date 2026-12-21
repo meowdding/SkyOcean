@@ -26,6 +26,7 @@ object InventoryRenderer {
         .withPrimitiveTopology(PrimitiveTopology.QUADS)
         .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
         .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
+        .withVertexShader("core/position_tex_color")
         //? }
 
         .withLocation(SkyOcean.id("inventory"))
@@ -49,6 +50,7 @@ object InventoryRenderer {
         .withPrimitiveTopology(PrimitiveTopology.QUADS)
         .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
         .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
+        .withVertexShader("core/position_tex_color")
         //? }
 
         .withLocation(SkyOcean.id("mono_inventory"))

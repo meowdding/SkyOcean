@@ -7,7 +7,7 @@ import me.owdding.skyocean.utils.chat.OceanGradients
 import net.minecraft.resources.Identifier
 import net.minecraft.util.ExtraCodecs
 
-object ChromaCodecs : ChromaCodecEntrypoint{
+object SkyOceanChromaCodecs : ChromaCodecEntrypoint{
     override fun registerTextShaderCodecs(idMapper: ExtraCodecs.LateBoundIdMapper<Identifier, MapCodec<out TextShader>>) {
         idMapper.put(OceanGradients.ID, OceanGradients.CODEC)
     }

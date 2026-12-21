@@ -31,7 +31,7 @@
     ],
     "me.owdding.chroma.codecs": [
         {
-            "value": "me.owdding.skyocean.compat.ChromaCodecs",
+            "value": "me.owdding.skyocean.compat.SkyOceanChromaCodecs",
             "adapter": "kotlin"
         }
     ]

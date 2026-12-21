@@ -343,11 +343,7 @@ object CustomizeCommand {
                             if (success) {
                                 text("Successfully set color ") {
                                     append("gradient") {
-                                        this.textShader = GradientShader(
-                                            colors.copy().apply {
-                                                addLast(first())
-                                            },
-                                        )
+                                        this.textShader = GradientShader(colors.copy())
                                     }
                                     append("!")
                                 }.sendWithPrefix()
