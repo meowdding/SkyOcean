@@ -18,8 +18,6 @@ import net.minecraft.world.phys.Vec3
 import tech.thatgravyboat.skyblockapi.api.events.base.Subscription
 import tech.thatgravyboat.skyblockapi.api.events.base.predicates.OnlyOnSkyBlock
 import tech.thatgravyboat.skyblockapi.api.events.render.RenderWorldEvent
-import tech.thatgravyboat.skyblockapi.api.location.LocationAPI
-import tech.thatgravyboat.skyblockapi.api.location.SkyBlockIsland
 import tech.thatgravyboat.skyblockapi.helpers.McClient
 import tech.thatgravyboat.skyblockapi.helpers.McLevel
 import tech.thatgravyboat.skyblockapi.helpers.McPlayer
@@ -43,17 +41,11 @@ object WormholeFeatures {
 
     fun shouldHideParticles() = isEnabled() && WormholeFeaturesConfig.hideParticles
 
-    fun maxWormholeHeight(height: Float): Float = when (LocationAPI.island) {
-        // the lowest depth below that height is potentially 4 but above that a depth of 4 does not happen and a cylinder with that height can be seen through lower parts of the terrain
-        SkyBlockIsland.LOTUS_ATOLL if (height > 71f) -> 2f
-        else -> 4f
-    }
-
-    fun yMatcher(y: Float): Float {
+    fun yMatcher(y: Float, depth: Int): Float {
         if (!WormholeFeaturesConfig.circleMatchesPlayerY) return y
         val playerPos: Vec3 = McPlayer.self?.getPosition(0f) ?: return y
         val fluidAtPlayer = McLevel[playerPos.toBlockPos()].fluidState.type
-        return if (playerPos.y <= y && (playerPos.y - y) >= maxWormholeHeight(y).unaryMinus() && validLiquids.contains(fluidAtPlayer)) playerPos.y.toFloat() + 0.01f
+        return if (playerPos.y <= y && (playerPos.y - y) >= depth.unaryMinus() && validLiquids.contains(fluidAtPlayer)) playerPos.y.toFloat() + 0.01f
         else y
     }
 
@@ -62,13 +54,14 @@ object WormholeFeatures {
     private fun onRenderWorldEvent(event: RenderWorldEvent.CollectSubmits) {
         if (!isEnabled()) return
 
-        WormholeAPI.wormholes.forEach { (pos, radius) ->
+        WormholeAPI.wormholes.forEach { (pos, radius, depth) ->
             val radius = radius?.toFloat() ?: return@forEach
             val pos = pos ?: return@forEach
+            val depth = depth ?: return@forEach
 
             if (WormholeFeaturesConfig.circleOutline) {
                 event.renderCylinder(
-                    pos.x, yMatcher(pos.y), pos.z,
+                    pos.x, yMatcher(pos.y, depth), pos.z,
                     radius,
                     0.1f,
                     ARGB.color(WormholeFeaturesConfig.outlineTransparency, WormholeFeaturesConfig.color),
@@ -77,18 +70,17 @@ object WormholeFeatures {
 
             if (WormholeFeaturesConfig.circleSurface) {
                 event.renderCircle(
-                    pos.x, yMatcher(pos.y), pos.z,
+                    pos.x, yMatcher(pos.y, depth), pos.z,
                     radius,
                     ARGB.color(WormholeFeaturesConfig.surfaceTransparency, WormholeFeaturesConfig.color),
                 )
             }
 
             if (WormholeFeaturesConfig.circleColumn) {
-                val cylinderHeight = maxWormholeHeight(pos.y)
                 event.renderCylinder(
-                    pos.x, pos.y - cylinderHeight, pos.z,
+                    pos.x, pos.y - depth, pos.z,
                     radius,
-                    cylinderHeight,
+                    depth.toFloat(),
                     ARGB.color(WormholeFeaturesConfig.columnTransparency, WormholeFeaturesConfig.color),
                 )
             }
