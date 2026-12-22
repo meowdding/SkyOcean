@@ -113,7 +113,9 @@ enum class CurrencyType(val displayName: Component) {
     COIN(Text.of("Coin") { this.color = TextColor.GOLD }),
     BIT(Text.of("Bit") { this.color = TextColor.AQUA }),
     BRASS(Text.of("Brass") { this.color = TextColor.RED }),
-    // FOSSIL_DUST(Text.of("Fossil Essence") { this.color = TextColor.WHITE }),
+    @Deprecated("Was replaced by brass")
+    COPPER(Text.of("Brass") { this.color = TextColor.RED }),
+    //FOSSIL_DUST(Text.of("Fossil Dust") { this.color = TextColor.WHITE }),
     BRONZE_MEDAL(Text.of("Bronze Medal") { this.color = TextColor.RED }),
     SILVER_MEDAL(Text.of("Silver Medal") { this.color = TextColor.WHITE }),
     GOLD_MEDAL(Text.of("Gold Medal") { this.color = TextColor.GOLD }),
@@ -126,6 +128,14 @@ enum class CurrencyType(val displayName: Component) {
     CARNIVAL_POINT(Text.of("Carnival Token") { this.color = TextColor.YELLOW}),
     KERNEL(Text.of("Kernel") { this.color = TextColor.GOLD}),
     // PEST(Text.of("Pest") { this.color = TextColor.DARK_GREEN}),
+    ;
+
+    @Suppress("DEPRECATION")
+    fun normalize() = when (this) {
+        COPPER -> BRASS
+        else -> this
+    }
+
 }
 
 @GenerateCodec

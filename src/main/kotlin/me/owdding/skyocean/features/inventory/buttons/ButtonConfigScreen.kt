@@ -20,11 +20,16 @@ import net.minecraft.client.gui.navigation.ScreenPosition
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.gui.screens.inventory.InventoryScreen
 import net.minecraft.world.inventory.ContainerInput
-import net.minecraft.world.inventory.Slot
 import tech.thatgravyboat.skyblockapi.helpers.McClient
 import tech.thatgravyboat.skyblockapi.helpers.McPlayer
 import tech.thatgravyboat.skyblockapi.utils.extentions.left
 import tech.thatgravyboat.skyblockapi.utils.extentions.top
+
+
+//? if >= 26.4
+import net.minecraft.client.gui.components.inventory.SlotWidget
+//? else
+//import net.minecraft.world.inventory.Slot
 
 class ButtonConfigScreen(val previousScreen: Screen?) : InventoryScreen(McPlayer.self) {
 
@@ -46,18 +51,22 @@ class ButtonConfigScreen(val previousScreen: Screen?) : InventoryScreen(McPlayer
     val resetButton: Button = Widgets.button().withRenderer(WidgetRenderers.text(+"skyocean.inventory.buttons.reset"))
 
     override fun mouseScrolled(mouseX: Double, mouseY: Double, scrollX: Double, scrollY: Double): Boolean = false
-    override fun slotClicked(slot: Slot, slotId: Int, buttonNum: Int, containerInput: ContainerInput) {
+
+    //~ if >= 26.4 'Slot,' -> 'SlotWidget?,'
+    override fun slotClicked(slot: SlotWidget?, slotId: Int, buttonNum: Int, containerInput: ContainerInput) {
         super.slotClicked(slot, slotId, buttonNum, containerInput)
     }
 
-    override fun extractSlots(guiGraphics: GuiGraphicsExtractor, i: Int, j: Int) {}
+    //~ if >= 26.4 ', i: Int, j: Int)' -> ')'
+    override fun extractSlots(guiGraphics: GuiGraphicsExtractor) {}
     override fun onRecipeBookButtonClick() {}
 
     // Crazy workaround, why the fuck is the whole inventory tied to the recipe book holy shit
     override fun getRecipeBookButtonPosition(): ScreenPosition = ScreenPosition(1000, 1000)
     override fun showsActiveEffects(): Boolean = false
 
-    override fun extractTooltip(guiGraphics: GuiGraphicsExtractor, x: Int, y: Int) {}
+    //? if < 26.4
+    //override fun extractTooltip(guiGraphics: GuiGraphicsExtractor, x: Int, y: Int) {}
 
     fun refresh(selectedButtonIndex: Int) {
         itemWidget.resetCursor()

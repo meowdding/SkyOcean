@@ -1,6 +1,7 @@
 package me.owdding.skyocean.utils.nbs
 
 import net.minecraft.client.resources.sounds.SimpleSoundInstance
+import net.minecraft.core.Holder
 import net.minecraft.sounds.SoundEvent
 import net.minecraft.sounds.SoundEvents
 import tech.thatgravyboat.skyblockapi.helpers.McClient
@@ -80,7 +81,8 @@ class NBSPlayer(private val song: NoteBlockSong) {
             val pitch = getPitch(instrument)
 
             McClient.runNextTick {
-                McClient.self.soundManager.play(SimpleSoundInstance.forUI(soundEvent, pitch, volume))
+                //~ if >= 26.4 'soundEvent' -> 'Holder.direct(soundEvent)'
+                McClient.self.soundManager.play(SimpleSoundInstance.forUI(Holder.direct(soundEvent), pitch, volume))
             }
         }
 

@@ -22,7 +22,7 @@ data class ItemTracker(val sources: Iterable<ItemSources> = ItemSources.entries)
     val currencies = mutableMapOf<CurrencyType, Number>(
         CurrencyType.COIN to (CurrencyAPI.bank + CurrencyAPI.purse).floor(),
         CurrencyType.BIT to CurrencyAPI.bits,
-        CurrencyType.BRASS to CurrencyAPI.copper,
+        CurrencyType.BRASS to CurrencyAPI.brass,
         // CurrencyType.FOSSIL_DUST to 0,
         CurrencyType.BRONZE_MEDAL to FarmhouseAPI.bronzeMedals,
         CurrencyType.SILVER_MEDAL to FarmhouseAPI.silverMedals,
@@ -62,6 +62,7 @@ data class ItemTracker(val sources: Iterable<ItemSources> = ItemSources.entries)
     }
 
     fun takeCurrency(amount: Int, currency: CurrencyType): Int {
+        val currency = currency.normalize()
         val amountPresent = currencies.getOrDefault(currency, 0)
         val min = min(amount, amountPresent)
         currencies[currency] = amountPresent - min

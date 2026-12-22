@@ -27,8 +27,6 @@ import tech.thatgravyboat.skyblockapi.api.events.base.predicates.OnlyOnSkyBlock
 import tech.thatgravyboat.skyblockapi.api.events.base.predicates.TimePassed
 import tech.thatgravyboat.skyblockapi.api.events.render.RenderWorldEvent
 import tech.thatgravyboat.skyblockapi.api.events.time.TickEvent
-import tech.thatgravyboat.skyblockapi.api.location.LocationAPI
-import tech.thatgravyboat.skyblockapi.api.location.SkyBlockIsland
 import tech.thatgravyboat.skyblockapi.helpers.McClient
 import tech.thatgravyboat.skyblockapi.helpers.McLevel
 import tech.thatgravyboat.skyblockapi.helpers.McPlayer
@@ -45,27 +43,21 @@ object HotspotFeatures {
 
     private const val MIN_DISTANCE = 40
 
-    private val validLiquids = listOf<Fluid>(Fluids.WATER, Fluids.LAVA, Fluids.FLOWING_WATER, Fluids.FLOWING_LAVA)
+    private val validLiquids = listOf<Fluid>(
+        Fluids.WATER, Fluids.LAVA,
+        //? if < 26.4 *flowing fluids have been merged into their base*
+        //Fluids.FLOWING_WATER, Fluids.FLOWING_LAVA
+    )
 
     fun isEnabled() = HotspotFeaturesConfig.circleOutline || HotspotFeaturesConfig.circleSurface || HotspotFeaturesConfig.circleColumn
 
     fun shouldHideParticles() = isEnabled() && HotspotFeaturesConfig.hideParticles
 
-    fun maxHotspotHeight(hotspotHeight: Float): Float = when (LocationAPI.island) {
-        SkyBlockIsland.JERRYS_WORKSHOP -> 7f
-        // here to handle that one part of bayou water that goes into a pipe because hotspots can spawn above that
-        SkyBlockIsland.BACKWATER_BAYOU if (hotspotHeight > 85f) -> 7f
-        // the lowest depth possible below that height is 4 but above that a depth of 4 does not happen and a cylinder with that height can be seen through lower parts of the terrain
-        SkyBlockIsland.LOTUS_ATOLL if (hotspotHeight > 71f) -> 2f
-        SkyBlockIsland.TORRHUS_CANYON if (hotspotHeight > 155f) -> 112f
-        else -> 4f // most islands have a depth of 2, 3 or 4 blocks and don't seem to clip through the ceiling in my brief checks
-    }
-
-    fun yMatcher(y: Float): Float {
+    fun yMatcher(y: Float, depth: Int): Float {
         if (!HotspotFeaturesConfig.circleMatchesPlayerY) return y
         val playerPos: Vec3 = McPlayer.self?.getPosition(0f) ?: return y
         val fluidAtPlayer = McLevel[playerPos.toBlockPos()].fluidState.type
-        return if (playerPos.y <= y && (playerPos.y - y) >= maxHotspotHeight(y).unaryMinus() && validLiquids.contains(fluidAtPlayer)) playerPos.y.toFloat() + 0.01f
+        return if (playerPos.y <= y && (playerPos.y - y) >= depth.unaryMinus() && validLiquids.contains(fluidAtPlayer)) playerPos.y.toFloat() + 0.01f
         else y
     }
 
@@ -74,13 +66,14 @@ object HotspotFeatures {
     private fun onRenderWorldEvent(event: RenderWorldEvent.CollectSubmits) {
         if (!isEnabled()) return
 
-        HotspotAPI.hotspots.forEach { (_, type, pos, radius) ->
+        HotspotAPI.hotspots.forEach { (_, type, pos, radius, depth) ->
             val radius = radius?.toFloat() ?: return@forEach
             val pos = pos ?: return@forEach
+            val depth = depth ?: return@forEach
 
             if (HotspotFeaturesConfig.circleOutline) {
                 event.renderCylinder(
-                    pos.x, yMatcher(pos.y), pos.z,
+                    pos.x, yMatcher(pos.y, depth), pos.z,
                     radius,
                     0.1f,
                     ARGB.color(HotspotFeaturesConfig.outlineTransparency, type.color.value),
@@ -89,18 +82,17 @@ object HotspotFeatures {
 
             if (HotspotFeaturesConfig.circleSurface) {
                 event.renderCircle(
-                    pos.x, yMatcher(pos.y), pos.z,
+                    pos.x, yMatcher(pos.y, depth), pos.z,
                     radius,
                     ARGB.color(HotspotFeaturesConfig.surfaceTransparency, type.color.value),
                 )
             }
 
             if (HotspotFeaturesConfig.circleColumn) {
-                val hotspotHeight = maxHotspotHeight(pos.y)
                 event.renderCylinder(
-                    pos.x, pos.y - hotspotHeight, pos.z,
+                    pos.x, pos.y - depth, pos.z,
                     radius,
-                    hotspotHeight,
+                    depth.toFloat(),
                     ARGB.color(HotspotFeaturesConfig.columnTransparency, type.color.value),
                 )
             }

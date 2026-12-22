@@ -35,9 +35,9 @@ import tech.thatgravyboat.skyblockapi.utils.text.TextStyle.url
 object CorpseWaypoint {
 
     private val CODEC = CodecUtils.map(
-        Codec.STRING.xmap({ MineshaftType.fromId(it) }, { it?.id }),
+        Codec.STRING.xmap({ MineshaftType.fromId(it) }, { it!!.id }),
         CodecUtils.map(
-            Codec.STRING.xmap({ v -> MineshaftVariant.entries.find { it.name == v } }, { it?.name }),
+            Codec.STRING.xmap({ v -> MineshaftVariant.entries.find { it.name == v } }, { it!!.name }),
             CodecHelpers.BLOCK_POS_STRING_CODEC.listOf(),
         ),
     ).xmap(

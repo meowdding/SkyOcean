@@ -24,7 +24,8 @@ object MuteTheFuckingStereoPants {
         SoundEvents.NOTE_BLOCK_SNARE.value(),
         SoundEvents.NOTE_BLOCK_HAT.value(),
         SoundEvents.NOTE_BLOCK_BASEDRUM.value(),
-        SoundEvents.GLASS_PLACE,
+        //~ if >= 26.4 'GLASS_PLACE' -> 'GLASS.placeSound()'
+        SoundEvents.GLASS.placeSound(),
     )
 
     private val players = WeakHashMap<Player, Boolean>()

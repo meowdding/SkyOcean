@@ -34,7 +34,7 @@ object InventoryTestScreen : SkyOceanScreen() {
         )
 
 
-        addRenderableOnly(Displays.table(inventories.chunked(2)).centerIn(width, height).asWidget())
+        renderables.add(Displays.table(inventories.chunked(2)).centerIn(width, height).asWidget())
     }
 
 

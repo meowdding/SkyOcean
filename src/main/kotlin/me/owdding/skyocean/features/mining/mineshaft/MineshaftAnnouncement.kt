@@ -29,7 +29,6 @@ import tech.thatgravyboat.skyblockapi.api.events.base.predicates.OnlyIn
 import tech.thatgravyboat.skyblockapi.api.events.chat.ChatReceivedEvent
 import tech.thatgravyboat.skyblockapi.api.events.hypixel.ServerChangeEvent
 import tech.thatgravyboat.skyblockapi.api.events.location.mineshaft.CorpseEvent
-import tech.thatgravyboat.skyblockapi.api.events.location.mineshaft.CorpseSpawnEvent
 import tech.thatgravyboat.skyblockapi.api.events.location.mineshaft.MineshaftEnteredEvent
 import tech.thatgravyboat.skyblockapi.api.events.location.mineshaft.MineshaftFoundEvent
 import tech.thatgravyboat.skyblockapi.api.location.SkyBlockIsland
@@ -102,12 +101,15 @@ object MineshaftAnnouncement {
         if (!MineshaftConfig.shaftAnnouncement) return
         if (lastFound + 60000 < System.currentTimeMillis()) return
 
+        val variantText = " ${MineshaftAPI.mineshaftVariant?.toFormattedName() ?: "Unknown Variant"}".takeUnless {
+            MineshaftAPI.mineshaftType == MineshaftType.LITTLE
+        }
+
         val text = Text.join(
             "Mineshaft Entered",
             ChatUtils.SEPARATOR_COMPONENT,
             Text.of(MineshaftAPI.mineshaftType?.toFormattedName() ?: "Unknown Type", MineshaftAPI.mineshaftType.color()),
-            " ",
-            MineshaftAPI.mineshaftVariant?.toFormattedName() ?: "Unknown Variant",
+            variantText,
             ChatUtils.SEPARATOR_COMPONENT,
             MineshaftAPI.corpses.groupBy { it.type }.toSortedMap(CorpseType::compareTo).map { (type, corpses) ->
                 Text.join(

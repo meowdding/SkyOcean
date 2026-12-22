@@ -297,13 +297,13 @@ object ItemSearchScreen : SkyOceanScreen() {
         focused = widget
     }
 
-    override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, f: Float) {
+    override fun extractRenderState(graphics: GuiGraphicsExtractor/*, mouseX, mouseY, partialTick*/) {
         if (McScreen.self !is ItemSearchScreen) {
             Displays.disableTooltips {
-                super.extractRenderState(graphics, mouseX, mouseY, f)
+                super.extractRenderState(graphics/*, mouseX, mouseY, partialTick*/)
             }
         } else {
-            super.extractRenderState(graphics, mouseX, mouseY, f)
+            super.extractRenderState(graphics/*, mouseX, mouseY, partialTick*/)
         }
     }
 

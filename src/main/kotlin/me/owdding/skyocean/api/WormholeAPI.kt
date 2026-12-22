@@ -1,6 +1,7 @@
 package me.owdding.skyocean.api
 
 import me.owdding.ktmodules.Module
+import me.owdding.lib.extensions.ceil
 import me.owdding.skyocean.events.RegisterSkyOceanCommandEvent
 import me.owdding.skyocean.events.fishing.FishCatchEvent
 import me.owdding.skyocean.events.fishing.WormholeEvent
@@ -8,6 +9,7 @@ import me.owdding.skyocean.features.fishing.WormholeFeatures
 import me.owdding.skyocean.utils.Utils.hasMaxSpeed
 import me.owdding.skyocean.utils.Utils.roundToHalf
 import me.owdding.skyocean.utils.chat.ChatUtils.sendWithPrefix
+import net.minecraft.core.BlockPos
 import net.minecraft.core.particles.ParticleTypes
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket
 import org.joml.Vector3f
@@ -17,10 +19,12 @@ import tech.thatgravyboat.skyblockapi.api.events.base.predicates.OnlyOnSkyBlock
 import tech.thatgravyboat.skyblockapi.api.events.hypixel.ServerChangeEvent
 import tech.thatgravyboat.skyblockapi.api.events.level.PacketReceivedEvent
 import tech.thatgravyboat.skyblockapi.api.location.SkyBlockIsland
+import tech.thatgravyboat.skyblockapi.helpers.McLevel
 import tech.thatgravyboat.skyblockapi.utils.extentions.currentInstant
 import tech.thatgravyboat.skyblockapi.utils.extentions.since
 import tech.thatgravyboat.skyblockapi.utils.text.Text
 import kotlin.math.abs
+import kotlin.math.floor
 import kotlin.math.pow
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
@@ -92,6 +96,8 @@ object WormholeAPI {
             WormholeEvent.Spawn(wormhole).post(SkyBlockAPI.eventBus)
         }
 
+        calcDepth(wormhole)
+
         if (WormholeFeatures.shouldHideParticles()) event.cancel()
     }
 
@@ -112,11 +118,65 @@ object WormholeAPI {
     }
 
     fun inWormholeIsland() = SkyBlockIsland.inAnyIsland(islands)
+
+    private fun BlockPos.isFluid(): Boolean = !McLevel[this].fluidState.isEmpty
+
+    fun calcDepth(wormholeData: WormholeData) {
+        if (wormholeData.depth != null) return
+
+        val pos: Vector3f = wormholeData.pos ?: return
+        val r: Double = wormholeData.radius ?: return
+
+        val centerX = pos.x
+        val centerY = pos.y
+        val centerZ = pos.z
+
+        val blockPosInWormhole: MutableSet<BlockPos> = mutableSetOf()
+
+        val minX = floor(centerX - r).toInt()
+        val minZ = floor(centerZ - r).toInt()
+        val maxX = centerX.toInt()
+        val maxZ = centerZ.toInt()
+
+        for (x in minX..maxX) {
+            for (z in minZ..maxZ) {
+                val distX = centerX - x
+                val distZ = centerZ - z
+
+                if (distX * distX + distZ * distZ <= (r * r) + 1) {
+                    val symX = (centerX - (x - centerX)).toInt()
+                    val symZ = (centerZ - (z - centerZ)).toInt()
+
+                    val y = centerY.ceil()
+
+                    blockPosInWormhole.add(BlockPos(x, y, z))
+                    blockPosInWormhole.add(BlockPos(x, y, symZ))
+                    blockPosInWormhole.add(BlockPos(symX, y, z))
+                    blockPosInWormhole.add(BlockPos(symX, y, symZ))
+                }
+            }
+        }
+
+        var depth = 1
+
+        // in theory the height check could fail early if hypixel ever starts using negative y coordinates but i dont think this matters for now
+        while (depth <= centerY.ceil() && blockPosInWormhole.isNotEmpty()) {
+            blockPosInWormhole.removeAll { pos -> !pos.below(depth).isFluid() }
+            if (blockPosInWormhole.isEmpty()) {
+                wormholeData.depth = depth - 1
+                break
+            }
+            depth++
+        }
+    }
+
+
 }
 
 data class WormholeData(
     var pos: Vector3f? = null,
     var radius: Double? = null,
+    var depth: Int? = null,
     var fishedIn: Boolean = false,
 ) {
     var lastParticleTime: Instant = currentInstant()

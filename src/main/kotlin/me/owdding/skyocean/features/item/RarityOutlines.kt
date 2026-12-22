@@ -2,21 +2,26 @@ package me.owdding.skyocean.features.item
 
 import com.mojang.blaze3d.buffers.Std140Builder
 import com.mojang.blaze3d.buffers.Std140SizeCalculator
+import com.mojang.blaze3d.pipeline.RenderPipeline
 import com.mojang.blaze3d.systems.RenderSystem
+import com.mojang.blaze3d.vertex.DefaultVertexFormat
 import com.mojang.renderpearl.api.buffers.GpuBuffer
 import com.mojang.renderpearl.api.pipeline.BindGroupLayout
 import com.mojang.renderpearl.api.pipeline.BlendFunction
 import com.mojang.renderpearl.api.pipeline.ColorTargetState
-import com.mojang.renderpearl.api.pipeline.RenderPipeline
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology
 import com.mojang.renderpearl.api.pipeline.UniformType
 import me.owdding.ktmodules.Module
 import me.owdding.lib.accessor.RenderPipelineBuilderAccessor
+import me.owdding.lib.extensions.withOverrideLocation
+import me.owdding.lib.utils.MemoizeUtil
 import me.owdding.skyocean.SkyOcean.id
 import me.owdding.skyocean.config.features.inventory.RarityOutlinesConfig
 import me.owdding.skyocean.utils.extensions.getRealRarity
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey
-import net.minecraft.client.renderer.RenderPipelines
+import net.minecraft.client.renderer.BindGroupLayouts
 import net.minecraft.client.renderer.item.ItemStackRenderState
+import net.minecraft.client.renderer.pipeline.RenderPipelines
 import net.minecraft.client.renderer.state.gui.GuiItemRenderState
 import net.minecraft.util.ARGB
 import net.minecraft.util.Util
@@ -26,6 +31,9 @@ import tech.thatgravyboat.skyblockapi.api.datatype.DataTypes
 import tech.thatgravyboat.skyblockapi.api.datatype.getData
 import java.util.OptionalInt
 import java.util.function.BiFunction
+
+//? if >= 26.4
+import net.minecraft.client.gui.GuiPipeline
 
 /*
 Maybe add Leather color as outline color sometime
@@ -39,15 +47,17 @@ object RarityOutlines {
     }
 
     @JvmStatic
-    fun createPipeline(item: GuiItemRenderState, base: RenderPipeline): RenderPipeline {
+    //~ if >= 26.4 'RenderPipeline' -> 'GuiPipeline'
+    fun createPipeline(item: GuiItemRenderState, base: GuiPipeline): GuiPipeline {
         if (!RarityOutlinesConfig.enabled) return base
         val rarity = item.itemStackRenderState().getData(RARITY) ?: return base
         val baseRarity = item.itemStackRenderState().getData(BASE_RARITY).asOptionalInt()
 
-        val pipeline = GUI_TEXTURED_PREMULTIPLIED_ALPHA_OUTLINED.apply(rarity, baseRarity)
+        //~ if >= 26.4 'GUI_TEXTURED_PREMULTIPLIED_ALPHA_OUTLINED.apply' -> 'guiTexturedPremultipliedAlphaOutlined'
+        val pipeline = guiTexturedPremultipliedAlphaOutlined(rarity, baseRarity)
         // pipeline hasn't finished compiling yet
-        //? >= 26.3
-        if (RenderSystem.getCompiledPipelineNullable(pipeline) == null) return base
+        //? if 26.3
+        //if (RenderSystem.getCompiledPipelineNullable(pipeline) == null) return base
 
         return pipeline
     }
@@ -69,7 +79,8 @@ object RarityOutlines {
         .withUniform(Buffer.NAME, UniformType.UNIFORM_BUFFER)
         .build()
 
-    @JvmField
+    //? if < 26.4 {
+    /*@JvmField
     val GUI_TEXTURED_PREMULTIPLIED_ALPHA_OUTLINED: BiFunction<Int, OptionalInt, RenderPipeline> = Util.memoize { color, baseRarity ->
         RenderPipeline.builder(RenderPipelines.GUI_TEXTURED_SNIPPET)
             .withLocation(id("rarity_outlines/$color"))
@@ -88,6 +99,38 @@ object RarityOutlines {
             .withColorTargetState(ColorTargetState(BlendFunction.TRANSLUCENT_PREMULTIPLIED_ALPHA))
             .build()
     }
+    *///? } else {
+
+    val pipelineCache = MemoizeUtil.memoize { pipeline: RenderPipeline -> GuiPipeline.of { pipeline } }
+    fun guiTexturedPremultipliedAlphaOutlined(color: Int, baseRarity: OptionalInt): GuiPipeline {
+        return pipelineCache(RenderPipelines.dynamicPipeline(color to baseRarity, "meowdding/skyocean/rarity-outlines") { [color, baseRarity] ->
+            RenderPipelines.finishDynamicPipeline(
+                RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
+
+                    // gui textured things
+                    .withBindGroupLayout(BindGroupLayouts.PROJECTION)
+                    .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+                    .withColorTargetState(ColorTargetState(BlendFunction.TRANSLUCENT))
+                    .withPrimitiveTopology(PrimitiveTopology.QUADS)
+                    .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
+                    .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
+
+                    .withOverrideLocation(id("rarity_outlines/$color"))
+                    .withVertexShader(id("core/rarity_outlines"))
+                    .withFragmentShader(id("core/rarity_outlines"))
+                    .withShaderDefineColor("RARITY_COLOR", color)
+                    .apply {
+                        if (baseRarity.isPresent) {
+                            withShaderDefine("IS_RARITY_UPGRADE").withShaderDefineColor("BASE_RARITY_COLOR", baseRarity.asInt)
+                        }
+                    }
+                    .withBindGroupLayout(RARITY_BIND_GROUP)
+                    .withColorTargetState(ColorTargetState(BlendFunction.TRANSLUCENT_PREMULTIPLIED_ALPHA)),
+                "skyocean/rarity_outlines", false, null
+            ) {}
+        })
+    }
+    //? }
 
     @JvmField
     val RARITY: RenderStateDataKey<Int> = RenderStateDataKey.create { id("rarity").toString() }

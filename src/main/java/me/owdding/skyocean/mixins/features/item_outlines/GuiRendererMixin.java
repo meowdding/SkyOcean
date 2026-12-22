@@ -3,7 +3,6 @@ package me.owdding.skyocean.mixins.features.item_outlines;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import me.owdding.skyocean.features.item.RarityOutlines;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.GuiItemAtlas;
@@ -19,6 +18,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import tech.thatgravyboat.skyblockapi.helpers.McClient;
 
+//? if >= 26.4
+import net.minecraft.client.gui.GuiPipeline;
+//? else
+//import com.mojang.blaze3d.pipeline.RenderPipeline;
+
 import java.util.Set;
 
 @Mixin(GuiRenderer.class)
@@ -32,7 +36,8 @@ public class GuiRendererMixin {
         )
     )
     private BlitRenderState modify(
-        RenderPipeline pipeline,
+        //~ if >= 26.4 'RenderPipeline' -> 'GuiPipeline'
+        GuiPipeline pipeline,
         TextureSetup textureSetup,
         Matrix3x2fc pose,
         int x0,

@@ -67,6 +67,10 @@ object CraftHelperConfig : CategoryKt("crafthelper") {
         translation = "overlay_background"
     }
 
+    var countdown by boolean(false) {
+        translation = "countdown"
+    }
+
     init {
         separator("transformers")
     }

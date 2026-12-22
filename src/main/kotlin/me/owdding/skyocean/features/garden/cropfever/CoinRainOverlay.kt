@@ -75,7 +75,7 @@ object CoinRainOverlay : SkyOceanOverlay() {
 
     private val coinRainItems by lazy { levelBound { coinRainBlueprints.map { it.create() } } }
 
-    override fun extract(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int) {
+    override fun extract(graphics: GuiGraphicsExtractor/*, mouseX, mouseY*/) {
         val now = currentInstant()
         val width = McClient.window.guiScaledWidth
         val height = McClient.window.guiScaledHeight

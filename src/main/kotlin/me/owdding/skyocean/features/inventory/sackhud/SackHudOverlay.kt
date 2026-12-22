@@ -57,7 +57,7 @@ object SackHudOverlay : SkyOceanOverlay() {
         }
     }
 
-    override fun extract(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTicks: Float) {
+    override fun extract(graphics: GuiGraphicsExtractor/*, mouseX, mouseY*/) {
         if (background) {
             graphics.drawSprite(OceanTextures.overlayBackground, 0, 0, bounds.first, bounds.second)
         }

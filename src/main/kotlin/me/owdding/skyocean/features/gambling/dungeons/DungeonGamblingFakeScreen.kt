@@ -20,7 +20,7 @@ class DungeonGamblingFakeScreen(
         DungeonGamblingRenderer.init(floor, chest)
     }
 
-    override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTicks: Float) {
+    override fun extractRenderState(graphics: GuiGraphicsExtractor/*, mouseX, mouseY, partialTick*/) {
         DungeonGamblingRenderer.extract(graphics)
     }
 
