@@ -32,6 +32,7 @@ import tech.thatgravyboat.repolib.api.recipes.ingredient.AttributeIngredient as 
 import tech.thatgravyboat.repolib.api.recipes.ingredient.EnchantmentIngredient as RepoEnchantmentIngredient
 import tech.thatgravyboat.repolib.api.recipes.ingredient.ItemIngredient as RepoItemIngredient
 import tech.thatgravyboat.repolib.api.recipes.ingredient.PetIngredient as RepoPetIngredient
+import tech.thatgravyboat.repolib.api.recipes.ingredient.CurrencyIngredient as RepoCurrencyIngredient
 
 @GenerateDispatchCodec(Ingredient::class)
 enum class IngredientType(override val type: KClass<out Ingredient>) : DispatchHelper<Ingredient> {
@@ -76,7 +77,7 @@ data class CustomRecipeIngredient(val parents: List<Ingredient>, val name: Compo
     private val uuid = UuidKey(Uuid.random())
     override fun withAmount(amount: Int): Ingredient = this
     override val skyblockId: String = "bedrock"
-    override val id: SkyBlockId = SkyBlockId.item("bedrock")
+    override val id: SkyBlockId = SkyBlockId.item(skyblockId)
     override val item: ItemStack
         get() = ItemBuilder(Items.PAPER) {
             set(
@@ -114,7 +115,7 @@ enum class CurrencyType(val displayName: Component) {
     BRASS(Text.of("Brass") { this.color = TextColor.RED }),
     @Deprecated("Was replaced by brass")
     COPPER(Text.of("Brass") { this.color = TextColor.RED }),
-    FOSSIL_DUST(Text.of("Fossil Dust") { this.color = TextColor.WHITE }),
+    //FOSSIL_DUST(Text.of("Fossil Dust") { this.color = TextColor.WHITE }),
     BRONZE_MEDAL(Text.of("Bronze Medal") { this.color = TextColor.RED }),
     SILVER_MEDAL(Text.of("Silver Medal") { this.color = TextColor.WHITE }),
     GOLD_MEDAL(Text.of("Gold Medal") { this.color = TextColor.GOLD }),
@@ -123,6 +124,10 @@ enum class CurrencyType(val displayName: Component) {
     PELT(Text.of("Pelt") { this.color = TextColor.MAGENTA }),
     GEM(Text.of("Gems") { this.color = TextColor.GREEN }),
     CHOCOLATE(Text.of("Chocolate") { this.color = TextColor.GOLD }),
+    // BINGO_POINT(Text.of("Bingo Point") { this.color = TextColor.GOLD}),
+    CARNIVAL_POINT(Text.of("Carnival Token") { this.color = TextColor.YELLOW}),
+    KERNEL(Text.of("Kernel") { this.color = TextColor.GOLD}),
+    // PEST(Text.of("Pest") { this.color = TextColor.DARK_GREEN}),
     ;
 
     @Suppress("DEPRECATION")
@@ -134,10 +139,17 @@ enum class CurrencyType(val displayName: Component) {
 }
 
 @GenerateCodec
-data class CurrencyIngredient(override val amount: Int, val currency: CurrencyType) : Ingredient {
+data class CurrencyIngredient(override val amount: Int, val currency: CurrencyType) : ItemLikeIngredient {
     override fun withAmount(amount: Int): Ingredient = CurrencyIngredient(amount, currency)
     val displayName: Component get() = currency.displayName
     override val type: IngredientType = IngredientType.CURRENCY
+    override val skyblockId: String = "ocean:${currency.name.lowercase()}"
+    override val id: SkyBlockId = SkyBlockId.unsafe(skyblockId)
+    override val item: ItemStack
+        get() = ItemBuilder(Items.PAPER) {
+            name(displayName)
+        }
+    override val itemName: Component get() = item.hoverName
 
     companion object {
         fun coins(amount: Int) = CurrencyIngredient(amount, CurrencyType.COIN)
@@ -145,8 +157,8 @@ data class CurrencyIngredient(override val amount: Int, val currency: CurrencyTy
 }
 
 fun Ingredient.serialize(): String = when (this) {
-    is ItemLikeIngredient -> this.id.id
     is CurrencyIngredient -> "ocean:${currency.name.lowercase()}"
+    is ItemLikeIngredient -> this.id.id
     else -> throw UnsupportedOperationException("Can't serialize $this")
 }
 
@@ -157,13 +169,12 @@ fun Iterable<Ingredient>.mergeSameTypes(): Iterable<Ingredient> = this.groupBy {
 
 
 fun CraftingIngredient.toSkyOceanIngredient(): Ingredient? {
-    val id = this.id() ?: return null
-
     return when (this) {
-        is RepoItemIngredient -> SkyOceanItemIngredient(SkyBlockId.item(id), this.count())
-        is RepoPetIngredient -> SkyOceanItemIngredient(SkyBlockId.pet(id, this.tier()), this.count())
-        is RepoEnchantmentIngredient -> SkyOceanItemIngredient(SkyBlockId.enchantment(id, this.level()), this.count())
-        is RepoAttributeIngredient -> SkyOceanItemIngredient(SkyBlockId.attribute(id), this.count())
+        is RepoItemIngredient -> SkyOceanItemIngredient(SkyBlockId.item(this.id()), this.count())
+        is RepoPetIngredient -> SkyOceanItemIngredient(SkyBlockId.pet(this.id(), this.tier()), this.count())
+        is RepoEnchantmentIngredient -> SkyOceanItemIngredient(SkyBlockId.enchantment(this.id(), this.level()), this.count())
+        is RepoAttributeIngredient -> SkyOceanItemIngredient(SkyBlockId.attribute(this.id()), this.count())
+        is RepoCurrencyIngredient -> CurrencyIngredient(this.count(), CurrencyType.entries.firstOrNull { it.name == this.currency() } ?: return null)
         else -> null
     }
 }
