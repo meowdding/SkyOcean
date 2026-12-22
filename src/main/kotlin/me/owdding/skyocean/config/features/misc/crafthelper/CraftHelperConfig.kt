@@ -68,7 +68,7 @@ object CraftHelperConfig : CategoryKt("crafthelper") {
     }
 
     var countdown by boolean(false) {
-        translation = "skyocean.config.misc.crafthelper.countdown"
+        translation = "countdown"
     }
 
     init {
