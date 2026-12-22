@@ -143,19 +143,10 @@ data class CurrencyIngredient(override val amount: Int, val currency: CurrencyTy
     override fun withAmount(amount: Int): Ingredient = CurrencyIngredient(amount, currency)
     val displayName: Component get() = currency.displayName
     override val type: IngredientType = IngredientType.CURRENCY
-    private val uuid = UuidKey(Uuid.random())
     override val skyblockId: String = "ocean:${currency.name.lowercase()}"
     override val id: SkyBlockId = SkyBlockId.unsafe(skyblockId)
     override val item: ItemStack
         get() = ItemBuilder(Items.PAPER) {
-            set(
-                DataComponents.CUSTOM_DATA,
-                CustomData.of(
-                    compoundTag {
-                        putString("skyocean:static_item", uuid.uuid.toString())
-                    },
-                ),
-            )
             name(displayName)
         }
     override val itemName: Component get() = item.hoverName
