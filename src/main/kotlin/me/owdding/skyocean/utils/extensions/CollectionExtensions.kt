@@ -10,7 +10,7 @@ inline fun <K, V> Iterable<K>.associateWithNotNull(keySelector: (K) -> V?): Map<
 fun <T> MutableList<T>.truncate(size: Int) {
     val toDrop = this.size - size
     if (toDrop <= 0) return
-    this.dropLast(toDrop)
+    val _ = this.dropLast(toDrop)
 }
 
 fun <T> List<T>.copy() = ArrayList(this)

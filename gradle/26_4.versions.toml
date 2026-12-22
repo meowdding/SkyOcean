@@ -1,0 +1,23 @@
+[versions]
+minecraft-range = "26.4.x"
+minecraft = "26.4"
+
+sbapi-mc-version = "26.4"
+fabric-api = "0.169.4+26.4"
+
+resourceful-lib = "7.0.0"
+resourceful-config = "7.0.0"
+olympus = "1.10.0"
+placeholders = "3.3.0+26.4"
+#renderchest = "2.0.0+26.3"
+
+[libraries]
+minecraft = { module = "com.mojang:minecraft", version.ref = "minecraft" }
+
+fabric-api = { module = "net.fabricmc.fabric-api:fabric-api", version.ref = "fabric-api" }
+
+resourceful-lib = { module = "com.teamresourceful.resourcefullib:resourcefullib-fabric-26.4", version.ref = "resourceful-lib" }
+resourceful-config = { module = "com.teamresourceful.resourcefulconfig:resourcefulconfig-fabric-26.4", version.ref = "resourceful-config" }
+olympus = { module = "earth.terrarium.olympus:olympus-fabric-26.4", version.ref = "olympus" }
+placeholders = { module = "eu.pb4:placeholder-api", version.ref = "placeholders" }
+#renderchest = { module = "net.azureaaron:render-chest", version.ref = "renderchest" }

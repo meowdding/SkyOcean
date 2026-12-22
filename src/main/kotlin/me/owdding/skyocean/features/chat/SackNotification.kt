@@ -7,6 +7,7 @@ import me.owdding.skyocean.utils.chat.ChatUtils.sendWithPrefix
 import me.owdding.skyocean.utils.chat.OceanColors
 import tech.thatgravyboat.skyblockapi.api.events.base.Subscription
 import tech.thatgravyboat.skyblockapi.api.events.hypixel.SacksChangeEvent
+import tech.thatgravyboat.skyblockapi.api.remote.api.SimpleItemAPI
 import tech.thatgravyboat.skyblockapi.api.repo.apis.SkyBlockItemsRepo
 import tech.thatgravyboat.skyblockapi.utils.text.Text
 import tech.thatgravyboat.skyblockapi.utils.text.TextProperties.stripped
@@ -20,7 +21,7 @@ object SackNotification {
         if (!ChatConfig.enableSackNotification) return
 
         val amount = event.changedItems.filter { it.diff > 0 }.map {
-            SkyBlockItemsRepo.getItemStackOrDefault(it.item).hoverName.stripped to it.diff
+            SimpleItemAPI.getItemById(it.id).hoverName.stripped to it.diff
         }.filter { it.first in ChatConfig.sackNotificationItems }
         if (amount.isEmpty()) return
 

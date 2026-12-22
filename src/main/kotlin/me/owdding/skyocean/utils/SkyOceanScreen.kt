@@ -39,7 +39,7 @@ abstract class SkyOceanScreen(title: Component = CommonComponents.EMPTY) : Scree
     fun LayoutElement.applyAsRenderable() {
         this.visitWidgets {
             it.isFocused = true
-            this@SkyOceanScreen.addRenderableOnly(it)
+            this@SkyOceanScreen.renderables.add(it)
         }
     }
 

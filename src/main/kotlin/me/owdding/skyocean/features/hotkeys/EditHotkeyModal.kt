@@ -50,8 +50,8 @@ import net.minecraft.client.gui.layouts.Layout
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.input.KeyEvent
 import net.minecraft.client.input.MouseButtonEvent
-import net.minecraft.client.renderer.RenderPipelines
 import tech.thatgravyboat.skyblockapi.helpers.McClient
+import tech.thatgravyboat.skyblockapi.platform.GUI_TEXTURED_PIPELINE
 import tech.thatgravyboat.skyblockapi.utils.extentions.toTitleCase
 import tech.thatgravyboat.skyblockapi.utils.text.Text
 import tech.thatgravyboat.skyblockapi.utils.text.Text.asComponent
@@ -417,12 +417,12 @@ class EditHotkeyModal(
         return super.keyPressed(event)
     }
 
-    override fun extractBackground(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTick)
+    override fun extractBackground(graphics: GuiGraphicsExtractor/*, mouseX, mouseY, partialTick*/) {
+        super.extractBackground(graphics/*, mouseX, mouseY, partialTick*/)
         this.extractTransparentBackground(graphics)
 
         graphics.blitSprite(
-            RenderPipelines.GUI_TEXTURED,
+            GUI_TEXTURED_PIPELINE,
             id("hotkey/background"),
             this.layout.x, this.layout.y,
             this.layout.width, this.layout.height,

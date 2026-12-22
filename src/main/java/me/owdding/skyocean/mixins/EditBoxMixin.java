@@ -12,8 +12,13 @@ import org.spongepowered.asm.mixin.Mixin;
 public class EditBoxMixin {
 
     @WrapMethod(method = "extractWidgetRenderState")
-    private void disableTextReplacements(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a, Operation<Void> original) {
-        TextReplacements.setOverride(TriState.FALSE, () -> original.call(graphics, mouseX, mouseY, a));
+    private void disableTextReplacements(
+        GuiGraphicsExtractor graphics,
+        //? if < 26.4
+        //int mouseX, int mouseY, float a,
+        Operation<Void> original
+    ) {
+        TextReplacements.setOverride(TriState.FALSE, () -> original.call(graphics/*? if < 26.4 >> ')'*//*, mouseX, mouseY, a*/));
     }
 
 }

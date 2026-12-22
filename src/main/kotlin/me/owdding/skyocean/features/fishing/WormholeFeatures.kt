@@ -32,7 +32,11 @@ object WormholeFeatures {
 
     private const val MIN_DISTANCE = 40
 
-    private val validLiquids = listOf<Fluid>(Fluids.WATER, Fluids.LAVA, Fluids.FLOWING_WATER, Fluids.FLOWING_LAVA)
+    private val validLiquids = listOf<Fluid>(
+        Fluids.WATER, Fluids.LAVA,
+        //? if < 26.4 *flowing fluids have been merged into their base*
+        //Fluids.FLOWING_WATER, Fluids.FLOWING_LAVA
+    )
 
     fun isEnabled() =
         WormholeAPI.inWormholeIsland() && (WormholeFeaturesConfig.circleOutline || WormholeFeaturesConfig.circleSurface || WormholeFeaturesConfig.circleColumn)

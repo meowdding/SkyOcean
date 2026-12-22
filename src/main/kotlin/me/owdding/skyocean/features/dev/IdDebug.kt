@@ -24,7 +24,7 @@ object IdDebug {
         }
 
         if (!enable) return
-        block()
+        val _ = block()
     }
 
     @Subscription

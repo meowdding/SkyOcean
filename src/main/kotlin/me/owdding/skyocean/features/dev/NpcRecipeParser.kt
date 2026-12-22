@@ -50,7 +50,7 @@ object NpcRecipeParser {
         }
 
         if (!enable) return
-        block()
+        val _ = block()
     }
 
     @Subscription

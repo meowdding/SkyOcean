@@ -10,11 +10,8 @@ import me.owdding.skyocean.utils.chat.OceanColors
 import net.minecraft.network.chat.MutableComponent
 import tech.thatgravyboat.skyblockapi.api.area.mining.mineshaft.Corpse
 import tech.thatgravyboat.skyblockapi.api.area.mining.mineshaft.CorpseType
-import tech.thatgravyboat.skyblockapi.api.datatype.DataTypes
-import tech.thatgravyboat.skyblockapi.api.datatype.getData
 import tech.thatgravyboat.skyblockapi.api.events.base.Subscription
 import tech.thatgravyboat.skyblockapi.api.events.location.mineshaft.CorpseEvent
-import tech.thatgravyboat.skyblockapi.api.events.location.mineshaft.CorpseSpawnEvent
 import tech.thatgravyboat.skyblockapi.api.profile.items.sacks.SacksAPI
 import tech.thatgravyboat.skyblockapi.api.profile.items.storage.StorageAPI
 import tech.thatgravyboat.skyblockapi.api.remote.api.SkyBlockId.Companion.getSkyBlockId

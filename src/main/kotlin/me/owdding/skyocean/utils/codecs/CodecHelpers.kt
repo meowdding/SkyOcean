@@ -4,8 +4,8 @@ import com.mojang.blaze3d.platform.InputConstants
 import com.mojang.serialization.Codec
 import com.mojang.serialization.MapCodec
 import com.mojang.serialization.codecs.RecordCodecBuilder
+import me.owdding.chroma.ChromaCodecs
 import me.owdding.ktcodecs.IncludedCodec
-import me.owdding.lib.rendering.text.serialization.TextCodecs
 import me.owdding.skyocean.generated.CodecUtils
 import me.owdding.skyocean.generated.SkyOceanCodecs
 import me.owdding.skyocean.utils.PackMetadata
@@ -77,19 +77,19 @@ object CodecHelpers {
         { "${it.x},${it.y},${it.z}" },
     )
 
-    val STYLE_WITH_SHADER_CODEC: MapCodec<Style> = TextCodecs.STYLE_WITH_SHADER_CODEC
+    val STYLE_WITH_SHADER_CODEC: Codec<Style> by lazy { ChromaCodecs.STYLE_WITH_SHADER_CODEC }
 
     @IncludedCodec(named = "customComponentCodec")
-    val CUSTOM_COMPONENT_CODEC: Codec<Component> = TextCodecs.CUSTOM_COMPONENT_CODEC
+    val CUSTOM_COMPONENT_CODEC: Codec<Component> by lazy { ChromaCodecs.COMPONENT_WITH_SHADER_CODEC }
 
-    fun <T, B> pair(t: Codec<T>, b: Codec<B>): Codec<Pair<T, B>> = RecordCodecBuilder.create {
+    fun <T : Any, B : Any> pair(t: Codec<T>, b: Codec<B>): Codec<Pair<T, B>> = RecordCodecBuilder.create {
         it.group(
             t.fieldOf("first").forGetter { it.first },
             b.fieldOf("second").forGetter { it.second },
         ).apply(it, { a, b -> a to b })
     }
 
-    internal inline fun <reified K, reified V> map(): Codec<Map<K, V>> =
+    internal inline fun <reified K : Any, reified V : Any> map(): Codec<Map<K, V>> =
         Codec.unboundedMap(SkyOceanCodecs.getCodec<K>(), SkyOceanCodecs.getCodec<V>())
 
     internal inline fun <reified K, reified V> mutableMap(): Codec<MutableMap<K, V>> =
@@ -100,11 +100,11 @@ object CodecHelpers {
     internal inline fun <reified T> list(): Codec<List<T>> = SkyOceanCodecs.getCodec<T>().listOf()
 
 
-    fun <A> unit(defaultValue: A): Codec<A> = unit { defaultValue }
+    fun <A : Any> unit(defaultValue: A): Codec<A> = unit { defaultValue }
 
-    fun <A> unit(defaultValue: () -> A): Codec<A> = MapCodec.unit<A>(defaultValue).codec()
+    fun <A : Any> unit(defaultValue: () -> A): Codec<A> = MapCodec.unit<A>(defaultValue).codec()
 
-    fun <T> copyOnWriteList(original: Codec<T>): Codec<CopyOnWriteArrayList<T>> = original.listOf().xmap(
+    fun <T: Any> copyOnWriteList(original: Codec<T>): Codec<CopyOnWriteArrayList<T>> = original.listOf().xmap(
         { CopyOnWriteArrayList(it) },
         { it },
     )

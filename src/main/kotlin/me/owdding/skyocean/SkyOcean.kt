@@ -52,7 +52,6 @@ object SkyOcean : MeowddingMod("skyocean") {
     private var apiRepo: Boolean = false
     private var alreadyRepoInit: Boolean = false
 
-
     //~ if >= 26.3 'createLookup' -> 'createWorldLookup'
     val registryLookup: HolderLookup.Provider by lazy { VanillaRegistries.createWorldLookup() }
     val DATAGEN_SELF by lazy { FabricLoader.getInstance().getModContainer("skyocean-datagen").getOrNull() }
@@ -171,7 +170,8 @@ object SkyOcean : MeowddingMod("skyocean") {
     }
 
     override fun <T : Any> getCodec(type: KType): Codec<T> = SkyOceanCodecs.getCodec(type).unsafeCast()
-    @Deprecated("unused") override fun <T : Any> getCodec(clazz: Class<T>): Codec<T> = SkyOceanCodecs.getCodec(clazz).unsafeCast()
+    //? if < 26.4
+    //@Deprecated("unused") override fun <T : Any> getCodec(clazz: Class<T>): Codec<T> = SkyOceanCodecs.getCodec(clazz).unsafeCast()
 
     fun minecraft(path: String): Identifier = Identifier.withDefaultNamespace(path)
     fun olympus(path: String): Identifier = Identifier.fromNamespaceAndPath("olympus", path)

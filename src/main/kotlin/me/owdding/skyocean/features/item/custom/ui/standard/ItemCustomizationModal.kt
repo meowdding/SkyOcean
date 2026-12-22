@@ -207,7 +207,8 @@ class ItemCustomizationModal(val item: ItemStack, parent: Screen?) : Overlay(par
                     WidgetRenderers.sprite(UIConstants.DARK_BUTTON),
                     WidgetRenderer<Button> { graphics, context, _ ->
                         val color = customData?.get(CustomItemDataComponents.COLOR)?.getColor() ?: 0xFFFFFF
-                        val actualColor = if (it.isHoveredOrFocused) ARGB.scaleRGB(color, 2 / 3f) else color
+                        //~ if >= 26.4 'isHoveredOrFocused' -> 'isHighlighted'
+                        val actualColor = if (it.isHighlighted) ARGB.scaleRGB(color, 2 / 3f) else color
                         graphics.fill(context.left, context.top, context.right, context.bottom, ARGB.opaque(actualColor))
                     }.withPadding(2, 2, 4, 2),
                 ),
@@ -245,7 +246,7 @@ class ItemCustomizationModal(val item: ItemStack, parent: Screen?) : Overlay(par
             when (it) {
                 DyeTab.STATIC -> dyeSelectionWidget.setFrameContent(staticDyeSelection)
                 DyeTab.ANIMATED -> dyeSelectionWidget.setFrameContent(animatedDyeSelection)
-                DyeTab.GRADIENT -> {}
+                DyeTab.GRADIENT, null -> {}
             }
         }
         dyeSelectionWidget.setFrameContent(staticDyeSelection)
@@ -497,14 +498,14 @@ class ItemCustomizationModal(val item: ItemStack, parent: Screen?) : Overlay(par
         FrameLayout.centerInRectangle(this.layout!!, this.rectangle)
     }
 
-    override fun extractRenderState(p0: GuiGraphicsExtractor, p1: Int, p2: Int, p3: Float) {
+    override fun extractRenderState(graphics: GuiGraphicsExtractor/*, mouseX, mouseY, partialTick*/) {
         animationManager?.update()
-        super.extractRenderState(p0, p1, p2, p3)
+        super.extractRenderState(graphics/*, mouseX, mouseY, partialTick*/)
     }
 
-    override fun extractBackground(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+    override fun extractBackground(graphics: GuiGraphicsExtractor/*, mouseX, mouseY, partialTick*/) {
         val layout = layout ?: return
-        super.extractBackground(graphics, mouseX, mouseY, partialTick)
+        super.extractBackground(graphics/*, mouseX, mouseY, partialTick*/)
         this.extractTransparentBackground(graphics)
 
         graphics.drawSprite(

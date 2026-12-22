@@ -11,7 +11,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.components.WidgetSprites
 import net.minecraft.client.gui.navigation.ScreenRectangle
 import net.minecraft.client.gui.render.pip.PictureInPictureRenderer
-import net.minecraft.client.gui.screens.inventory.InventoryScreen
 import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.client.renderer.SubmitNodeCollector
 import net.minecraft.client.renderer.item.TrackingItemStackRenderState
@@ -34,6 +33,11 @@ import tech.thatgravyboat.skyblockapi.platform.showTooltip
 import tech.thatgravyboat.skyblockapi.utils.extentions.scissor
 import tech.thatgravyboat.skyblockapi.utils.text.Text
 import java.util.function.Supplier
+
+//? if >= 26.4
+import net.minecraft.client.gui.screens.social.EntityPortraitWidget
+//? else
+//import net.minecraft.client.gui.screens.inventory.InventoryScreen
 
 private const val BUTTON_SIZE = 5
 
@@ -103,7 +107,7 @@ class StyledItemWidget(val stack: ItemStack) : BaseWidget() {
 
     private var isButtonHovered = false
 
-    override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTicks: Float) {
+    override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor/*, mouseX, mouseY, partialTick*/) {
         graphics.drawSprite(UIConstants.MODAL_INSET, x, y, width, height)
 
         if (this.stack.isEmpty) return
@@ -144,7 +148,7 @@ class StyledItemWidget(val stack: ItemStack) : BaseWidget() {
             }
         }
 
-        this.isButtonHovered = isMouseOverButton(mouseX, mouseY)
+        this.isButtonHovered = isMouseOverButton(graphics.mouseX(), graphics.mouseY())
         graphics.drawSprite(leftArrowIcon, buttonX - 1 - 7, buttonY, 7, BUTTON_SIZE)
         graphics.drawSprite(
             autoRotateIcon.get(!this.isAutoRotating, !this.isAutoRotating && this.isButtonHovered),
@@ -155,7 +159,7 @@ class StyledItemWidget(val stack: ItemStack) : BaseWidget() {
         )
         graphics.drawSprite(rightArrowIcon, buttonX + BUTTON_SIZE + 1, buttonY, 7, BUTTON_SIZE)
         if (!this.isAutoRotating && this.isButtonHovered) {
-            graphics.showTooltip(Text.of("Enable Auto Rotate"), mouseX, mouseY)
+            graphics.showTooltip(Text.of("Enable Auto Rotate"), graphics.mouseX(), graphics.mouseY())
         }
     }
 
@@ -192,7 +196,8 @@ private fun renderEntityInInventory(
     overrideCameraAngle: Quaternionf?,
     entity: LivingEntity,
 ) {
-    val renderState = InventoryScreen.extractRenderState(entity)
+    //~ if >= 26.4 'InventoryScreen' -> 'EntityPortraitWidget'
+    val renderState = EntityPortraitWidget.extractRenderState(entity)
     graphics.entity(renderState, scale, translation, rotation, overrideCameraAngle, x0, y0, width, height)
 
 }
