@@ -49,7 +49,7 @@ class InvButton(
     }
 
     override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor/*, mouseX, mouseY, partialTick*/) {
-        this.isHovered = graphics.containsPointInScissor(graphics.mouseX(), graphics.mouseY()) && isMouseOver(graphics.mouseX().toDouble(), graphics.mouseX().toDouble())
+        this.isHovered = graphics.containsPointInScissor(graphics.mouseX(), graphics.mouseY()) && isMouseOver(graphics.mouseX().toDouble(), graphics.mouseY().toDouble())
         this.highlight = screen.title.stripped.trim().matches(button.regex) || (screen is ButtonConfigScreen && screen.selectedButtonIndex == this.index)
 
         val modifier = if (bottom) 4 else -4
