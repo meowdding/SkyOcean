@@ -179,6 +179,7 @@ enum class OceanGradients(val colors: List<Int>, private val shader: GradientSha
     DISABLED(0),
     ;
 
+    override val codec: MapCodec<out TextShader> get() = CODEC
     override val id: Identifier = Identifiers.of("skyocean", "named_gradient")
     val isDisabled = this.colors.size == 1
 
