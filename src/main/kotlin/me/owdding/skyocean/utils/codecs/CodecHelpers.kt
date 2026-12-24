@@ -25,6 +25,8 @@ import net.minecraft.network.chat.contents.TranslatableContents
 import net.minecraft.resources.Identifier
 import net.minecraft.util.ExtraCodecs
 import net.minecraft.world.item.ItemStack
+import tech.thatgravyboat.skyblockapi.api.data.MayorPerk
+import tech.thatgravyboat.skyblockapi.api.data.MayorPerks
 import tech.thatgravyboat.skyblockapi.api.remote.api.SkyBlockId
 import java.util.concurrent.CopyOnWriteArrayList
 
@@ -81,6 +83,9 @@ object CodecHelpers {
 
     @IncludedCodec(named = "customComponentCodec")
     val CUSTOM_COMPONENT_CODEC: Codec<Component> by lazy { ChromaCodecs.COMPONENT_WITH_SHADER_CODEC }
+
+    @IncludedCodec
+    val MAYOR_PERK_CODEC: Codec<MayorPerk> = Codec.STRING.xmap({ MayorPerks.getPerkById(it) }, { it.id })
 
     fun <T : Any, B : Any> pair(t: Codec<T>, b: Codec<B>): Codec<Pair<T, B>> = RecordCodecBuilder.create {
         it.group(
