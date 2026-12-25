@@ -38,6 +38,7 @@ object PerkUpgradeStorage {
         val data = data ?: return
         if (data.hotf[type] == perk) return
         data.hotf[type] = perk
+        save()
     }
 
     fun remove(type: WhisperType) {
