@@ -38,6 +38,7 @@ import net.minecraft.network.chat.Component
 import net.minecraft.util.ARGB
 import tech.thatgravyboat.skyblockapi.api.profile.profile.ProfileAPI
 import tech.thatgravyboat.skyblockapi.api.profile.profile.ProfileType
+import tech.thatgravyboat.skyblockapi.api.remote.RepoRecipeAPI
 import tech.thatgravyboat.skyblockapi.helpers.McClient
 import tech.thatgravyboat.skyblockapi.helpers.McScreen
 import tech.thatgravyboat.skyblockapi.utils.extentions.toFormattedString
@@ -340,7 +341,9 @@ class WidgetBuilder(val includeParentOverride: Boolean? = null, val refreshCallb
     }
 
     context(state: CraftHelperState)
-    fun idOrNull() = (state.ingredient as? SkyOceanItemIngredient)?.skyblockId
+    fun idOrNull() = (state.ingredient as? SkyOceanItemIngredient)?.skyblockId?.let {
+        (if (state.recipeType == CRAFTING) RepoRecipeAPI.getCraftingRecipe(it)?.viewRecipeId else null) ?: it
+    }
 
     context(state: CraftHelperState)
     fun nameOrNull() = (state.ingredient as? SkyOceanItemIngredient)?.itemName
