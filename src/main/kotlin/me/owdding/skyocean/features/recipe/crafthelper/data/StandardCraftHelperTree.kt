@@ -26,4 +26,5 @@ data class NormalCraftHelperRecipe(
     override fun withAmount(amount: Int): CraftHelperRecipe = copy(amount = amount)
     override val inputs: List<Ingredient> get() = listOf(SimpleRecipeApi.getBestRecipe(selectedItem ?: return emptyList())?.output ?: return emptyList())
     override val output: ItemLikeIngredient? get() = SimpleRecipeApi.getBestRecipe(selectedItem ?: return null)?.output
+    override val entriesForAddition: List<Ingredient> = listOfNotNull(output)
 }

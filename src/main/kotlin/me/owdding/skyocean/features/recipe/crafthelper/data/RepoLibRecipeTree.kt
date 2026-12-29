@@ -19,6 +19,8 @@ data class RepoLibRecipeTree(
     @Inline var recipe: RepoApiRecipe,
     override var amount: Int,
 ) : CraftHelperRecipe(CraftHelperRecipeType.REPO_LIB_RECIPE), CraftHelperRecipe.MutableCount, CraftHelperRecipe.MultiplesOf, CraftHelperRecipe.Ingredients {
+
+    constructor(recipe: RepoApiRecipe) : this(recipe, recipe.output?.amount ?: 1)
     override val selectedItem: SkyBlockId? get() = recipe.output?.id
 
     companion object {
@@ -38,4 +40,6 @@ data class RepoLibRecipeTree(
     override val multiples: Int get() = recipe.output?.amount ?: 1
     override val inputs: List<Ingredient> = recipe.inputs
     override val output: ItemLikeIngredient? = recipe.output
+
+    override val entriesForAddition: List<Ingredient> = listOfNotNull(recipe.output)
 }

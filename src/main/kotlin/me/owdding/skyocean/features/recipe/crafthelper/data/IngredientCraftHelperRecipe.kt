@@ -14,8 +14,10 @@ import me.owdding.skyocean.utils.extensions.replaceValues
 import tech.thatgravyboat.skyblockapi.api.remote.api.SkyBlockId
 
 @GenerateCodec
-data class IngredientCraftHelperRecipe(override val inputs: MutableList<Ingredient> = mutableListOf(), override var amount: Int = 1) :
-    CraftHelperRecipe(CraftHelperRecipeType.INGREDIENT_RECIPE),
+data class IngredientCraftHelperRecipe(
+    override val inputs: MutableList<Ingredient> = mutableListOf(),
+    override var amount: Int = 1
+) : CraftHelperRecipe(CraftHelperRecipeType.INGREDIENT_RECIPE),
     Recipe,
     CraftHelperRecipe.MutableCount,
     CraftHelperRecipe.Ingredients {

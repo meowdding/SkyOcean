@@ -11,6 +11,8 @@ import me.owdding.skyocean.data.profile.CraftHelperStorage
 import me.owdding.skyocean.data.profile.CraftHelperStorage.setSelected
 import me.owdding.skyocean.features.item.sources.ItemSources
 import me.owdding.skyocean.features.recipe.RepoApiRecipe
+import me.owdding.skyocean.features.recipe.crafthelper.data.NormalCraftHelperRecipe
+import me.owdding.skyocean.features.recipe.crafthelper.data.RepoLibRecipeTree
 import me.owdding.skyocean.features.recipe.crafthelper.eval.ItemTracker
 import me.owdding.skyocean.features.recipe.crafthelper.views.CraftHelperState
 import me.owdding.skyocean.features.recipe.crafthelper.views.SimpleRecipeView
@@ -129,7 +131,7 @@ object CraftHelperManager {
     @OnlyOnSkyBlock
     private fun onItemListKeybind(event: ScreenKeyReleasedEvent.Pre) {
         if (!keybind.matches(event)) return
-        highlight(McScreen.asMenu?.getHoveredSlot()?.item)
+        setItem(McScreen.asMenu?.getHoveredSlot()?.item)
     }
 
     @Subscription
@@ -145,16 +147,27 @@ object CraftHelperManager {
         event.itemStack.getSkyBlockId() ?: return
         event.register(
             Button.builder(Text.of("\uD83E\uDE93")) {
-                CraftHelperStorage.setRepoLibRecipe(RepoApiRecipe(event.recipe))
+                if (McScreen.isShiftDown) {
+                    CraftHelperStorage.addToIngredientRecipe(RepoLibRecipeTree(RepoApiRecipe(event.recipe)))
+                    Text.of("Appended ") {
+                        append(event.itemStack.hoverName) {
+                            this.bold = true
+                        }
+                        append(" to current CraftHelper Recipe.")
+                    }.sendWithPrefix()
+                } else {
+                    CraftHelperStorage.setRepoLibRecipe(RepoApiRecipe(event.recipe))
+                    Text.of("Set selected Crafthelper item to ") {
+                        append(event.itemStack.hoverName) {
+                            this.bold = true
+                        }
+                    }.sendWithPrefix()
+                }
             }.apply {
-                tooltip(Tooltip.create(Text.of("Set as SkyOcean CraftHelper Item")))
+                tooltip(Tooltip.create(Text.multiline("Set as SkyOcean CraftHelper Item", Text.of("Shift to append", TextColor.GRAY))))
                 size(12, 12)
             }.build(),
         )
-    }
-
-    private fun highlight(stack: ItemStack?) {
-        setItem(stack?.takeUnless { it.isEmpty })
     }
 
     fun setItem(item: ItemStack?) {
@@ -169,14 +182,26 @@ object CraftHelperManager {
             return
         }
 
-        setSelected(SkyBlockId.fromItem(item))
-        McScreen.refreshScreen()
+        if (McScreen.isShiftDown) {
+            CraftHelperStorage.addToIngredientRecipe(NormalCraftHelperRecipe(SkyBlockId.fromItem(item)))
+            McScreen.refreshScreen()
 
-        Text.of("Set selected Crafthelper item to ") {
-            append(item.hoverName) {
-                this.bold = true
-            }
-        }.sendWithPrefix()
+            Text.of("Appended ") {
+                append(item.hoverName) {
+                    this.bold = true
+                }
+                append(" to current CraftHelper Recipe.")
+            }.sendWithPrefix()
+        } else {
+            setSelected(SkyBlockId.fromItem(item))
+            McScreen.refreshScreen()
+
+            Text.of("Set selected Crafthelper item to ") {
+                append(item.hoverName) {
+                    this.bold = true
+                }
+            }.sendWithPrefix()
+        }
     }
 
     @ApiDebug("Craft Helper")
@@ -192,12 +217,12 @@ object CraftHelperManager {
             copyValue = buildString {
                 appendLine("Currencies")
                 appendLine()
-                itemTracker.currencies.entries.sortedByDescending { (_, amount) -> amount }.forEach { (type, amount) ->
+                itemTracker.currencies.entries.sortedByDescending { [_, amount] -> amount }.forEach { [type, amount] ->
                     appendLine("- $type: ${amount.toFormattedString()}")
                 }
                 appendLine()
                 appendLine("Items")
-                itemTracker.items.entries.sortedByDescending { (_, value) -> value.sumOf { it.amount } }.forEach { (id, sources) ->
+                itemTracker.items.entries.sortedByDescending { [_, value] -> value.sumOf { it.amount } }.forEach { [id, sources] ->
                     append("- ")
                     append(id)
                     append(": ")
