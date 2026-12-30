@@ -151,7 +151,7 @@ object CropFeverEffects {
                 startTime = currentInstant()
             }
             if (CropFeverEffectsConfig.hueShiftingShader) {
-                //? >= 26.3 {
+                //? if >= 26.3 {
                 McClient.self.player?.activePostEffects = buildList {
                     addAll(McClient.self.player?.activePostEffects ?: emptyList())
                     add(SkyOcean.id(SHADER_ID))
